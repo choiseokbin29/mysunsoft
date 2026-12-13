@@ -1,0 +1,19 @@
+# ── 비밀값·환경설정 ─────────────────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ── 파이썬 ──────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+recordings/
+
+# ── OS / 편집기 ─────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

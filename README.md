@@ -1,2 +1,79 @@
-# mysunsoft
-마이선소프트
+# 마이선소프트 (MySunSoft)
+
+마사지·스파 예약 O2O **`mysunspa`** 를 1호 레퍼런스로 하는 로컬 매장 상생 결제 · AI 전화응대 플랫폼입니다.
+이 저장소에는 시연 웹앱 2종, AI 보이스 서버 1종, 기획·설계 문서 3편이 들어 있습니다.
+
+## 구성
+
+| 경로 | 내용 | 성격 |
+| --- | --- | --- |
+| `/` (`index.html`) | **mysunspa · 보이스 예약** — 위치 기반 실제 영업 매장 리스트, 지역 선택·말 한마디 검색, 매장 상세(코스·빈 방), 070 보이스 AI 통화 연결, 손금 패스 체크인·알림톡 후불·AI 대리 예약 시연 | 정적 웹앱 (빌드 없음) |
+| `/erp/` | **마이썬 초간편 ERP** — 사장님 장부. "김선생 아로마 12만원 카카오페이"처럼 말로 입력하면 매출/지출로 자동 분류해 장부에 쌓입니다. | 정적 웹앱 (빌드 없음) |
+| `/voice-agent-gender-router/` | **070 AI 보이스 서버** — 한국AI통신 Voice Agent SDK 자체 호스팅. 손님의 첫 마디로 성별·톤을 판별해 말투·음성을 고르고, 필요하면 담당자에게 warm transfer(브리핑 whisper)로 연결합니다. | Python 3.9+ |
+| `/docs/` | 기획·설계 문서 3편 (아래 참고) | 문서 |
+
+```
+mysunsoft/
+├─ index.html                # / : mysunspa 보이스 예약 (아이콘·배너·룸 이미지 포함)
+├─ icon.png / banner.png / room.png
+├─ vercel.json               # 정적 배포 설정
+├─ erp/index.html            # /erp/ : 초간편 장부
+├─ voice-agent-gender-router/ # 070 AI 보이스 서버 (자체 README 참고)
+└─ docs/
+   ├─ 마이썬소프트_상생결제_손금패스_API_기획설계서_v2.md
+   ├─ 로컬_O2O_후발개발_설계_및_스킬.md
+   └─ 사장님_전화응대_전과정_업무플로우.md
+```
+
+## 공개 정보와 시연 기능
+
+- 매장 상호·주소·전화·좌표는 **2026-12-13 기준 공개 정보(Google 지도 등)** 로 확인한 실제 영업 매장입니다.
+  모두 **비제휴 기본 등록**이며, 가격·빈 방·할인은 각 매장 전화로 확인해야 합니다.
+- `070-5237-0744` 는 **공개 시연용 AI 보이스 번호**입니다. 화면의 "보이스 AI 통화" 버튼이 이 번호로 연결합니다.
+- 손금 패스 체크인·알림톡 후불·릴레이 쿠폰·070 안심대리·AI 대리 예약은 **플랫폼 시연 기능**이며
+  실제 결제·정산·예약이 일어나지 않습니다.
+- 실제 키·계정 ID·개인 전화번호는 이 저장소에 포함되어 있지 않습니다. `voice-agent-gender-router/.env.example`
+  의 값은 전부 플레이스홀더이며, 실제 값은 `.env`(gitignore 대상)에만 넣습니다.
+
+## Vercel 정적 배포
+
+이 저장소는 **빌드 단계 없이 정적 파일 그대로** 배포됩니다.
+`vercel.json` 에 `framework: null`, `outputDirectory: "."` 를 지정해 두었습니다.
+
+1. Vercel → **Add New… → Project** → `choiseokbin29/mysunsoft` Import
+2. Framework Preset: **Other**, Build Command: **없음**, Output Directory: **`.`** → **Deploy**
+3. 배포 주소에서 `/` = mysunspa 보이스 예약, `/erp/` = 초간편 장부
+
+CLI로 배포할 때:
+
+```bash
+npx vercel --prod
+```
+
+`index.html` 은 루트의 `icon.png` · `banner.png` · `room.png` 를 상대 경로로 참조하므로,
+세 이미지를 루트에 함께 두어야 화면이 정상으로 나옵니다.
+
+## voice-agent-gender-router (070 AI 보이스 서버)
+
+```bash
+cd voice-agent-gender-router
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env      # 키·계정 ID·담당자 번호를 .env 에만 채웁니다
+python server.py --check  # 설정만 검사
+python server.py          # Control WS 연결 후 070 번호 수신 대기
+python -m unittest discover -s tests -t .   # 62개 단위 테스트 (키 없이 실행)
+```
+
+- 첫 마디(F0·톤)를 분석해 `남성/여성 × 차분한/다급한` 을 판정하고, 그에 맞는 인사·말투·음성으로 응대합니다.
+- "사장 바꿔줘" 또는 같은 문의 2~3회 미해결 시 담당자에게 warm transfer 하며,
+  판정 결과를 브리핑(whisper)으로 담당자에게만 들려줍니다.
+- 설계 근거와 확인한 SDK 사실은 `voice-agent-gender-router/docs/verification.md` 에 정리되어 있습니다.
+
+## docs
+
+| 문서 | 내용 |
+| --- | --- |
+| `마이썬소프트_상생결제_손금패스_API_기획설계서_v2.md` | 상생 결제 · 손금 패스 · AI 전화응대 통합 플랫폼 API 기획·설계서 v2.0 (수익 구조, 규제 검토, 아키텍처·스키마·API, 미확인 항목) |
+| `로컬_O2O_후발개발_설계_및_스킬.md` | 로컬 O2O 후발 개발 설계 — 일반 기술(기성 스택)과 핵심 기술의 분리, 로드맵, MVP, 개발 스킬 |
+| `사장님_전화응대_전과정_업무플로우.md` | 사장님 전화응대 → 예약 확정 → 방문 체크인 → 시술·결제 → 자동 정산 → 단골 CRM 까지의 전 과정 플로우와 적용 기술 |

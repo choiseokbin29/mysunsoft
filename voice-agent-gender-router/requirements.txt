@@ -1,0 +1,9 @@
+# 한국AI통신 Voice Agent SDK (자체 호스팅)
+# 버전: koreaaitel[agent] 하위 패키지 clawops 1.1.0 기준 (2026-12 확인)
+koreaaitel[agent,openai]>=1.1.0
+
+# 첫 발화 피치(F0)·톤 분석 (numpy 자기상관)
+numpy>=1.26
+
+# .env 파일 로딩
+python-dotenv>=1.0

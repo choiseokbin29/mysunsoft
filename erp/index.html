@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>마이썬 초간편 ERP · 사장님 장부</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-2: #EDEAE2;
+      --text: #1B1A17;
+      --muted: #6C6960;
+      --sage: #3D5F49;
+      --sage-soft: #E5EFE8;
+      --gold: #C8A464;
+      --gold-soft: #F7EFE1;
+      --red: #C83E2B;
+      --red-soft: #FDECE9;
+      --border: rgba(27, 26, 23, 0.09);
+      --shadow: 0 8px 22px rgba(27, 26, 23, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151412;
+        --surface: #1F1D1A;
+        --surface-2: #2A2723;
+        --text: #F4F1EA;
+        --muted: #A9A49A;
+        --sage: #76A887;
+        --sage-soft: rgba(118, 168, 135, 0.16);
+        --gold: #D6B474;
+        --gold-soft: rgba(214, 180, 116, 0.16);
+        --red: #F0715E;
+        --red-soft: rgba(240, 113, 94, 0.16);
+        --border: rgba(255, 255, 255, 0.09);
+        --shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .biz-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; font-family: "JetBrains Mono", Pretendard, sans-serif; }
+    .kpi-val.pos { color: var(--sage); }
+    .kpi-val.neg { color: var(--red); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-title { font-size: 15px; font-weight: 800; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .voice-box {
+      display: flex;
+      gap: 8px;
+    }
+    .inp {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-sage { background: var(--sage); color: #fff; }
+    .btn-gold { background: var(--gold); color: #1B1A17; }
+    .btn-soft { background: var(--surface-2); color: var(--text); }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 8px;
+      scrollbar-width: none;
+    }
+    .preset-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .manual-grid .full { grid-column: 1 / -1; }
+    .feedback {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+
+    .staff-list { display: flex; flex-direction: column; gap: 8px; }
+    .staff-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .staff-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .staff-pay { font-weight: 800; color: var(--sage); font-family: "JetBrains Mono", Pretendard, sans-serif; }
+
+    .ledger-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active { background: var(--sage); color: #fff; border-color: var(--sage); }
+
+    .ledger-list { display: flex; flex-direction: column; gap: 7px; }
+    .ledger-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+    .ledger-title { font-size: 13.5px; font-weight: 700; }
+    .ledger-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .ledger-right { display: flex; align-items: center; gap: 8px; }
+    .ledger-amt { font-size: 14px; font-weight: 800; font-family: "JetBrains Mono", Pretendard, sans-serif; }
+    .ledger-amt.in { color: var(--sage); }
+    .ledger-amt.out { color: var(--red); }
+    .del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .api-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .api-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .api-card {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+    .api-status { font-weight: 800; color: var(--sage); margin-top: 4px; font-size: 11.5px; }
+    .api-status.wait { color: var(--gold); }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">📊 마이썬 초간편 표준 ERP</div>
+        <div class="brand-sub">입력 없이 자동 기장 · 말로 쓰고 1클릭 세무 마감</div>
+      </div>
+      <select id="bizSelect" class="biz-select">
+        <option value="스파·마사지">💆 스파·마사지</option>
+        <option value="미용·이발소">💈 미용·이발소</option>
+        <option value="숙박·펜션">🏨 숙박·펜션</option>
+        <option value="대리·로컬">🚕 대리·로컬</option>
+      </select>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">오늘 총 매출</div>
+        <div class="kpi-val pos" id="kpiSales">0원</div>
+        <div class="kpi-sub" id="kpiCount">0건 자동 기장</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">오늘 매입·지출</div>
+        <div class="kpi-val neg" id="kpiExp">0원</div>
+        <div class="kpi-sub">비품·세탁·기타</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">예상 순이익</div>
+        <div class="kpi-val" id="kpiNet">0원</div>
+        <div class="kpi-sub">직원 수당 차감 전</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">직원 정산 합계</div>
+        <div class="kpi-val" id="kpiStaff">0원</div>
+        <div class="kpi-sub">건별 % 자동 산출</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🎙️ 말로 장부 쓰기 · 직접 입력</div>
+        <span class="badge">음성·UI 겸용</span>
+      </div>
+      <div class="voice-box">
+        <input id="voiceInput" class="inp" type="text" placeholder="예: 김선생 아로마 12만원 카카오페이 / 수건 세탁비 3만원 지출">
+        <button id="voiceAddBtn" class="btn btn-sage" type="button">🎙️ 입력</button>
+      </div>
+      <div class="preset-row">
+        <button class="chip" type="button" data-v="김선생 아로마 12만원 카카오페이">💬 "김선생 아로마 12만원 카카오페이"</button>
+        <button class="chip" type="button" data-v="박실장 스웨디시 9만원 현금">💬 "박실장 스웨디시 9만원 현금"</button>
+        <button class="chip" type="button" data-v="수건 세탁비 3만원 지출">💬 "수건 세탁비 3만원 지출"</button>
+        <button class="chip" type="button" data-v="오일 비품 5만5천원 카드 지출">💬 "오일 비품 5만5천원 지출"</button>
+      </div>
+
+      <div class="manual-grid">
+        <select id="mType" class="inp">
+          <option value="in">매출 (+)</option>
+          <option value="out">매입·지출 (-)</option>
+        </select>
+        <select id="mMethod" class="inp">
+          <option value="카카오페이">카카오페이</option>
+          <option value="카드">카드</option>
+          <option value="현금">현금</option>
+          <option value="정액권">정액권 차감</option>
+        </select>
+        <input id="mTitle" class="inp" type="text" placeholder="항목명 (예: 커트, 아로마, 세탁비)">
+        <input id="mAmount" class="inp" type="number" placeholder="금액 (원)">
+        <select id="mStaff" class="inp">
+          <option value="">담당자 없음 (공통)</option>
+          <option value="김선생">김선생 (수당 50%)</option>
+          <option value="박실장">박실장 (수당 50%)</option>
+          <option value="이매니저">이매니저 (수당 45%)</option>
+        </select>
+        <button id="manualAddBtn" class="btn btn-gold" type="button">✍️ 장부에 바로 추가</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">👥 직원·관리사 자동 정산</div>
+        <span class="badge">실시간 합산</span>
+      </div>
+      <div class="staff-list" id="staffList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">📒 오늘 장부 내역</div>
+        <div class="ledger-tabs">
+          <button class="tab-btn active" type="button" data-f="all">전체</button>
+          <button class="tab-btn" type="button" data-f="in">매출</button>
+          <button class="tab-btn" type="button" data-f="out">지출</button>
+        </div>
+      </div>
+      <div class="ledger-list" id="ledgerList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🔌 API 자동 연동 &amp; 세무 마감</div>
+        <span class="badge">확장 슬롯</span>
+      </div>
+      <div class="api-grid">
+        <div class="api-card">
+          <strong>070 AI 전화·예약 연동</strong>
+          <div class="api-status">● 자동 기장 연결됨</div>
+        </div>
+        <div class="api-card">
+          <strong>손금·카카오 결제 API</strong>
+          <div class="api-status">● 완료 시 매출 자동 반영</div>
+        </div>
+        <div class="api-card">
+          <strong>홈택스·카드매입 (팝빌/코드에프)</strong>
+          <div class="api-status wait">○ API 키 연결 대기</div>
+        </div>
+      </div>
+      <div class="export-row">
+        <a id="csvDownload" class="btn btn-sage" href="#" download="mysun_erp_ledger.csv">📤 세무사용 CSV 내보내기</a>
+        <button id="resetDemoBtn" class="btn btn-soft" type="button">↺ 시연 데이터 초기화</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STAFF_RATES = { '김선생': 0.5, '박실장': 0.5, '이매니저': 0.45 };
+    const DEFAULT_ENTRIES = [
+      { id: 'e1', type: 'in', title: '시그니처 아로마 60분 (손금 패스)', amount: 100000, method: '카카오페이', staff: '김선생', time: '14:20', source: '자동기장' },
+      { id: 'e2', type: 'in', title: '스웨디시 60분 (070 AI 예약)', amount: 97500, method: '카드', staff: '박실장', time: '16:10', source: '자동기장' },
+      { id: 'e3', type: 'in', title: '커플 릴렉스 90분', amount: 150000, method: '정액권', staff: '이매니저', time: '18:05', source: '직접입력' },
+      { id: 'e4', type: 'out', title: '아로마 오일 소모품 매입', amount: 45000, method: '카드', staff: '', time: '11:30', source: 'API연동' }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let filterType = 'all';
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem('mysun_erp_entries');
+        return raw ? JSON.parse(raw) : DEFAULT_ENTRIES.slice();
+      } catch (e) {
+        return DEFAULT_ENTRIES.slice();
+      }
+    }
+
+    function saveEntries(list) {
+      localStorage.setItem('mysun_erp_entries', JSON.stringify(list));
+    }
+
+    function showFeedback(msg) {
+      const el = $('feedback');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function parseKoreanAmount(text) {
+      let total = 0;
+      const manMatch = text.match(/(\d+(?:\.\d+)?)\s*만/);
+      const cheonMatch = text.match(/(\d+(?:\.\d+)?)\s*천/);
+      if (manMatch) total += Math.round(parseFloat(manMatch[1]) * 10000);
+      if (cheonMatch) total += Math.round(parseFloat(cheonMatch[1]) * 1000);
+      if (total > 0) return total;
+      const rawNum = text.replace(/,/g, '').match(/(\d{4,7})/);
+      return rawNum ? parseInt(rawNum[1], 10) : 0;
+    }
+
+    function addVoiceEntry(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      const amount = parseKoreanAmount(text);
+      if (!amount) {
+        showFeedback('금액을 함께 말해 주세요. 예: "김선생 아로마 12만원"');
+        return;
+      }
+      const isOut = /지출|매입|세탁|비품|월세|전기|수도|구매/.test(text);
+      let method = '카드';
+      if (/카카오/.test(text)) method = '카카오페이';
+      else if (/토스/.test(text)) method = '토스페이';
+      else if (/현금/.test(text)) method = '현금';
+      else if (/정액|선불/.test(text)) method = '정액권';
+
+      let staff = '';
+      Object.keys(STAFF_RATES).forEach(s => {
+        if (text.includes(s.slice(0, 2)) || text.includes(s)) staff = s;
+      });
+
+      const cleanTitle = text
+        .replace(/(\d+(?:\.\d+)?)\s*만\s*(\d+(?:\.\d+)?\s*천)?\s*원?/g, '')
+        .replace(/\d{4,7}\s*원?/g, '')
+        .replace(/카카오페이|토스페이|현금|카드|지출|매입/g, '')
+        .trim() || (isOut ? '기타 지출' : '매장 매출');
+
+      const now = new Date();
+      const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const entries = loadEntries();
+      entries.unshift({
+        id: 'e_' + Date.now(),
+        type: isOut ? 'out' : 'in',
+        title: cleanTitle,
+        amount,
+        method,
+        staff: isOut ? '' : staff,
+        time,
+        source: '음성인식'
+      });
+      saveEntries(entries);
+      $('voiceInput').value = '';
+      showFeedback(`✓ 음성 인식 기장 완료: [${isOut ? '지출' : '매출'}] ${cleanTitle} · ${amount.toLocaleString()}원 (${method})`);
+      render();
+    }
+
+    function render() {
+      const entries = loadEntries();
+      const sales = entries.filter(e => e.type === 'in').reduce((a, b) => a + b.amount, 0);
+      const exp = entries.filter(e => e.type === 'out').reduce((a, b) => a + b.amount, 0);
+      const salesCount = entries.filter(e => e.type === 'in').length;
+
+      const staffStats = {};
+      Object.keys(STAFF_RATES).forEach(s => staffStats[s] = { count: 0, sales: 0, pay: 0 });
+      entries.filter(e => e.type === 'in' && e.staff && staffStats[e.staff]).forEach(e => {
+        staffStats[e.staff].count += 1;
+        staffStats[e.staff].sales += e.amount;
+        staffStats[e.staff].pay += Math.round(e.amount * STAFF_RATES[e.staff]);
+      });
+      const totalStaffPay = Object.values(staffStats).reduce((a, b) => a + b.pay, 0);
+
+      $('kpiSales').textContent = sales.toLocaleString() + '원';
+      $('kpiCount').textContent = `${salesCount}건 자동 기장`;
+      $('kpiExp').textContent = exp.toLocaleString() + '원';
+      $('kpiNet').textContent = (sales - exp).toLocaleString() + '원';
+      $('kpiStaff').textContent = totalStaffPay.toLocaleString() + '원';
+
+      $('staffList').innerHTML = Object.entries(staffStats).map(([name, st]) => `
+        <div class="staff-row">
+          <div>
+            <strong>${name}</strong> <span style="font-size:11px;color:var(--muted);">(${Math.round(STAFF_RATES[name]*100)}%)</span>
+            <div class="staff-meta">${st.count}건 담당 · 매출 ${st.sales.toLocaleString()}원</div>
+          </div>
+          <div class="staff-pay">${st.pay.toLocaleString()}원</div>
+        </div>
+      `).join('');
+
+      const shown = filterType === 'all' ? entries : entries.filter(e => e.type === filterType);
+      $('ledgerList').innerHTML = shown.map(e => `
+        <div class="ledger-item">
+          <div>
+            <div class="ledger-title">${e.title}</div>
+            <div class="ledger-sub">${e.time} · ${e.method}${e.staff ? ' · ' + e.staff : ''} · ${e.source}</div>
+          </div>
+          <div class="ledger-right">
+            <div class="ledger-amt ${e.type}">${e.type === 'in' ? '+' : '-'}${e.amount.toLocaleString()}원</div>
+            <button class="del-btn" type="button" data-del="${e.id}" aria-label="삭제">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = loadEntries().filter(x => x.id !== btn.dataset.del);
+          saveEntries(next);
+          render();
+        });
+      });
+
+      const csvRows = [
+        ['시간', '구분', '항목', '결제수단', '담당자', '입력방식', '금액'],
+        ...entries.map(e => [e.time, e.type === 'in' ? '매출' : '지출', e.title, e.method, e.staff || '-', e.source, e.type === 'in' ? e.amount : -e.amount])
+      ];
+      const csvText = '\uFEFF' + csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      $('csvDownload').href = URL.createObjectURL(blob);
+    }
+
+    $('voiceAddBtn').addEventListener('click', () => addVoiceEntry($('voiceInput').value));
+    $('voiceInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addVoiceEntry($('voiceInput').value);
+    });
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => addVoiceEntry(btn.dataset.v));
+    });
+
+    $('manualAddBtn').addEventListener('click', () => {
+      const title = $('mTitle').value.trim();
+      const amount = Number($('mAmount').value);
+      if (!title || !amount || amount <= 0) {
+        showFeedback('항목명과 금액을 정확히 입력해 주세요.');
+        return;
+      }
+      const now = new Date();
+      const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const entries = loadEntries();
+      entries.unshift({
+        id: 'e_' + Date.now(),
+        type: $('mType').value,
+        title,
+        amount,
+        method: $('mMethod').value,
+        staff: $('mType').value === 'in' ? $('mStaff').value : '',
+        time,
+        source: '직접입력'
+      });
+      saveEntries(entries);
+      $('mTitle').value = '';
+      $('mAmount').value = '';
+      showFeedback(`✓ 직접 입력 완료: ${title} · ${amount.toLocaleString()}원`);
+      render();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterType = btn.dataset.f;
+        render();
+      });
+    });
+
+    $('resetDemoBtn').addEventListener('click', () => {
+      localStorage.removeItem('mysun_erp_entries');
+      showFeedback('시연용 기본 장부 데이터로 초기화했어요.');
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

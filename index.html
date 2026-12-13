@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>mysunspa · 보이스 예약</title>
+  <style>
+    :root {
+      --bg: #F6F2EA;
+      --surface: #FFFDF9;
+      --surface-2: #EDE6D9;
+      --text: #2B2823;
+      --muted: #766F64;
+      --sage: #6E8270;
+      --sage-soft: rgba(110, 130, 112, 0.14);
+      --gold: #B89352;
+      --gold-soft: rgba(184, 147, 82, 0.18);
+      --border: rgba(43, 40, 35, 0.1);
+      --shadow: 0 8px 24px rgba(43, 40, 35, 0.06);
+      --discount: #C95B48;
+      --discount-soft: rgba(201, 91, 72, 0.14);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1B1A17;
+        --surface: #25231F;
+        --surface-2: #302D27;
+        --text: #F2EDE4;
+        --muted: #ACA497;
+        --sage: #8FA691;
+        --sage-soft: rgba(143, 166, 145, 0.18);
+        --gold: #D1AE6E;
+        --gold-soft: rgba(209, 174, 110, 0.2);
+        --border: rgba(242, 237, 228, 0.12);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        --discount: #EA7D6A;
+        --discount-soft: rgba(234, 125, 106, 0.18);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .loc-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .loc-btn, .area-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .loc-btn.active {
+      background: var(--sage);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface-2);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      aspect-ratio: 16 / 7.2;
+      min-height: 150px;
+    }
+    .hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(90deg, rgba(246, 242, 234, 0.94) 0%, rgba(246, 242, 234, 0.72) 48%, rgba(246, 242, 234, 0.05) 85%);
+      color: #2B2823;
+    }
+    .hero-tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 700;
+      color: #556857;
+      background: rgba(110, 130, 112, 0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      max-width: 62%;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 12px;
+      color: #5C554B;
+      max-width: 58%;
+    }
+
+    .voice-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .voice-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .voice-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .voice-input:focus { border-color: var(--sage); }
+    .voice-go {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .region-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+    .region-bar::-webkit-scrollbar { display: none; }
+    .reg-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .reg-btn.active {
+      background: var(--sage);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .deal-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--discount-soft);
+      border: 1px solid var(--discount);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--discount);
+      cursor: pointer;
+      user-select: none;
+    }
+    .deal-check input {
+      accent-color: var(--discount);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .assistant-reply {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--sage-soft);
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reset-link {
+      border: none;
+      background: transparent;
+      color: var(--sage);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 14px 2px 10px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sec-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .shop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .shop-card.ad-featured {
+      border-color: var(--gold);
+    }
+    .shop-card:active { transform: scale(0.99); }
+    .shop-card.picked { border-color: var(--sage); box-shadow: 0 0 0 2px var(--sage-soft); }
+
+    .shop-media {
+      position: relative;
+      height: 142px;
+      background: var(--surface-2);
+    }
+    .shop-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .num-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+    .ad-badge {
+      position: absolute;
+      top: 10px;
+      left: 48px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      background: var(--gold);
+      color: #1B1A17;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .ad-badge.verified {
+      background: rgba(27, 26, 23, 0.72);
+      color: #F7EFE1;
+      font-weight: 700;
+      border: 1px solid rgba(247, 239, 225, 0.35);
+    }
+    .data-note {
+      margin: 4px 2px 18px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .live-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(27, 26, 23, 0.8);
+      color: #F7EFE1;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .live-badge span { color: #9ED3A3; }
+
+    .shop-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .shop-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .shop-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .shop-dist {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sage);
+      white-space: nowrap;
+    }
+    .shop-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .tag.hot {
+      background: var(--discount-soft);
+      color: var(--discount);
+      font-weight: 700;
+    }
+    .shop-price-row {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .course-name { font-size: 12.5px; color: var(--muted); }
+    .price-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .disc-rate {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--discount);
+    }
+    .orig-price {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .price-val { font-size: 16px; font-weight: 800; color: var(--text); }
+
+    .detail-panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--sage);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .detail-panel.open { display: block; }
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .detail-title { font-size: 17px; font-weight: 800; }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .room-slot {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .room-slot.busy { opacity: 0.45; cursor: not-allowed; }
+    .room-slot.active { border-color: var(--sage); background: var(--sage-soft); }
+    .room-slot strong { display: block; font-size: 13.5px; }
+    .room-slot span { font-size: 12px; color: var(--muted); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .actions { grid-template-columns: 1fr 1fr; }
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-call { background: var(--sage); color: #fff; }
+    .btn-direct { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-proxy { background: var(--gold-soft); color: var(--text); border: 1px solid var(--gold); grid-column: 1 / -1; }
+    .voice-notice {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .hold-note { margin-top: 10px; font-size: 12px; color: var(--sage); font-weight: 600; }
+    .sandbox-note { margin-top: 18px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.5; }
+
+    .face-bar {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #2B2A27 0%, #3E4A3E 100%);
+      color: #F7EFE1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .face-bar-info { display: flex; flex-direction: column; gap: 2px; }
+    .face-bar-title { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .face-bar-sub { font-size: 11.5px; color: rgba(247,239,225,0.78); }
+    .face-btn {
+      border: 0;
+      border-radius: 11px;
+      background: var(--gold);
+      color: #1B1A17;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn-face-pay {
+      background: linear-gradient(135deg, #2B2A27 0%, #4A5A4A 100%);
+      color: #F7EFE1;
+      border: 1.5px solid var(--gold);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 26, 23, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+    }
+    .scan-box {
+      margin: 12px 0;
+      height: 150px;
+      border-radius: 16px;
+      background: #1B1A17;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: #F7EFE1;
+    }
+    .scan-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+    .scan-ring {
+      position: relative;
+      z-index: 2;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 2.5px dashed var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(27,26,23,0.45);
+      text-align: center;
+      padding: 6px;
+    }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .pay-opt {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+    .pay-opt.active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+    .face-result {
+      background: var(--sage-soft);
+      border: 1px solid var(--sage);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-top: 10px;
+      display: none;
+    }
+    .face-result.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.png" alt="mysunspa">
+        <div class="brand-title">mysunspa</div>
+      </div>
+      <div class="loc-controls">
+        <button id="geoBtn" class="loc-btn active" type="button">📍 내 위치로 바로 검색</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <img src="banner.png" alt="웜 스톤 앤 세이지 배너">
+      <div class="hero-overlay">
+        <span class="hero-tag">REAL SHOPS · VOICE CALL</span>
+        <h1>지역 선택·말 한마디로<br>대표 스파 바로 연결</h1>
+        <p>실제 영업 중인 매장 정보와 전화 연결을 한눈에 확인하세요</p>
+      </div>
+    </section>
+
+    <section class="face-bar">
+      <div class="face-bar-info">
+        <div class="face-bar-title" id="faceBarTitle">🖐️ MySun 손금 패스 · 미등록</div>
+        <div class="face-bar-sub" id="faceBarSub">오늘의 손금 보고 단골 ID 발급 → 전 업종 1초 체크인·알림톡 후불</div>
+      </div>
+      <button class="face-btn" id="openFaceModal" type="button">손금 패스 등록</button>
+    </section>
+
+    <section class="voice-panel">
+      <div class="chips" id="sectorTabs" style="padding-bottom:8px; margin-bottom:2px; border-bottom:1px dashed var(--border);">
+        <button class="chip selected" type="button" data-sec="all">🌐 전체 상생</button>
+        <button class="chip" type="button" data-sec="spa">💆 스파·마사지</button>
+        <button class="chip" type="button" data-sec="barber">💈 이발·미용</button>
+        <button class="chip" type="button" data-sec="driver">🚕 070 안심대리</button>
+        <button class="chip" type="button" data-sec="stay">🏨 숙박·스테이</button>
+      </div>
+      <div class="voice-row">
+        <input id="voiceInput" class="voice-input" type="text" placeholder="조건이나 번호 말하기 (예: 아로마, 1인샵, 1번)" autocomplete="off">
+        <button id="voiceGo" class="voice-go" type="button">찾기</button>
+      </div>
+
+      <div class="filter-strip">
+        <label class="deal-check">
+          <input type="checkbox" id="discountCheck">
+          🔥 할인 센 곳 우선 (특가·AD)
+        </label>
+        <button id="resetBtn" class="reset-link" type="button">초기화</button>
+      </div>
+
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-q="역 터미널">🚇 역·터미널 근처</button>
+        <button class="chip" type="button" data-q="스웨디시">🔥 스웨디시</button>
+        <button class="chip" type="button" data-q="타이">🇹🇭 타이</button>
+        <button class="chip" type="button" data-q="발마사지">🦶 발마사지</button>
+        <button class="chip" type="button" data-q="사우나">♨️ 사우나</button>
+        <button class="chip" type="button" data-q="24시간">🌙 24시·심야</button>
+        <button class="chip" type="button" data-q="이발">💈 이발·미용</button>
+        <button class="chip" type="button" data-q="숙박">🏨 숙박</button>
+        <button class="chip" type="button" data-q="1번">🎙️ "1번 선택"</button>
+      </div>
+
+      <div class="assistant-reply" id="assistantReply">
+        <span id="replyText">확보된 위치 기준으로 가까운 대표 스파부터 줄줄이 띄웠어요.</span>
+      </div>
+    </section>
+
+    <div class="sec-head">
+      <h2 id="secTitle">실제 영업 매장 리스트</h2>
+      <span class="sec-sub" id="countLabel">총 0곳</span>
+    </div>
+
+    <section class="cards" id="cards"></section>
+
+    <p class="data-note">
+      상호·주소·전화·좌표는 2026-12-13 기준 공개 정보(Google 지도 등)로 확인한 실제 영업 매장입니다.
+      모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
+      손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
+    </p>
+
+    <section class="detail-panel" id="detailPanel" aria-live="polite">
+      <div class="detail-head">
+        <div class="detail-title" id="detailTitle">매장 상세</div>
+        <button class="close-btn" id="closeDetail" type="button">닫기</button>
+      </div>
+      <div class="shop-meta" id="detailMeta"></div>
+      <div class="rooms-grid" id="roomsGrid"></div>
+      <div class="actions">
+        <button class="btn btn-face-pay" id="faceCheckinBtn" type="button">🖐️ 손금 1초 체크인 · 알림톡 후불</button>
+        <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시연 070-5237-0744)</a>
+        <a class="btn btn-direct" id="directBtn" href="tel:07052370744">📞 매장 직접 통화</a>
+        <a class="btn btn-proxy" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기</a>
+      </div>
+      <div class="voice-notice">
+        * 보이스 AI·손금 패스·알림톡 후불은 마이썬 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
+      </div>
+      <div class="hold-note" id="holdNote"></div>
+      <div class="face-result" id="checkoutReceipt" style="margin-top:10px;"></div>
+    </section>
+
+    <p class="sandbox-note">
+      * '할인 센 곳 우선' 체크 시 할인율이 높은 매장이 최상단에 노출됩니다. 실제 매장의 가격·할인은 각 매장에 문의하세요.
+    </p>
+  </div>
+
+  <div class="modal-backdrop" id="faceModal">
+    <div class="modal-sheet">
+      <div class="detail-head">
+        <div class="detail-title">🖐️ MySun 손금 패스 · 오늘의 손금</div>
+        <button class="close-btn" id="closeFaceModal" type="button">닫기</button>
+      </div>
+      <p class="shop-meta">왼손으로 폰을 잡고 오른손 손바닥을 찍으면 오늘의 손금(재미)과 단골 ID가 함께 발급됩니다. 결제는 알림톡 1터치 후불 또는 원터치로 안전하게 처리돼요.</p>
+
+      <div class="scan-box" id="scanBox">
+        <img id="palmPreview" alt="손바닥 미리보기" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;">
+        <div class="scan-ring" id="scanStatus">손바닥(손금)<br>대기 중</div>
+      </div>
+      <input type="file" id="palmFile" accept="image/*" capture="environment" style="display:none;">
+
+      <label class="consent-row">
+        <input type="checkbox" id="faceConsent" checked>
+        <span><strong>[필수] 생체인식정보(손바닥 특징값) 별도 동의</strong> · 원본 사진은 저장하지 않으며 암호화된 특징값(Palm ID)만 보관·탈퇴 시 즉시 파기합니다.</span>
+      </label>
+
+      <div class="pay-methods" id="payMethods">
+        <button class="pay-opt active" type="button" data-pay="카카오페이 (알림톡 후불)">💛 카카오페이 후불</button>
+        <button class="pay-opt" type="button" data-pay="토스페이 (원터치)">💙 토스페이</button>
+        <button class="pay-opt" type="button" data-pay="매장 전용 정액권">🎟️ 매장 정액권</button>
+      </div>
+
+      <div class="actions" style="margin-top:0;">
+        <label class="btn btn-call" for="palmFile" style="cursor:pointer;">📸 실제 카메라로 손바닥 찍기</label>
+        <button class="btn btn-soft" id="runFaceEnroll" type="button">⚡ 시연용 바로 발급 (카메라 없이)</button>
+      </div>
+      <div class="face-result" id="faceResult"></div>
+      <div class="actions" id="faceNextActions" style="display:none;margin-top:10px;">
+        <button class="btn btn-face-pay" id="goNextAfterPalm" type="button">👉 맞춤 할인 매장 바로 보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="geoModal">
+    <div class="modal-sheet">
+      <div class="detail-head">
+        <div class="detail-title">📍 기준 위치 바로 선택</div>
+        <button class="close-btn" id="closeGeoModal" type="button">닫기</button>
+      </div>
+      <p class="shop-meta">앱 내 화면에서는 GPS 팝업이 제한될 수 있어요. 아래에서 동네를 누르시면 즉시 그 위치 거리순으로 정렬해 드립니다.</p>
+      <div class="pay-grid" style="grid-template-columns:1fr 1fr;margin-top:10px;">
+        <button class="pay-opt geo-pick" type="button" data-lat="37.0908" data-lng="127.4793" data-label="안성 일죽면">📍 안성 일죽면</button>
+        <button class="pay-opt geo-pick" type="button" data-lat="37.0755" data-lng="127.4252" data-label="안성 죽산면">📍 안성 죽산면</button>
+        <button class="pay-opt geo-pick" type="button" data-lat="37.0077" data-lng="127.2699" data-label="안성 시내">📍 안성 시내·공도</button>
+        <button class="pay-opt geo-pick" type="button" data-lat="37.2615" data-lng="127.0346" data-label="수원 인계">📍 수원 인계·시청</button>
+        <button class="pay-opt geo-pick" type="button" data-lat="37.5006" data-lng="127.0365" data-label="강남 역삼">📍 서울 강남·역삼</button>
+        <button class="pay-opt geo-pick" type="button" data-lat="35.8673" data-lng="128.5974" data-label="대구 동성로">📍 대구 동성로</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHOPS = [
+      {
+        id: 'aquafield-anseong',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '평택지제역 차량 23분(9.2km) · 안성종합버스터미널 차량 24분(16.1km)',
+        name: '아쿠아필드 안성',
+        addr: '경기 안성시 공도읍 서동대로 3930-39 스타필드 안성 3F',
+        lat: 36.9944, lng: 127.1476,
+        ad: false,
+        verified: true,
+        phone: '031-8092-1900',
+        tags: ['스파', '찜질스파', '워터파크', '주차가능'],
+        course: '워터파크 + 찜질스파',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.png',
+        rooms: [
+          { id: 'a1', name: '찜질스파 (성인 1인)', time: '전화 예약', free: true },
+          { id: 'a2', name: '워터파크 (성인 1인)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'donghyeon-bulgama-sauna',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '안성종합버스터미널 차량 10분(4.9km) · 도보 68분(4.4km)',
+        name: '동현불가마사우나',
+        addr: '경기 안성시 남파로 75',
+        lat: 37.0169, lng: 127.2586,
+        ad: false,
+        verified: true,
+        phone: '031-671-6700',
+        tags: ['사우나', '불가마', '24시간'],
+        course: '불가마 사우나·찜질',
+        origPrice: null,
+        discountPct: 0,
+        img: 'room.png',
+        rooms: [
+          { id: 'd1', name: '사우나 입장 (성인 1인)', time: '전화 예약', free: true },
+          { id: 'd2', name: '찜질복·수건 대여', time: '현장 발권', free: true }
+        ]
+      },
+      {
+        id: 'hyuhealing-swedish',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '안성종합버스터미널 차량 6분(2.5km) · 도보 40분(2.6km)',
+        name: '휴힐링스웨디시마사지',
+        addr: '경기 안성시 중앙로 387 6층 1호',
+        lat: 37.0077, lng: 127.2699,
+        ad: false,
+        verified: true,
+        phone: '031-671-0671',
+        tags: ['스웨디시', '마사지', '24시간'],
+        course: '스웨디시 마사지',
+        origPrice: null,
+        discountPct: 0,
+        img: 'room.png',
+        rooms: [
+          { id: 'h1', name: '1인실', time: '전화 예약', free: true },
+          { id: 'h2', name: '커플실', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'taeyang-iyongwon',
+        sector: 'barber',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '일죽터미널 도보 20분(1.3km)',
+        name: '태양이용원',
+        addr: '경기 안성시 일죽면 송천리 317',
+        lat: 37.0859, lng: 127.4724,
+        ad: false,
+        verified: true,
+        phone: '031-674-5177',
+        tags: ['이발·미용'],
+        course: '이용(이발)',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.png',
+        rooms: [
+          { id: 't1', name: '이발 1석', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'sageori-ibal',
+        sector: 'barber',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '일죽터미널 도보 3분(0.2km)',
+        name: '사거리이발관',
+        addr: '경기 안성시 일죽면 송천리 18-26',
+        lat: 37.0928, lng: 127.4781,
+        ad: false,
+        verified: true,
+        phone: '031-673-3603',
+        tags: ['이발·미용', '역·터미널'],
+        course: '이발',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.png',
+        rooms: [
+          { id: 's1', name: '이발 1석', time: '전화 예약', free: true },
+          { id: 's2', name: '이발 2석', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hotel-h-juksan',
+        sector: 'stay',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '죽산터미널 도보 3분(0.2km)',
+        name: '호텔H',
+        addr: '경기 안성시 죽산면 죽산리 493-1',
+        lat: 37.0755, lng: 127.4252,
+        ad: false,
+        verified: true,
+        phone: '031-672-8667',
+        tags: ['숙박·대실', '역·터미널'],
+        course: '객실 (전화 문의)',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.png',
+        rooms: [
+          { id: 'r1', name: '객실 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'solspa-suwon',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원',
+        transit: '수원시청역 도보 6분(0.4km)',
+        name: 'SOLSPA',
+        addr: '경기 수원시 팔달구 효원로 299',
+        lat: 37.2615, lng: 127.0346,
+        ad: false,
+        verified: true,
+        phone: '010-5717-7295',
+        tags: ['스파', '테라피', '역·터미널'],
+        course: '스파·테라피',
+        origPrice: null,
+        discountPct: 0,
+        img: 'room.png',
+        rooms: [
+          { id: 'l1', name: '1인 관리실', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'owya-ingye',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원',
+        transit: '수원시청역 도보 11분(0.7km)',
+        name: '인계동 오우야 스웨디시 & 테라피 마사지',
+        addr: '경기 수원시 팔달구 인계동 1039-5 2층',
+        lat: 37.2662, lng: 127.0322,
+        ad: false,
+        verified: true,
+        phone: '010-7714-9062',
+        tags: ['스웨디시', '테라피', '역·터미널'],
+        course: '스웨디시 테라피',
+        origPrice: null,
+        discountPct: 0,
+        img: 'room.png',
+        rooms: [
+          { id: 'o1', name: '1인실', time: '전화 예약', free: true },
+          { id: 'o2', name: '2인실', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'trinity-spa-gangnam',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남·역삼',
+        transit: '역삼역 도보 9분(0.6km)',
+        name: '더트리니티스파 강남점',
+        addr: '서울 강남구 역삼동 676 센터필드 2층 W220호',
+        lat: 37.5032, lng: 127.0415,
+        ad: false,
+        verified: true,
+        phone: '02-6985-7208',
+        tags: ['호텔스파', '스파', '역·터미널'],
+        course: '호텔 스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.png',
+        rooms: [
+          { id: 't1', name: '1인 스파', time: '전화 예약', free: true },
+          { id: 't2', name: '커플 스파', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suer-therapy-yeoksam',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남·역삼',
+        transit: '역삼역 도보 10분(0.6km)',
+        name: 'SUER Therapy',
+        addr: '서울 강남구 역삼동 790-8 2층',
+        lat: 37.4954, lng: 127.0392,
+        ad: false,
+        verified: true,
+        phone: '010-9849-1978',
+        tags: ['테라피', '마사지', '역·터미널'],
+        course: '테라피 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'room.png',
+        rooms: [
+          { id: 'u1', name: '1인 테라피', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'footshop-tienne-dongseongro',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '대구',
+        transit: '반월당역 도보 12분(0.8km)',
+        name: '풋샵티엔느',
+        addr: '대구 중구 삼덕동1가 17-23 (동성로5길 52 5층)',
+        lat: 35.8673, lng: 128.5974,
+        ad: false,
+        verified: true,
+        phone: '053-428-8488',
+        tags: ['발마사지', '타이', '역·터미널'],
+        course: '발마사지·타이',
+        origPrice: null,
+        discountPct: 0,
+        img: 'room.png',
+        rooms: [
+          { id: 'f1', name: '발마사지 1인', time: '전화 예약', free: true },
+          { id: 'f2', name: '타이 1인', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'spa-labotte-suseong',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '대구',
+        transit: '어린이세상역 도보 7분(0.4km)',
+        name: '스파라보떼',
+        addr: '대구 수성구 동대구로 200 5층',
+        lat: 35.8481, lng: 128.6254,
+        ad: false,
+        verified: true,
+        phone: '053-762-8856',
+        tags: ['스파', '피부관리', '역·터미널'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.png',
+        rooms: [
+          { id: 'p1', name: '1인 스파', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'mysun-driver-070',
+        sector: 'driver',
+        area: 'anseong',
+        regionLabel: '안성·수도권',
+        transit: '일죽·죽산 시연 배차 구역',
+        name: '마이썬 070 안심대리',
+        addr: '시연: 제휴 식당·스파 앞 5분 도착',
+        lat: 37.0890, lng: 127.4790,
+        ad: true,
+        verified: false,
+        own: true,
+        phone: '070-5237-0744',
+        tags: ['수수료5%상생', '단골기사직결', '24시간', '릴레이쿠폰'],
+        course: '기본 구간 안심 대리 (수수료 25%→5% 인하)',
+        origPrice: 20000,
+        discountPct: 25,
+        img: 'room.png',
+        rooms: [
+          { id: 'd1', name: '배차 기사 1', time: '5분 내 도착', free: true },
+          { id: 'd2', name: '배차 기사 2', time: '7분 내 도착', free: true }
+        ]
+      }
+    ].map(s => ({ ...s, price: s.origPrice == null ? null : Math.round((s.origPrice * (100 - s.discountPct)) / 100 / 1000) * 1000 }));
+
+    let savedGeo = null;
+    try {
+      const rawGeo = localStorage.getItem('saved_geo');
+      if (rawGeo) savedGeo = JSON.parse(rawGeo);
+    } catch (e) {}
+
+    let state = {
+      userGeo: savedGeo || { lat: 37.0748, lng: 127.4220, label: '기본 위치(안성 죽산)' },
+      geoFresh: Boolean(savedGeo),
+      sector: 'all',
+      query: '',
+      discountOnly: false,
+      visible: [],
+      selectedShopId: localStorage.getItem('selected_shop_id') || null,
+      selectedRoomId: localStorage.getItem('selected_room_id') || null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function distKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
+    }
+
+    function filterShops() {
+      const q = state.query.trim();
+      let list = SHOPS.map(s => ({
+        ...s,
+        sector: s.sector || 'spa',
+        distanceKm: distKm(state.userGeo.lat, state.userGeo.lng, s.lat, s.lng)
+      }));
+
+      if (state.sector !== 'all') {
+        list = list.filter(s => s.sector === state.sector);
+      }
+
+      if (q) {
+        const wantsSolo = /1인/.test(q);
+        const wantsAroma = /아로마/.test(q);
+        const wantsSwedish = /스웨디시/.test(q);
+        const wantsThai = /타이/.test(q);
+        const wantsCouple = /커플/.test(q);
+        const wantsFoot = /발마사지|족욕|발 관리|발관리/.test(q);
+        const wants24h = /24|심야|야간|새벽/.test(q);
+        const wantsParking = /주차/.test(q);
+        const wantsTransit = /역|전철|지하철|터미널|역세권/.test(q);
+        const wantsDiscount = /할인|특가|세일|싼/.test(q);
+        const hasCondition = wantsSolo || wantsAroma || wantsSwedish || wantsThai || wantsCouple || wantsFoot || wants24h || wantsParking || wantsTransit || wantsDiscount;
+
+        if (hasCondition) {
+          list = list.filter(s => {
+            if (wantsSolo && !s.tags.includes('1인샵')) return false;
+            if (wantsAroma && !s.tags.includes('아로마')) return false;
+            if (wantsSwedish && !s.tags.includes('스웨디시')) return false;
+            if (wantsThai && !s.tags.includes('타이')) return false;
+            if (wantsCouple && !s.tags.includes('커플룸')) return false;
+            if (wantsFoot && !s.tags.includes('발마사지')) return false;
+            if (wants24h && !s.tags.includes('24시간')) return false;
+            if (wantsParking && !s.tags.includes('주차가능')) return false;
+            if (wantsTransit && !s.tags.includes('역·터미널')) return false;
+            if (wantsDiscount && s.discountPct < 20) return false;
+            return true;
+          });
+        } else {
+          list = list.filter(s =>
+            s.name.includes(q) || s.addr.includes(q) || (s.transit && s.transit.includes(q)) || s.regionLabel.includes(q) || s.tags.some(t => t.includes(q))
+          );
+        }
+      }
+
+      // 기본: 확보된 위치에서 가까운 거리순 / 체크 시: 할인 센 순(특가·AD 우선)
+      if (state.discountOnly) {
+        list.sort((a, b) => (b.discountPct - a.discountPct) || (Number(b.ad) - Number(a.ad)) || (a.distanceKm - b.distanceKm));
+      } else {
+        list.sort((a, b) => a.distanceKm - b.distanceKm);
+      }
+
+      state.visible = list;
+      renderCards();
+    }
+
+    function renderCards() {
+      const wrap = $('cards');
+      wrap.innerHTML = '';
+      $('countLabel').textContent = `총 ${state.visible.length}곳 · 번호를 누르세요`;
+
+      if (!state.visible.length) {
+        wrap.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:13.5px;">조건에 맞는 스파가 없어요. 지역이나 조건을 바꿔 보세요.</div>';
+        return;
+      }
+
+      state.visible.forEach((s, idx) => {
+        const num = idx + 1;
+        const freeCount = s.rooms.filter(r => r.free).length;
+        const distText = `${s.distanceKm}km`;
+
+        const card = document.createElement('article');
+        card.className = 'shop-card' + (s.ad ? ' ad-featured' : '') + (state.selectedShopId === s.id ? ' picked' : '');
+        card.innerHTML = `
+          <div class="shop-media">
+            <img src="${s.img}" alt="${s.name}">
+            <div class="num-badge">${num}</div>
+            ${s.ad ? '<div class="ad-badge">특가 · 추천</div>' : (s.verified ? '<div class="ad-badge verified">비제휴 · 기본등록</div>' : '')}
+            ${s.verified
+              ? '<div class="live-badge">☎ 전화 예약</div>'
+              : `<div class="live-badge">지금 <span>${freeCount}방</span> 가능</div>`}
+          </div>
+          <div class="shop-body">
+            <div class="shop-top">
+              <div class="shop-name">${s.name}</div>
+              <div class="shop-dist">${distText}</div>
+            </div>
+            <div class="shop-meta">${s.addr} · 🚇 ${s.transit || ''}</div>
+            <div class="tags">${s.tags.map(t => `<span class="tag ${t === '특가AD' || t === '선착순쿠폰' ? 'hot' : ''}">${t}</span>`).join('')}</div>
+            <div class="shop-price-row">
+              <span class="course-name">${s.course}</span>
+              ${s.price != null
+                ? `<div class="price-box">
+                <span class="disc-rate">${s.discountPct}%</span>
+                <span class="orig-price">${s.origPrice.toLocaleString()}</span>
+                <span class="price-val">${s.price.toLocaleString()}원</span>
+              </div>`
+                : `<div class="price-box"><span class="price-val">가격 · 매장 문의</span></div>`}
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => openDetail(s, num));
+        wrap.appendChild(card);
+      });
+    }
+
+    function openDetail(shop, num) {
+      state.selectedShopId = shop.id;
+      localStorage.setItem('selected_shop_id', shop.id);
+      localStorage.setItem('selected_shop_name', shop.name);
+      renderCards();
+
+      $('detailTitle').textContent = shop.discountPct > 0
+        ? `${num}번 · ${shop.name} (${shop.discountPct}% 할인)`
+        : `${num}번 · ${shop.name}`;
+      $('detailMeta').textContent = `${shop.addr} · ☎ ${shop.phone || '전화번호 미확인'} · ${shop.course}${shop.price != null ? ` (${shop.price.toLocaleString()}원)` : ' (가격 매장 문의)'}`;
+
+      const shopTel = shop.phone ? `tel:${shop.phone.replace(/[^0-9]/g, '')}` : 'tel:07052370744';
+      $('callBtn').href = 'tel:07052370744';
+      $('callBtn').textContent = '🎙️ 보이스 AI 통화 (시연 070-5237-0744)';
+      $('directBtn').href = shopTel;
+      $('directBtn').textContent = shop.phone
+        ? `📞 ${shop.phone} 매장 직접 통화`
+        : '📞 전화번호 미확인 · 시연 070-5237-0744';
+
+      const grid = $('roomsGrid');
+      grid.innerHTML = '';
+      shop.rooms.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isPicked = state.selectedRoomId === `${shop.id}:${r.id}`;
+        btn.className = 'room-slot' + (!r.free ? ' busy' : '') + (isPicked ? ' active' : '');
+        btn.disabled = !r.free;
+        btn.innerHTML = `<strong>${r.name}</strong><span>${r.time}</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedRoomId = `${shop.id}:${r.id}`;
+          localStorage.setItem('selected_room_id', state.selectedRoomId);
+          localStorage.setItem('selected_room_label', `${shop.name} - ${r.name} (${r.time})`);
+          $('holdNote').textContent = `✓ '${r.name} (${r.time})' 선택됨 — 전화 연결하거나 AI 대리 예약을 누르세요.`;
+          openDetail(shop, num);
+        });
+        grid.appendChild(btn);
+      });
+
+      const savedLabel = localStorage.getItem('selected_room_label');
+      $('holdNote').textContent = savedLabel && savedLabel.startsWith(shop.name)
+        ? `✓ '${savedLabel}' 선택됨`
+        : (shop.verified
+            ? '원하시는 이용 항목을 누른 뒤 매장 전화로 예약하세요. 가격·빈 방은 매장에서 확인됩니다.'
+            : '원하시는 빈 방을 누른 뒤 바로 연결하거나 대리 예약을 맡겨 보세요.');
+
+      $('detailPanel').classList.add('open');
+      $('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function runVoiceQuery(raw) {
+      const q = raw.trim();
+      $('voiceInput').value = q;
+      const numMatch = q.match(/^([1-9])\s*번?$/);
+      if (numMatch) {
+        const idx = Number(numMatch[1]) - 1;
+        if (state.visible[idx]) {
+          $('replyText').innerHTML = `<strong>${idx + 1}번 ${state.visible[idx].name}</strong>의 실시간 빈 방을 열었어요.`;
+          openDetail(state.visible[idx], idx + 1);
+          return;
+        }
+      }
+      state.query = q;
+      filterShops();
+      const modeText = state.discountOnly ? ' · 할인 센 순 정렬' : '';
+      $('replyText').innerHTML = q
+        ? `<strong>"${q}"</strong> 조건으로 확보된 대표 스파 ${state.visible.length}곳을 띄웠어요${modeText}.`
+        : `대표 스파 ${state.visible.length}곳을 띄웠어요${modeText}.`;
+    }
+
+    $('voiceGo').addEventListener('click', () => runVoiceQuery($('voiceInput').value));
+    $('voiceInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runVoiceQuery($('voiceInput').value);
+    });
+
+    $('discountCheck').addEventListener('change', (e) => {
+      state.discountOnly = e.target.checked;
+      filterShops();
+      $('replyText').innerHTML = state.discountOnly
+        ? `<strong>🔥 할인 센 순</strong>으로 재정렬했어요! 특가·광고 스파가 맨 위에 옵니다.`
+        : `확보된 위치에서 <strong>가까운 거리순</strong>으로 돌아왔어요.`;
+    });
+
+    document.querySelectorAll('#sectorTabs .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sectorTabs .chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.sector = btn.dataset.sec;
+        filterShops();
+        $('replyText').innerHTML = `<strong>${btn.textContent}</strong> 상생 가맹점 ${state.visible.length}곳을 띄웠어요.`;
+      });
+    });
+
+    document.querySelectorAll('#chips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+        runVoiceQuery(btn.dataset.q);
+      });
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      state.query = '';
+      state.discountOnly = false;
+      $('discountCheck').checked = false;
+      $('voiceInput').value = '';
+      filterShops();
+      $('replyText').innerHTML = `확보된 위치 기준 가까운 순 전체 목록으로 돌아왔어요.`;
+    });
+
+    function applyCustomGeo(lat, lng, label) {
+      state.userGeo = { lat, lng, label };
+      state.geoFresh = true;
+      try {
+        localStorage.setItem('saved_geo', JSON.stringify(state.userGeo));
+      } catch (e) {}
+      $('geoBtn').textContent = `📍 ${label} 기준`;
+      $('geoModal').classList.remove('open');
+      filterShops();
+      $('replyText').innerHTML = `<strong>📍 ${label}</strong> 기준으로 가까운 매장 ${state.visible.length}곳을 거리순 정렬했어요!`;
+    }
+
+    function requestLiveGeoAndSearch() {
+      if (!navigator.geolocation) {
+        $('geoModal').classList.add('open');
+        $('replyText').textContent = '기준 동네를 선택하시면 즉시 거리순으로 정렬해 드릴게요.';
+        return;
+      }
+      $('geoBtn').textContent = '📍 위치 확인 중...';
+      $('replyText').textContent = '현재 GPS 위치를 잡아서 가까운 대표 매장을 찾고 있어요...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          applyCustomGeo(pos.coords.latitude, pos.coords.longitude, '내 현재 위치');
+        },
+        () => {
+          $('geoBtn').textContent = state.geoFresh ? `📍 ${state.userGeo.label} 기준` : '📍 내 위치로 바로 검색';
+          $('geoModal').classList.add('open');
+          $('replyText').textContent = '앱 내 GPS 권한이 제한되어 있어요. 아래에서 동네를 누르시면 바로 거리순으로 맞춰 드릴게요!';
+        },
+        { enableHighAccuracy: true, timeout: 4000 }
+      );
+    }
+
+    $('geoBtn').addEventListener('click', requestLiveGeoAndSearch);
+    $('closeGeoModal').addEventListener('click', () => {
+      $('geoModal').classList.remove('open');
+    });
+    document.querySelectorAll('.geo-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyCustomGeo(Number(btn.dataset.lat), Number(btn.dataset.lng), btn.dataset.label);
+      });
+    });
+
+    if (state.geoFresh && state.userGeo && state.userGeo.label) {
+      $('geoBtn').textContent = `📍 ${state.userGeo.label} 기준`;
+    }
+
+    $('closeDetail').addEventListener('click', () => {
+      $('detailPanel').classList.remove('open');
+    });
+
+    const PALM_FORTUNES = [
+      '재물선·감정선이 또렷한 날! 오늘은 가벼운 아로마 케어 + 릴레이 쿠폰이 행운을 부릅니다.',
+      '활동선이 힘찬 날! 따뜻한 족욕·스웨디시 후 안심대리로 편하게 귀가하시면 딱 좋아요.',
+      '인연선이 밝은 날! 단골 가게에서 기분 전환하고 무료 음원 라운지도 함께 즐겨 보세요.'
+    ];
+
+    const faceState = {
+      id: localStorage.getItem('mysun_palm_id') || '',
+      payMethod: localStorage.getItem('mysun_palm_pay') || '카카오페이 (알림톡 후불)',
+      visits: Number(localStorage.getItem('mysun_palm_visits') || '0'),
+      fortune: localStorage.getItem('mysun_palm_fortune') || PALM_FORTUNES[0]
+    };
+
+    function syncFaceBar() {
+      if (faceState.id) {
+        $('faceBarTitle').textContent = `🖐️ 손금 패스 인증됨 · ${faceState.id}`;
+        $('faceBarSub').textContent = `${faceState.payMethod} · 단골 방문 ${faceState.visits}회`;
+        $('openFaceModal').textContent = '오늘의 손금';
+      } else {
+        $('faceBarTitle').textContent = '🖐️ MySun 손금 패스 · 미등록';
+        $('faceBarSub').textContent = '오늘의 손금 보고 단골 ID 발급 → 전 업종 1초 체크인·알림톡 후불';
+        $('openFaceModal').textContent = '손금 패스 등록';
+      }
+    }
+
+    $('openFaceModal').addEventListener('click', () => {
+      $('faceModal').classList.add('open');
+      if (faceState.id) {
+        $('scanStatus').innerHTML = `인증 완료<br>${faceState.id}`;
+        $('faceResult').classList.add('show');
+        $('faceResult').innerHTML = `<strong>🔮 오늘의 손금</strong><br>${faceState.fortune}<br><br><strong>연동 결제:</strong> ${faceState.payMethod}<br>아래 버튼을 누르면 맞춤 할인 매장으로 바로 이동합니다.`;
+        $('faceNextActions').style.display = 'grid';
+      }
+    });
+
+    $('closeFaceModal').addEventListener('click', () => {
+      $('faceModal').classList.remove('open');
+    });
+
+    document.querySelectorAll('.pay-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pay-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        faceState.payMethod = btn.dataset.pay;
+      });
+    });
+
+    function issuePalmPass(customHash) {
+      if (!$('faceConsent').checked) {
+        $('faceResult').classList.add('show');
+        $('faceResult').innerHTML = '<strong>⚠️ 생체인식정보 별도 동의</strong>에 체크하셔야 손금 패스 발급이 진행됩니다.';
+        return;
+      }
+      $('scanStatus').innerHTML = '손바닥 특징값<br>추출 중...';
+      setTimeout(() => {
+        faceState.id = customHash ? ('PALM-' + customHash) : (faceState.id || ('PALM-' + Math.random().toString(16).slice(2, 6).toUpperCase()));
+        faceState.fortune = PALM_FORTUNES[Math.floor(Math.random() * PALM_FORTUNES.length)];
+        faceState.visits = Math.max(1, faceState.visits);
+        localStorage.setItem('mysun_palm_id', faceState.id);
+        localStorage.setItem('mysun_palm_pay', faceState.payMethod);
+        localStorage.setItem('mysun_palm_visits', String(faceState.visits));
+        localStorage.setItem('mysun_palm_fortune', faceState.fortune);
+        $('scanStatus').innerHTML = `발급 완료<br>${faceState.id}`;
+        $('faceResult').classList.add('show');
+        $('faceResult').innerHTML = `<strong>✅ 손금 패스 발급 완료 (${faceState.id})</strong><br>🔮 <strong>오늘의 손금:</strong> ${faceState.fortune}<br>연동 수단: ${faceState.payMethod} (원본 사진 미저장)`;
+        $('faceNextActions').style.display = 'grid';
+        syncFaceBar();
+      }, 650);
+    }
+
+    $('goNextAfterPalm').addEventListener('click', () => {
+      $('faceModal').classList.remove('open');
+      state.discountOnly = true;
+      $('discountCheck').checked = true;
+      filterShops();
+      if (state.visible[0]) {
+        $('replyText').innerHTML = `<strong>🖐️ ${faceState.id}</strong> 인증 완료! 오늘 가장 할인율이 높은 추천 매장 <strong>1번 ${state.visible[0].name}</strong>을 바로 열었어요.`;
+        openDetail(state.visible[0], 1);
+      }
+    });
+
+    $('palmFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        $('palmPreview').src = dataUrl;
+        $('palmPreview').style.display = 'block';
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 16;
+          canvas.height = 16;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 16, 16);
+          const pixels = ctx.getImageData(0, 0, 16, 16).data;
+          let hash = 2166136261;
+          for (let i = 0; i < pixels.length; i += 4) {
+            hash ^= (pixels[i] + pixels[i+1] + pixels[i+2]) & 0xff;
+            hash = Math.imul(hash, 16777619);
+          }
+          const code = ((hash >>> 0).toString(16)).slice(0, 4).toUpperCase().padStart(4, '0');
+          issuePalmPass(code);
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('runFaceEnroll').addEventListener('click', () => issuePalmPass(null));
+
+    $('faceCheckinBtn').addEventListener('click', () => {
+      if (!faceState.id) {
+        $('openFaceModal').click();
+        return;
+      }
+      const shopName = localStorage.getItem('selected_shop_name') || '선택 매장';
+      const roomLabel = localStorage.getItem('selected_room_label') || '바로 가능 좌석/방';
+      faceState.visits += 1;
+      localStorage.setItem('mysun_palm_visits', String(faceState.visits));
+      syncFaceBar();
+      $('holdNote').innerHTML = `✅ <strong>손금 패스(${faceState.id}) 1초 체크인 완료!</strong> (${faceState.visits}회차)`;
+      const rec = $('checkoutReceipt');
+      rec.classList.add('show');
+      rec.innerHTML = `<strong>📩 다음 단계: 이용 완료 → 알림톡 1터치 후불결제</strong><br>· 매장/방: ${roomLabel}<br>· 결제 예정: ${faceState.payMethod} (재방문 수수료 0원)<br>· 🎁 <strong>릴레이 쿠폰(시연):</strong> 옆 동네 제휴 매장 2,000원 할인권이 적립된 것으로 표시됩니다.<br>· 📊 사장님 <strong>마이썬 초간편 ERP</strong> 장부에 자동 기장 대기 중`;
+    });
+
+    syncFaceBar();
+    filterShops();
+  </script>
+</body>
+</html>
