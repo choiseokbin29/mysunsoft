@@ -2,7 +2,7 @@
  * 설치·활성화 즉시 제어권을 잡고, 네트워크 우선(network-first)으로
  * 핵심 정적 자원을 캐시에 쌓아 두었다가 네트워크가 끊기면 캐시로 응답합니다.
  */
-const CACHE = 'mysunspa-v1';
+const CACHE = 'mysunspa-v2';
 const CORE = [
   '/',
   '/index.html',

@@ -976,7 +976,8 @@
         <div class="detail-title">📍 기준 위치 바로 선택</div>
         <button class="close-btn" id="closeGeoModal" type="button">닫기</button>
       </div>
-      <p class="shop-meta">앱 내 화면에서는 GPS 팝업이 제한될 수 있어요. 아래에서 동네를 누르시면 즉시 그 위치 거리순으로 정렬해 드립니다.</p>
+      <p class="shop-meta">앱을 열면 실제 GPS 위치로 자동 정렬됩니다. GPS가 막혀 있거나 다른 동네를 보고 싶을 때만 아래에서 골라 주세요.</p>
+      <button class="btn btn-call" id="geoRetry" type="button" style="width:100%;margin-top:10px;">📍 내 현재 GPS 다시 잡기</button>
       <div class="pay-grid" style="grid-template-columns:1fr 1fr;margin-top:10px;">
         <button class="pay-opt geo-pick" type="button" data-lat="37.0908" data-lng="127.4793" data-label="안성 일죽면">📍 안성 일죽면</button>
         <button class="pay-opt geo-pick" type="button" data-lat="37.0755" data-lng="127.4252" data-label="안성 죽산면">📍 안성 죽산면</button>
@@ -1534,8 +1535,38 @@
       $('replyText').innerHTML = `확보된 위치 기준 가까운 순 전체 목록으로 돌아왔어요.`;
     });
 
-    function applyCustomGeo(lat, lng, label) {
-      state.userGeo = { lat, lng, label };
+    /* 좌표 → 익숙한 동네 이름 (거리 계산·표시용) */
+    const REGION_HUBS = [
+      { label: '서울 서초·강남', lat: 37.4979, lng: 127.0276, r: 6.5 },
+      { label: '서울 잠실·송파', lat: 37.5145, lng: 127.1059, r: 4 },
+      { label: '서울 마포·홍대', lat: 37.5563, lng: 126.9236, r: 4 },
+      { label: '서울 종로·시청', lat: 37.5704, lng: 126.9922, r: 4 },
+      { label: '서울 여의도·영등포', lat: 37.5219, lng: 126.9245, r: 4 },
+      { label: '성남·분당', lat: 37.3595, lng: 127.1052, r: 7 },
+      { label: '수원', lat: 37.2636, lng: 127.0286, r: 8 },
+      { label: '용인', lat: 37.2411, lng: 127.1776, r: 9 },
+      { label: '평택', lat: 36.9921, lng: 127.1129, r: 9 },
+      { label: '안성 일죽면', lat: 37.0908, lng: 127.4793, r: 5 },
+      { label: '안성 시내·공도', lat: 37.0077, lng: 127.2699, r: 6 },
+      { label: '안성 죽산면', lat: 37.0755, lng: 127.4252, r: 4 },
+      { label: '대구', lat: 35.8714, lng: 128.6014, r: 12 }
+    ];
+    const SEOUL_BOX = { minLat: 37.42, maxLat: 37.71, minLng: 126.74, maxLng: 127.19 };
+
+    function resolveRegionLabel(lat, lng) {
+      let best = null;
+      REGION_HUBS.forEach((hub) => {
+        const d = distKm(lat, lng, hub.lat, hub.lng);
+        if (d <= hub.r && (!best || d < best.d)) best = { label: hub.label, d };
+      });
+      if (best) return best.label;
+      if (lat >= SEOUL_BOX.minLat && lat <= SEOUL_BOX.maxLat && lng >= SEOUL_BOX.minLng && lng <= SEOUL_BOX.maxLng) return '서울';
+      return '내 현재 위치';
+    }
+
+    function applyCustomGeo(lat, lng, label, source) {
+      const geoSource = source === 'gps' ? 'gps' : 'manual';
+      state.userGeo = { lat, lng, label, source: geoSource, ts: Date.now() };
       state.geoFresh = true;
       try {
         localStorage.setItem('saved_geo', JSON.stringify(state.userGeo));
@@ -1546,28 +1577,50 @@
       $('replyText').innerHTML = `<strong>📍 ${label}</strong> 기준으로 가까운 매장 ${state.visible.length}곳을 거리순 정렬했어요!`;
     }
 
-    function requestLiveGeoAndSearch() {
+    /* 동네를 직접 고른 경우(source: 'manual')에만 자동 GPS를 건너뜁니다. */
+    function isManualGeoLocked() {
+      return Boolean(state.userGeo && state.userGeo.source === 'manual');
+    }
+
+    function requestLiveGeoAndSearch(options) {
+      const silentOnFail = Boolean(options && options.silentOnFail);
+      const restoreGeoBtn = () => {
+        $('geoBtn').textContent = (state.geoFresh && state.userGeo && state.userGeo.label)
+          ? `📍 ${state.userGeo.label} 기준`
+          : '📍 내 위치로 바로 검색';
+      };
+
       if (!navigator.geolocation) {
+        restoreGeoBtn();
+        if (silentOnFail) return;
         $('geoModal').classList.add('open');
         $('replyText').textContent = '기준 동네를 선택하시면 즉시 거리순으로 정렬해 드릴게요.';
         return;
       }
+
       $('geoBtn').textContent = '📍 위치 확인 중...';
-      $('replyText').textContent = '현재 GPS 위치를 잡아서 가까운 대표 매장을 찾고 있어요...';
+      if (!silentOnFail) {
+        $('replyText').textContent = '현재 GPS 위치를 잡아서 가까운 대표 매장을 찾고 있어요...';
+      }
+
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          applyCustomGeo(pos.coords.latitude, pos.coords.longitude, '내 현재 위치');
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          applyCustomGeo(lat, lng, resolveRegionLabel(lat, lng), 'gps');
         },
         () => {
-          $('geoBtn').textContent = state.geoFresh ? `📍 ${state.userGeo.label} 기준` : '📍 내 위치로 바로 검색';
+          restoreGeoBtn();
+          if (silentOnFail) return; // 자동 실행: 이미 잡아 둔 위치를 그대로 두고 팝업은 띄우지 않음
           $('geoModal').classList.add('open');
           $('replyText').textContent = '앱 내 GPS 권한이 제한되어 있어요. 아래에서 동네를 누르시면 바로 거리순으로 맞춰 드릴게요!';
         },
-        { enableHighAccuracy: true, timeout: 4000 }
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 }
       );
     }
 
-    $('geoBtn').addEventListener('click', requestLiveGeoAndSearch);
+    $('geoBtn').addEventListener('click', () => requestLiveGeoAndSearch());
+    $('geoRetry').addEventListener('click', () => requestLiveGeoAndSearch());
     $('closeGeoModal').addEventListener('click', () => {
       $('geoModal').classList.remove('open');
     });
@@ -1580,6 +1633,22 @@
     if (state.geoFresh && state.userGeo && state.userGeo.label) {
       $('geoBtn').textContent = `📍 ${state.userGeo.label} 기준`;
     }
+
+    /* 앱을 열 때 자동으로 실제 위치를 잡습니다 (수동으로 동네를 고른 경우는 예외). */
+    function autoLocateOnStartup() {
+      if (isManualGeoLocked()) return;
+      requestLiveGeoAndSearch({ silentOnFail: true });
+    }
+
+    /* 앱으로 다시 돌아왔을 때 위치가 10분 이상 지났으면 조용히 새로 잡습니다. */
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (isManualGeoLocked()) return;
+      const ts = state.userGeo && state.userGeo.ts;
+      if (!ts || (Date.now() - ts) > 10 * 60 * 1000) {
+        requestLiveGeoAndSearch({ silentOnFail: true });
+      }
+    });
 
     $('closeDetail').addEventListener('click', () => {
       $('detailPanel').classList.remove('open');
@@ -1715,6 +1784,7 @@
 
     syncFaceBar();
     filterShops();
+    autoLocateOnStartup();
 
     /* ── PWA: 홈 화면 앱 설치 ─────────────────────────────────────────── */
     const installBar = $('installBar');
