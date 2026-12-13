@@ -1,15 +1,68 @@
 /* mysunspa · 마이썬스파 — Service Worker
- * 설치·활성화 즉시 제어권을 잡고, 네트워크 우선(network-first)으로
- * 핵심 정적 자원을 캐시에 쌓아 두었다가 네트워크가 끊기면 캐시로 응답합니다.
+ * - HTML · 화면(navigation): 네트워크 우선(network-first)
+ *   → 배포 직후 앱을 열어도 항상 새 index.html 을 먼저 받아 옵니다. (오프라인일 때만 캐시)
+ * - 이미지 · 아이콘 · 매니페스트 등 정적 자원: 캐시 우선(cache-first)
+ *   → 두 번째 방문부터는 즉시 뜨고, 백그라운드에서 새 파일로 갱신합니다.
  */
-const CACHE = 'mysunspa-v2';
+const CACHE = 'mysunspa-v3';
 const CORE = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/banner.webp',
+  '/room.webp',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png'
 ];
+
+function isHTMLRequest(request, url) {
+  if (request.mode === 'navigate') return true;
+  if (url.pathname === '/' || url.pathname.endsWith('/')) return true;
+  if (url.pathname.endsWith('.html')) return true;
+  const accept = request.headers.get('accept') || '';
+  return accept.includes('text/html');
+}
+
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok && response.type === 'basic') {
+      const cache = await caches.open(CACHE);
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch (error) {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    const shell = await caches.match('/index.html', { ignoreSearch: true });
+    if (shell) return shell;
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<body style="font-family:sans-serif;padding:24px;line-height:1.5">' +
+      '<h2>지금은 오프라인입니다</h2><p>인터넷에 연결되면 최신 화면으로 자동으로 다시 열립니다.</p></body>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) {
+    fetch(request).then((response) => {
+      if (response && response.ok && response.type === 'basic') {
+        caches.open(CACHE).then((cache) => cache.put(request, response.clone())).catch(() => {});
+      }
+    }).catch(() => {});
+    return cached;
+  }
+  const response = await fetch(request);
+  if (response && response.ok && response.type === 'basic') {
+    const cache = await caches.open(CACHE);
+    cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -31,6 +84,10 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -38,22 +95,5 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith((async () => {
-    try {
-      const response = await fetch(request);
-      if (response && response.ok && response.type === 'basic') {
-        const cache = await caches.open(CACHE);
-        cache.put(request, response.clone()).catch(() => {});
-      }
-      return response;
-    } catch (error) {
-      const cached = await caches.match(request, { ignoreSearch: true });
-      if (cached) return cached;
-      if (request.mode === 'navigate') {
-        const shell = await caches.match('/index.html');
-        if (shell) return shell;
-      }
-      throw error;
-    }
-  })());
+  event.respondWith(isHTMLRequest(request, url) ? networkFirst(request) : cacheFirst(request));
 });

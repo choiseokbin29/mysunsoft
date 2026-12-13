@@ -907,6 +907,7 @@
       상호·주소·전화·좌표는 2026-12-13 기준 공개 정보(Google 지도 등)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v2.1</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1341,7 +1342,8 @@
         const wantsParking = /주차/.test(q);
         const wantsTransit = /역|전철|지하철|터미널|역세권/.test(q);
         const wantsDiscount = /할인|특가|세일|싼/.test(q);
-        const hasCondition = wantsSolo || wantsAroma || wantsSwedish || wantsThai || wantsCouple || wantsFoot || wants24h || wantsParking || wantsTransit || wantsDiscount;
+        const wantsSauna = /사우나|불가마|찜질/.test(q);
+        const hasCondition = wantsSolo || wantsAroma || wantsSwedish || wantsThai || wantsCouple || wantsFoot || wants24h || wantsParking || wantsTransit || wantsDiscount || wantsSauna;
 
         if (hasCondition) {
           list = list.filter(s => {
@@ -1355,6 +1357,7 @@
             if (wantsParking && !s.tags.includes('주차가능')) return false;
             if (wantsTransit && !s.tags.includes('역·터미널')) return false;
             if (wantsDiscount && s.discountPct < 20) return false;
+            if (wantsSauna && !(s.tags.some(t => /사우나|불가마|찜질/.test(t)) || /사우나|불가마/.test(s.name))) return false;
             return true;
           });
         } else {
@@ -1381,7 +1384,7 @@
       $('countLabel').textContent = `총 ${state.visible.length}곳 · 번호를 누르세요`;
 
       if (!state.visible.length) {
-        wrap.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:13.5px;">조건에 맞는 스파가 없어요. 지역이나 조건을 바꿔 보세요.</div>';
+        wrap.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:13.5px;">이 조건에 맞는 매장을 아직 못 찾았어요. 아래 초기화를 누르거나 조건 버튼을 바꿔 보세요.</div>';
         return;
       }
 
@@ -1474,24 +1477,73 @@
       $('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function runVoiceQuery(raw) {
-      const q = raw.trim();
+    /* ── 섹터 탭 · 검색어 · 조건 칩이 서로 엉키지 않게 한 곳에서 관리 ── */
+    function setSector(sec) {
+      state.sector = sec || 'all';
+      document.querySelectorAll('#sectorTabs .chip').forEach(c => {
+        c.classList.toggle('selected', c.dataset.sec === state.sector);
+      });
+    }
+
+    function activeSectorLabel() {
+      const btn = document.querySelector('#sectorTabs .chip.selected');
+      return btn ? btn.textContent.trim() : '🌐 전체 상생';
+    }
+
+    function clearChipSelection() {
+      document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('selected'));
+    }
+
+    function clearQuery() {
+      state.query = '';
+      const input = $('voiceInput');
+      if (input) input.value = '';
+    }
+
+    /* 검색어 적용 — 지금 섹터에서 0곳이면 전체 업종으로 한 번 넓혀 봅니다. */
+    function applyQuery(raw) {
+      const q = String(raw == null ? '' : raw).trim();
+      const prevSector = state.sector;
+      state.query = q;
       $('voiceInput').value = q;
+
+      filterShops();
+      let switched = false;
+      if (!state.visible.length && q && prevSector !== 'all') {
+        setSector('all');
+        filterShops();
+        switched = true;
+      }
+      return { q, switched, prevSector, count: state.visible.length };
+    }
+
+    function runVoiceQuery(raw) {
+      const q = String(raw == null ? '' : raw).trim();
       const numMatch = q.match(/^([1-9])\s*번?$/);
       if (numMatch) {
+        $('voiceInput').value = q;
         const idx = Number(numMatch[1]) - 1;
         if (state.visible[idx]) {
-          $('replyText').innerHTML = `<strong>${idx + 1}번 ${state.visible[idx].name}</strong>의 실시간 빈 방을 열었어요.`;
+          $('replyText').innerHTML = `<strong>${idx + 1}번 ${state.visible[idx].name}</strong>의 상세를 열었어요.`;
           openDetail(state.visible[idx], idx + 1);
-          return;
+        } else {
+          $('replyText').innerHTML = `지금 목록에 <strong>${q}</strong>에 해당하는 번호가 없어요. 화면의 번호를 다시 눌러 주세요.`;
         }
+        return { number: true };
       }
-      state.query = q;
-      filterShops();
+
+      const res = applyQuery(q);
       const modeText = state.discountOnly ? ' · 할인 센 순 정렬' : '';
-      $('replyText').innerHTML = q
-        ? `<strong>"${q}"</strong> 조건으로 확보된 대표 스파 ${state.visible.length}곳을 띄웠어요${modeText}.`
-        : `대표 스파 ${state.visible.length}곳을 띄웠어요${modeText}.`;
+      if (res.q && res.count === 0) {
+        $('replyText').innerHTML = `<strong>"${res.q}"</strong> 조건에 맞는 매장을 아직 못 찾았어요. 초기화를 누르거나 다른 조건으로 찾아보세요.`;
+      } else if (res.q && res.switched) {
+        $('replyText').innerHTML = `전체 업종에서 <strong>'${res.q}'</strong> 매장 ${res.count}곳을 찾았어요!`;
+      } else if (res.q) {
+        $('replyText').innerHTML = `<strong>"${res.q}"</strong> 조건으로 ${res.count}곳을 띄웠어요${modeText}.`;
+      } else {
+        $('replyText').innerHTML = `<strong>${activeSectorLabel()}</strong> 매장 ${res.count}곳을 띄웠어요${modeText}.`;
+      }
+      return res;
     }
 
     $('voiceGo').addEventListener('click', () => runVoiceQuery($('voiceInput').value));
@@ -1507,37 +1559,70 @@
         : `확보된 위치에서 <strong>가까운 거리순</strong>으로 돌아왔어요.`;
     });
 
+    /* 업종 탭: 누르면 검색어·조건 칩을 모두 지우고 그 업종 전체를 보여줍니다. */
     document.querySelectorAll('#sectorTabs .chip').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#sectorTabs .chip').forEach(c => c.classList.remove('selected'));
-        btn.classList.add('selected');
-        state.sector = btn.dataset.sec;
+        setSector(btn.dataset.sec);
+        clearQuery();
+        clearChipSelection();
         filterShops();
-        $('replyText').innerHTML = `<strong>${btn.textContent}</strong> 상생 가맹점 ${state.visible.length}곳을 띄웠어요.`;
+        $('replyText').innerHTML = `<strong>${btn.textContent.trim()}</strong> 매장 ${state.visible.length}곳을 띄웠어요. 아래 조건 버튼으로 한 번에 좁혀 보세요.`;
       });
     });
 
+    /* 조건 칩: 다시 누르면 해제되고, 지금 업종에 없으면 전체 업종에서 찾아 줍니다. */
     document.querySelectorAll('#chips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('selected'));
+        const q = btn.dataset.q || '';
+        const label = btn.textContent.trim();
+
+        if (/^[1-9]\s*번?$/.test(q)) {
+          clearChipSelection();
+          runVoiceQuery(q);
+          return;
+        }
+
+        const wasActive = btn.classList.contains('selected');
+        clearChipSelection();
+
+        if (wasActive) {
+          applyQuery('');
+          $('replyText').innerHTML = `<strong>${label}</strong> 조건을 풀었어요. ${activeSectorLabel()} 매장 ${state.visible.length}곳을 보여드릴게요.`;
+          return;
+        }
+
         btn.classList.add('selected');
-        runVoiceQuery(btn.dataset.q);
+        const res = applyQuery(q);
+
+        if (res.count === 0) {
+          btn.classList.remove('selected');
+          clearQuery();
+          filterShops();
+          $('replyText').innerHTML = `<strong>${label}</strong> 조건에 맞는 매장이 아직 없어요. 대신 ${activeSectorLabel()} 전체 ${state.visible.length}곳을 띄웠어요.`;
+          return;
+        }
+
+        if (res.switched) {
+          $('replyText').innerHTML = `전체 업종에서 <strong>${label}</strong> 매장 ${res.count}곳을 찾았어요!`;
+        } else {
+          $('replyText').innerHTML = `<strong>${label}</strong> 매장 ${res.count}곳을 띄웠어요${state.discountOnly ? ' · 할인 센 순 정렬' : ''}.`;
+        }
       });
     });
 
     $('resetBtn').addEventListener('click', () => {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-      state.query = '';
+      clearChipSelection();
+      clearQuery();
       state.discountOnly = false;
       $('discountCheck').checked = false;
-      $('voiceInput').value = '';
+      setSector('all');
       filterShops();
-      $('replyText').innerHTML = `확보된 위치 기준 가까운 순 전체 목록으로 돌아왔어요.`;
+      $('replyText').innerHTML = `모든 조건을 지우고 확보된 위치 기준 가까운 순 전체 목록으로 돌아왔어요.`;
     });
 
     /* 좌표 → 익숙한 동네 이름 (거리 계산·표시용) */
     const REGION_HUBS = [
-      { label: '서울 서초·강남', lat: 37.4979, lng: 127.0276, r: 6.5 },
+      { label: '서울 서초·강남', lat: 37.492, lng: 127.022, r: 8 },
       { label: '서울 잠실·송파', lat: 37.5145, lng: 127.1059, r: 4 },
       { label: '서울 마포·홍대', lat: 37.5563, lng: 126.9236, r: 4 },
       { label: '서울 종로·시청', lat: 37.5704, lng: 126.9922, r: 4 },
@@ -1955,7 +2040,9 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+          .then((reg) => { reg.update().catch(() => {}); })
+          .catch(() => {});
       });
     }
   </script>
