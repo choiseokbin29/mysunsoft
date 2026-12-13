@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>mysunspa · 보이스 예약</title>
+  <meta name="description" content="보이스 AI · 손금 패스 · 내 위치 기반 스파·마사지 예약">
+  <meta name="theme-color" content="#1a1815">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="mysunspa">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <style>
     :root {
       --bg: #F6F2EA;
@@ -694,13 +703,125 @@
       display: none;
     }
     .face-result.show { display: block; }
+
+    /* ── PWA: 홈 화면 앱 설치 ───────────────────────── */
+    .install-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 7px 8px 7px 10px;
+      border: 1px solid rgba(184, 147, 82, 0.34);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(184, 147, 82, 0.15), rgba(110, 130, 112, 0.1));
+      box-shadow: 0 4px 14px rgba(43, 40, 35, 0.05);
+    }
+    .install-bar[hidden] { display: none; }
+    .install-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .install-emoji { font-size: 17px; line-height: 1; }
+    .install-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .install-text strong { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .install-text small {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .install-cta {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: var(--gold);
+      color: #1B1A17;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .install-close {
+      flex: 0 0 auto;
+      padding: 4px 5px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .install-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .install-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .install-step-num {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #1B1A17;
+      display: grid;
+      place-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .install-step-body { min-width: 0; }
+    .install-step-body b { font-weight: 800; }
+    .install-step-desc { color: var(--muted); }
+    .install-url { display: flex; gap: 8px; margin-top: 12px; }
+    .install-url input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .copy-btn {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--sage);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .copy-btn.done { background: var(--gold); color: #1B1A17; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <img src="icon.png" alt="mysunspa">
+        <img src="icons/icon-192.png" alt="mysunspa" width="34" height="34" decoding="async">
         <div class="brand-title">mysunspa</div>
       </div>
       <div class="loc-controls">
@@ -708,8 +829,20 @@
       </div>
     </header>
 
+    <div class="install-bar" id="installBar" hidden>
+      <button class="install-main" id="installBtn" type="button">
+        <span class="install-emoji" aria-hidden="true">📲</span>
+        <span class="install-text">
+          <strong>홈 화면에 앱 설치</strong>
+          <small>한 번 누르면 앱처럼 바로 열려요</small>
+        </span>
+        <span class="install-cta" id="installCta">설치</span>
+      </button>
+      <button class="install-close" id="installClose" type="button" aria-label="설치 안내 닫기">✕</button>
+    </div>
+
     <section class="hero">
-      <img src="banner.png" alt="웜 스톤 앤 세이지 배너">
+      <img src="banner.webp" alt="웜 스톤 앤 세이지 배너" width="1200" height="675" fetchpriority="high" decoding="async">
       <div class="hero-overlay">
         <span class="hero-tag">REAL SHOPS · VOICE CALL</span>
         <h1>지역 선택·말 한마디로<br>대표 스파 바로 연결</h1>
@@ -855,6 +988,22 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-sheet">
+      <div class="detail-head">
+        <div class="detail-title">📲 홈 화면에 앱 설치</div>
+        <button class="close-btn" id="closeInstallModal" type="button">닫기</button>
+      </div>
+      <p class="shop-meta" id="installLead">홈 화면에 추가하면 주소창 없이 앱처럼 전체 화면으로 열립니다.</p>
+      <div class="install-steps" id="installSteps"></div>
+      <div class="install-url">
+        <input id="installUrl" type="text" readonly value="">
+        <button class="copy-btn" id="copyUrlBtn" type="button">주소 복사</button>
+      </div>
+      <p class="sandbox-note" id="installNote">설치해도 알림·연락처 같은 기기 권한은 요청하지 않습니다.</p>
+    </div>
+  </div>
+
   <script>
     const SHOPS = [
       {
@@ -873,7 +1022,7 @@
         course: '워터파크 + 찜질스파',
         origPrice: null,
         discountPct: 0,
-        img: 'banner.png',
+        img: 'banner.webp',
         rooms: [
           { id: 'a1', name: '찜질스파 (성인 1인)', time: '전화 예약', free: true },
           { id: 'a2', name: '워터파크 (성인 1인)', time: '전화 예약', free: true }
@@ -895,7 +1044,7 @@
         course: '불가마 사우나·찜질',
         origPrice: null,
         discountPct: 0,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'd1', name: '사우나 입장 (성인 1인)', time: '전화 예약', free: true },
           { id: 'd2', name: '찜질복·수건 대여', time: '현장 발권', free: true }
@@ -917,7 +1066,7 @@
         course: '스웨디시 마사지',
         origPrice: null,
         discountPct: 0,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'h1', name: '1인실', time: '전화 예약', free: true },
           { id: 'h2', name: '커플실', time: '전화 예약', free: true }
@@ -939,7 +1088,7 @@
         course: '이용(이발)',
         origPrice: null,
         discountPct: 0,
-        img: 'banner.png',
+        img: 'banner.webp',
         rooms: [
           { id: 't1', name: '이발 1석', time: '전화 예약', free: true }
         ]
@@ -960,7 +1109,7 @@
         course: '이발',
         origPrice: null,
         discountPct: 0,
-        img: 'banner.png',
+        img: 'banner.webp',
         rooms: [
           { id: 's1', name: '이발 1석', time: '전화 예약', free: true },
           { id: 's2', name: '이발 2석', time: '전화 예약', free: true }
@@ -982,7 +1131,7 @@
         course: '객실 (전화 문의)',
         origPrice: null,
         discountPct: 0,
-        img: 'banner.png',
+        img: 'banner.webp',
         rooms: [
           { id: 'r1', name: '객실 (전화 문의)', time: '전화 예약', free: true }
         ]
@@ -1003,7 +1152,7 @@
         course: '스파·테라피',
         origPrice: null,
         discountPct: 0,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'l1', name: '1인 관리실', time: '전화 예약', free: true }
         ]
@@ -1024,7 +1173,7 @@
         course: '스웨디시 테라피',
         origPrice: null,
         discountPct: 0,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'o1', name: '1인실', time: '전화 예약', free: true },
           { id: 'o2', name: '2인실', time: '전화 예약', free: true }
@@ -1046,7 +1195,7 @@
         course: '호텔 스파 프로그램',
         origPrice: null,
         discountPct: 0,
-        img: 'banner.png',
+        img: 'banner.webp',
         rooms: [
           { id: 't1', name: '1인 스파', time: '전화 예약', free: true },
           { id: 't2', name: '커플 스파', time: '전화 예약', free: true }
@@ -1068,7 +1217,7 @@
         course: '테라피 케어',
         origPrice: null,
         discountPct: 0,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'u1', name: '1인 테라피', time: '전화 예약', free: true }
         ]
@@ -1089,7 +1238,7 @@
         course: '발마사지·타이',
         origPrice: null,
         discountPct: 0,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'f1', name: '발마사지 1인', time: '전화 예약', free: true },
           { id: 'f2', name: '타이 1인', time: '전화 예약', free: true }
@@ -1111,7 +1260,7 @@
         course: '스파 프로그램',
         origPrice: null,
         discountPct: 0,
-        img: 'banner.png',
+        img: 'banner.webp',
         rooms: [
           { id: 'p1', name: '1인 스파', time: '전화 예약', free: true }
         ]
@@ -1133,7 +1282,7 @@
         course: '기본 구간 안심 대리 (수수료 25%→5% 인하)',
         origPrice: 20000,
         discountPct: 25,
-        img: 'room.png',
+        img: 'room.webp',
         rooms: [
           { id: 'd1', name: '배차 기사 1', time: '5분 내 도착', free: true },
           { id: 'd2', name: '배차 기사 2', time: '7분 내 도착', free: true }
@@ -1244,7 +1393,7 @@
         card.className = 'shop-card' + (s.ad ? ' ad-featured' : '') + (state.selectedShopId === s.id ? ' picked' : '');
         card.innerHTML = `
           <div class="shop-media">
-            <img src="${s.img}" alt="${s.name}">
+            <img src="${s.img}" alt="${s.name}" loading="lazy" decoding="async">
             <div class="num-badge">${num}</div>
             ${s.ad ? '<div class="ad-badge">특가 · 추천</div>' : (s.verified ? '<div class="ad-badge verified">비제휴 · 기본등록</div>' : '')}
             ${s.verified
@@ -1566,6 +1715,179 @@
 
     syncFaceBar();
     filterShops();
+
+    /* ── PWA: 홈 화면 앱 설치 ─────────────────────────────────────────── */
+    const installBar = $('installBar');
+    const installModal = $('installModal');
+    let deferredPrompt = null;
+
+    const isStandalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    const UA = navigator.userAgent || '';
+    const isIOSDevice = /iPad|iPhone|iPod/.test(UA) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isSamsungBrowser = /SamsungBrowser/i.test(UA);
+    const isAndroidDevice = /Android/i.test(UA);
+    const isInAppBrowser = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|Twitter|; wv\)/i.test(UA);
+
+    function appUrl() {
+      return location.origin + location.pathname.replace(/index\.html$/, '');
+    }
+
+    function showInstallBar() {
+      if (!installBar || isStandalone()) return;
+      if (sessionStorage.getItem('mysunspa_install_hide') === '1') return;
+      installBar.hidden = false;
+    }
+
+    function hideInstallBar() {
+      if (installBar) installBar.hidden = true;
+    }
+
+    function openInstallGuide() {
+      const lead = $('installLead');
+      const steps = $('installSteps');
+      const note = $('installNote');
+      if (!installModal || !steps) return;
+
+      const rows = [];
+      const add = (mark, title, desc) => rows.push({ mark, title, desc });
+
+      if (isInAppBrowser) {
+        lead.textContent = '지금 보이는 창은 앱 안의 브라우저예요. 카카오톡·네이버·인스타그램 안에서는 홈 화면 추가가 열리지 않아요.';
+        add('!', '아래 주소를 복사', '크롬이나 사파리 주소창에 붙여넣어 열어 주세요.');
+        add('1', '크롬·사파리에서 다시 열었다면', '이 설치 버튼을 한 번 더 눌러 주세요.');
+        note.textContent = '앱 안 브라우저는 설치 파일을 받지 못해요. 같은 주소를 브라우저로 열면 됩니다.';
+      } else if (isIOSDevice) {
+        lead.textContent = '아이폰·아이패드는 사파리 공유 버튼에서 홈 화면에 추가할 수 있어요.';
+        add('1', '사파리 하단의 공유 버튼(□↑) 탭', '주소창 옆이 아니라 화면 아래 가운데에 있어요.');
+        add('2', '목록에서 “홈 화면에 추가” 선택', '조금 내리면 나와요.');
+        add('3', '오른쪽 위 “추가” 탭', '홈 화면에 mysunspa 아이콘이 생깁니다.');
+        note.textContent = '크롬 iOS 앱에서는 “홈 화면에 추가”가 없어요. 사파리로 열어 주세요.';
+      } else if (isSamsungBrowser) {
+        lead.textContent = '삼성 인터넷은 아래 메뉴에서 홈 화면에 추가할 수 있어요.';
+        add('1', '화면 아래 ☰ 메뉴 탭', '');
+        add('2', '“현재 페이지 추가” 선택', '');
+        add('3', '“홈 화면” 탭', 'mysunspa 아이콘이 생깁니다.');
+        note.textContent = '삼성 인터넷 설정에서 “홈 화면에 추가”를 끄지 않았는지도 확인해 주세요.';
+      } else if (isAndroidDevice) {
+        lead.textContent = '크롬은 오른쪽 위 메뉴에서 두 번이면 설치됩니다.';
+        add('1', '오른쪽 위 ⋮ 메뉴 탭', '');
+        add('2', '“앱 설치” 또는 “홈 화면에 추가” 선택', '메뉴에 없으면 “설치”라는 항목을 찾아 주세요.');
+        add('3', '“설치” 탭', '잠시 뒤 홈 화면에 mysunspa 아이콘이 생깁니다.');
+        note.textContent = '설치 창이 곧바로 뜨는 브라우저에서는 설치 버튼만 누르면 됩니다.';
+      } else {
+        lead.textContent = 'PC 브라우저는 주소창 오른쪽의 설치 아이콘으로 앱처럼 설치할 수 있어요.';
+        add('1', '주소창 오른쪽 설치 아이콘(⊕·모니터 모양) 클릭', '없으면 ⋮ 메뉴 → “저장 및 공유” → “앱 설치” 순서로 열어 주세요.');
+        add('2', '“설치” 확인', '별도 창으로 열리고 작업표시줄·독에 아이콘이 생깁니다.');
+        note.textContent = '휴대폰에서는 크롬·사파리로 열면 홈 화면에 추가할 수 있어요.';
+      }
+
+      steps.innerHTML = rows.map((row) => `
+        <div class="install-step">
+          <span class="install-step-num">${row.mark}</span>
+          <span class="install-step-body"><b>${row.title}</b>${row.desc ? ` <span class="install-step-desc">${row.desc}</span>` : ''}</span>
+        </div>
+      `).join('');
+
+      const urlInput = $('installUrl');
+      if (urlInput) urlInput.value = appUrl();
+      installModal.classList.add('open');
+    }
+
+    function closeInstallGuide() {
+      if (installModal) installModal.classList.remove('open');
+    }
+
+    async function startInstall() {
+      if (!deferredPrompt) {
+        openInstallGuide();
+        return;
+      }
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          hideInstallBar();
+          return;
+        }
+      } catch (error) {
+        /* 프롬프트를 다시 쓸 수 없는 경우에는 안내 패널로 넘어갑니다. */
+      }
+      openInstallGuide();
+    }
+
+    async function copyAppUrl() {
+      const url = appUrl();
+      const btn = $('copyUrlBtn');
+      let copied = false;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch (error) {
+        copied = false;
+      }
+
+      if (!copied) {
+        const input = $('installUrl');
+        if (input) {
+          input.focus();
+          input.select();
+          input.setSelectionRange(0, url.length);
+          try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+        }
+      }
+
+      if (!btn) return;
+      btn.textContent = copied ? '복사 완료 ✓' : '길게 눌러 복사';
+      btn.classList.toggle('done', copied);
+      setTimeout(() => {
+        btn.textContent = '주소 복사';
+        btn.classList.remove('done');
+      }, 2200);
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      showInstallBar();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      hideInstallBar();
+      closeInstallGuide();
+    });
+
+    if ($('installBtn')) $('installBtn').addEventListener('click', startInstall);
+    if ($('installClose')) $('installClose').addEventListener('click', () => {
+      sessionStorage.setItem('mysunspa_install_hide', '1');
+      hideInstallBar();
+    });
+    if ($('closeInstallModal')) $('closeInstallModal').addEventListener('click', closeInstallGuide);
+    if ($('copyUrlBtn')) $('copyUrlBtn').addEventListener('click', copyAppUrl);
+    if (installModal) installModal.addEventListener('click', (event) => {
+      if (event.target === installModal) closeInstallGuide();
+    });
+
+    if (isStandalone()) {
+      hideInstallBar();
+    } else {
+      showInstallBar();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

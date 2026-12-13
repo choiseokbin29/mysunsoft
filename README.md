@@ -14,9 +14,13 @@
 
 ```
 mysunsoft/
-├─ index.html                # / : mysunspa 보이스 예약 (아이콘·배너·룸 이미지 포함)
-├─ icon.png / banner.png / room.png
-├─ vercel.json               # 정적 배포 설정
+├─ index.html                # / : mysunspa 보이스 예약 (배너·룸 이미지, 설치 버튼)
+├─ icon.png                  # 512×512 앱 아이콘 원본
+├─ banner.webp / room.webp   # 배너·룸 이미지 (1200px, WebP)
+├─ icons/                    # icon-192 · icon-512 · apple-touch-icon(180)
+├─ manifest.webmanifest      # PWA 설치 정보 (standalone · portrait)
+├─ sw.js                     # 서비스 워커 (network-first 캐시)
+├─ vercel.json               # 정적 배포·헤더 설정
 ├─ erp/index.html            # /erp/ : 초간편 장부
 ├─ voice-agent-gender-router/ # 070 AI 보이스 서버 (자체 README 참고)
 └─ docs/
@@ -50,8 +54,16 @@ CLI로 배포할 때:
 npx vercel --prod
 ```
 
-`index.html` 은 루트의 `icon.png` · `banner.png` · `room.png` 를 상대 경로로 참조하므로,
-세 이미지를 루트에 함께 두어야 화면이 정상으로 나옵니다.
+`index.html` 은 루트의 `banner.webp` · `room.webp` 와 `icons/` 안의 아이콘을 상대 경로로 참조하므로,
+이미지·아이콘을 함께 배포해야 화면과 홈 화면 아이콘이 정상으로 나옵니다.
+
+## PWA 설치 (홈 화면에 앱처럼)
+
+- `manifest.webmanifest` + `sw.js` 로 크롬·삼성 인터넷·사파리·엣지에서 **설치 가능한 PWA** 입니다.
+- 화면 상단의 **📲 홈 화면에 앱 설치** 버튼이 `beforeinstallprompt` 를 잡아 네이티브 설치 창을 띄우고,
+  설치 창이 없는 환경(아이폰 사파리, 카톡·네이버 인앱 브라우저)에서는 단계별 안내 패널로 대신합니다.
+- 이미 설치되어 `standalone` 으로 열린 경우 버튼은 자동으로 숨겨집니다.
+- 서비스 워커는 **network-first** 라 배포 후 수정 사항이 바로 반영되고, 네트워크가 끊기면 캐시로 응답합니다.
 
 ## voice-agent-gender-router (070 AI 보이스 서버)
 
