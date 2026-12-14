@@ -44,9 +44,41 @@ class GreetingTests(unittest.TestCase):
         urgent = prompts.greeting_for(VoiceProfile(gender="male", tone="urgent"), "매장")
         self.assertLess(len(urgent), len(calm))
 
-    def test_unknown_falls_back_to_neutral(self) -> None:
+    def test_unknown_falls_back_to_natural_pickup(self) -> None:
+        """모르면 기계적 안내문이 아니라 사람이 받는 호흡으로 시작한다."""
         text = prompts.greeting_for(VoiceProfile(), "매장")
-        self.assertIn("무엇을 도와드릴까요", text)
+        self.assertTrue(text.startswith("여보세요?"), text)
+        self.assertIn("네~", text)
+        self.assertNotIn("무엇을 도와드릴까요", text)
+
+    def test_greeting_never_says_ai(self) -> None:
+        for gender in ("male", "female", "unknown"):
+            for tone in ("calm", "urgent", "unknown"):
+                text = prompts.greeting_for(VoiceProfile(gender=gender, tone=tone), "마이썬스파")
+                for banned in ("AI", "인공지능", "봇", "비서입니다"):
+                    self.assertNotIn(banned, text, f"{gender}/{tone}: {text}")
+
+    def test_three_styles_exist(self) -> None:
+        """A 밝은 직원 / B 반문 / C 전문 비서 세 어투가 모두 준비돼 있다."""
+        self.assertEqual(set(prompts.GREETING_STYLES), {"A", "B", "C"})
+        self.assertIn("말씀하세요~", prompts.GREETING_STYLES["A"])
+        self.assertIn("어디세요?", prompts.GREETING_STYLES["B"])
+        self.assertIn("비서실", prompts.GREETING_STYLES["C"])
+        used = set(prompts.GREETING_STYLE_FOR.values())
+        # 매핑에 쓰인 어투 키는 모두 실제 문구가 있어야 한다(짧은 인사 포함).
+        self.assertTrue(used <= (set(prompts.GREETING_STYLES) | {"short"}))
+        self.assertIn("A", used)
+        self.assertIn("B", used)
+
+    def test_josa_follows_final_consonant(self) -> None:
+        female_calm = VoiceProfile(gender="female", tone="calm")  # A 어투
+        self.assertIn("마이썬스파예요", prompts.greeting_for(female_calm, "마이썬스파"))
+        self.assertIn("미용실이에요", prompts.greeting_for(female_calm, "일죽 미용실"))
+
+    def test_closing_line_uses_store_name(self) -> None:
+        line = prompts.closing_line("마이썬스파")
+        self.assertEqual(line, "마이썬스파 AI 비서가 바로 전달해 드릴게요. 감사합니다~")
+        self.assertTrue(line.endswith("감사합니다~"))
 
 
 class SystemPromptTests(unittest.TestCase):
@@ -60,6 +92,28 @@ class SystemPromptTests(unittest.TestCase):
         self.assertIn(prompts.HANDOFF_LINE, prompt)
         # 성별 판정을 손님에게 말하지 않도록 하는 금지 조항
         self.assertIn("손님에게 쓰지 않습니다", prompt)
+
+    def test_prompt_pins_closing_disclosure_to_the_end(self) -> None:
+        prompt = prompts.build_system_prompt(
+            settings=settings(), profile=VoiceProfile(gender="male", tone="calm")
+        )
+        closing = prompts.closing_line("일죽 미용실")
+        self.assertIn(closing, prompt)
+        self.assertIn("맨 끝에서만", prompt)
+        # 첫마디 뒤 첫 고지가 아니라, 통화 마무리 절에 있어야 한다.
+        self.assertLess(prompt.index("[첫마디]"), prompt.index(closing))
+        self.assertLess(prompt.index("[마지막 인사"), prompt.index(closing))
+        # 고지를 위해 통화를 붙잡지 않는다는 지침
+        self.assertIn("붙잡지 않고", prompt)
+
+    def test_prompt_contains_three_tones_and_fillers(self) -> None:
+        prompt = prompts.build_system_prompt(
+            settings=settings(), profile=VoiceProfile(gender="female", tone="calm")
+        )
+        self.assertIn("A 밝은 매장 직원", prompt)
+        self.assertIn("B 자연스러운 반문", prompt)
+        self.assertIn("C 전문 비서", prompt)
+        self.assertIn("잠시만요", prompt)
 
     def test_prompt_differs_by_gender(self) -> None:
         male = prompts.build_system_prompt(
