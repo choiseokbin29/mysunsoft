@@ -287,6 +287,67 @@
       background: var(--gold-soft);
       border-color: var(--gold);
     }
+    .chip .chip-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.62;
+      margin-left: 2px;
+    }
+    .chip.is-empty { opacity: 0.5; }
+
+    /* 지역 카탈로그 바 (전국 기본값) — 6개 칩이 잘리지 않게 두 줄로 감쌉니다 */
+    .region-bar {
+      padding-top: 8px;
+      flex-wrap: wrap;
+      overflow-x: visible;
+      row-gap: 6px;
+    }
+    .region-bar .chip {
+      font-weight: 700;
+      padding: 7px 12px;
+    }
+    .region-bar .chip.selected {
+      background: var(--sage);
+      border-color: transparent;
+      color: #fff;
+    }
+    .region-bar .chip.selected .chip-count { opacity: 0.9; }
+    .cat-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .cat-caption strong { color: var(--text); }
+
+    .empty-state {
+      padding: 26px 18px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+    .empty-state .empty-emoji { font-size: 26px; line-height: 1; }
+    .empty-state strong { display: block; margin-top: 8px; font-size: 14px; letter-spacing: -0.01em; }
+    .empty-state p { margin: 6px 0 14px; font-size: 12.5px; color: var(--muted); }
+    .empty-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .empty-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .empty-btn.primary { background: var(--sage); color: #fff; border-color: transparent; }
 
     .assistant-reply {
       margin-top: 10px;
@@ -825,7 +886,7 @@
         <div class="brand-title">mysunspa</div>
       </div>
       <div class="loc-controls">
-        <button id="geoBtn" class="loc-btn active" type="button">📍 내 위치로 바로 검색</button>
+        <button id="geoBtn" class="loc-btn" type="button">🌐 전국 전체</button>
       </div>
     </header>
 
@@ -871,6 +932,19 @@
         <button id="voiceGo" class="voice-go" type="button">찾기</button>
       </div>
 
+      <div class="cat-caption">
+        <strong>📍 지역 카탈로그</strong>
+        <span id="regionSummary">전국 13곳</span>
+      </div>
+      <div class="chips region-bar" id="regionBar" role="group" aria-label="지역 카탈로그">
+        <button class="chip selected" type="button" data-region="all">🌐 전국 <span class="chip-count">(13)</span></button>
+        <button class="chip" type="button" data-region="near">📍 내 주변 <span class="chip-count"></span></button>
+        <button class="chip" type="button" data-region="gangnam">서울·강남·서초 <span class="chip-count">(2)</span></button>
+        <button class="chip" type="button" data-region="suwon">경기·수원 <span class="chip-count">(2)</span></button>
+        <button class="chip" type="button" data-region="anseong">안성 <span class="chip-count">(7)</span></button>
+        <button class="chip" type="button" data-region="daegu">대구 <span class="chip-count">(2)</span></button>
+      </div>
+
       <div class="filter-strip">
         <label class="deal-check">
           <input type="checkbox" id="discountCheck">
@@ -880,19 +954,23 @@
       </div>
 
       <div class="chips" id="chips">
-        <button class="chip" type="button" data-q="역 터미널">🚇 역·터미널 근처</button>
-        <button class="chip" type="button" data-q="스웨디시">🔥 스웨디시</button>
-        <button class="chip" type="button" data-q="타이">🇹🇭 타이</button>
-        <button class="chip" type="button" data-q="발마사지">🦶 발마사지</button>
         <button class="chip" type="button" data-q="사우나">♨️ 사우나</button>
-        <button class="chip" type="button" data-q="24시간">🌙 24시·심야</button>
+        <button class="chip" type="button" data-q="아로마">🌿 아로마</button>
+        <button class="chip" type="button" data-q="타이">💆‍♂️ 타이</button>
+        <button class="chip" type="button" data-q="스웨디시">✨ 스웨디시</button>
+        <button class="chip" type="button" data-q="발마사지">🦶 발마사지</button>
+        <button class="chip" type="button" data-q="24시간">🌙 24시간</button>
+        <button class="chip" type="button" data-q="주차가능">🚗 주차가능</button>
+        <button class="chip" type="button" data-q="1인샵">👤 1인샵</button>
+        <button class="chip" type="button" data-q="커플룸">💑 커플룸</button>
+        <button class="chip" type="button" data-q="역 터미널">🚇 역·터미널 근처</button>
         <button class="chip" type="button" data-q="이발">💈 이발·미용</button>
         <button class="chip" type="button" data-q="숙박">🏨 숙박</button>
         <button class="chip" type="button" data-q="1번">🎙️ "1번 선택"</button>
       </div>
 
       <div class="assistant-reply" id="assistantReply">
-        <span id="replyText">확보된 위치 기준으로 가까운 대표 스파부터 줄줄이 띄웠어요.</span>
+        <span id="replyText">🌐 전국 카탈로그 13곳을 한 번에 띄웠어요. 지역·업종·조건을 눌러 좁혀 보세요.</span>
       </div>
     </section>
 
@@ -907,7 +985,7 @@
       상호·주소·전화·좌표는 2026-12-13 기준 공개 정보(Google 지도 등)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v2.1</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v3.0 · 검색 카탈로그</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1299,12 +1377,15 @@
     } catch (e) {}
 
     let state = {
-      userGeo: savedGeo || { lat: 37.0748, lng: 127.4220, label: '기본 위치(안성 죽산)' },
-      geoFresh: Boolean(savedGeo),
+      /* 저장된 GPS가 있을 때만 거리 표시에 조용히 사용합니다.
+         없으면 '안성 일죽면' 같은 임시 위치로 잠그지 않고 전국 카탈로그로 시작합니다. */
+      userGeo: (savedGeo && typeof savedGeo.lat === 'number' && typeof savedGeo.lng === 'number') ? savedGeo : null,
+      region: 'all',        // 기본값 = 🌐 전국 카탈로그 (지역 필터 all)
       sector: 'all',
       query: '',
       discountOnly: false,
       visible: [],
+      nearWidened: false,
       selectedShopId: localStorage.getItem('selected_shop_id') || null,
       selectedRoomId: localStorage.getItem('selected_room_id') || null
     };
@@ -1319,63 +1400,187 @@
       return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
     }
 
-    function filterShops() {
-      const q = state.query.trim();
-      let list = SHOPS.map(s => ({
-        ...s,
-        sector: s.sector || 'spa',
-        distanceKm: distKm(state.userGeo.lat, state.userGeo.lng, s.lat, s.lng)
-      }));
+    /* ── 검색 카탈로그: 지역 · 업종 · 조건어를 모두 AND로 조합 ───────────── */
+    const AREA_ORDER = ['gangnam', 'suwon', 'anseong', 'daegu'];
+    const NEAR_RADIUS_KM = 20;
+    const CATALOG = [
+      { key: 'all', chip: '🌐 전국', label: '전국' },
+      { key: 'near', chip: '📍 내 주변', label: '내 주변' },
+      { key: 'gangnam', chip: '서울·강남·서초', label: '서울·강남·서초', hub: { lat: 37.4979, lng: 127.0365 } },
+      { key: 'suwon', chip: '경기·수원', label: '경기·수원', hub: { lat: 37.2636, lng: 127.0286 } },
+      { key: 'anseong', chip: '안성', label: '안성', hub: { lat: 37.0755, lng: 127.4252 } },
+      { key: 'daegu', chip: '대구', label: '대구', hub: { lat: 35.8714, lng: 128.6014 } }
+    ];
+    const SEC_LABEL = { all: '전체 상생', spa: '스파·마사지', barber: '이발·미용', stay: '숙박·스테이', driver: '070 안심대리' };
 
-      if (state.sector !== 'all') {
-        list = list.filter(s => s.sector === state.sector);
+    function hasGeo() {
+      return Boolean(state.userGeo && typeof state.userGeo.lat === 'number' && typeof state.userGeo.lng === 'number');
+    }
+
+    /* 매장이 속한 지역 키 — area 값과 주소를 함께 봅니다(앞으로 추가되는 매장도 자동 분류). */
+    function areaKeysOf(shop) {
+      const keys = new Set();
+      if (shop.area) keys.add(shop.area);
+      const addr = String(shop.addr || '');
+      if (/^서울/.test(addr)) keys.add('gangnam');
+      if (/수원/.test(addr)) keys.add('suwon');
+      if (/안성/.test(addr)) keys.add('anseong');
+      if (/^대구/.test(addr)) keys.add('daegu');
+      return Array.from(keys);
+    }
+
+    /* 매장명·주소·지역·역세권·업종·태그·객실명을 한 문자열로 — 검색 토큰이 여기에 걸립니다. */
+    function searchTextOf(shop) {
+      return [
+        shop.name, shop.addr, shop.regionLabel, shop.transit, shop.course,
+        (shop.tags || []).join(' '),
+        (shop.rooms || []).map(r => r.name).join(' '),
+        SEC_LABEL[shop.sector] || ''
+      ].filter(Boolean).join(' ').toLowerCase();
+    }
+
+    function decorate(shop) {
+      return Object.assign({}, shop, {
+        sector: shop.sector || 'spa',
+        areaKeys: areaKeysOf(shop),
+        searchText: searchTextOf(shop),
+        distanceKm: hasGeo() ? distKm(state.userGeo.lat, state.userGeo.lng, shop.lat, shop.lng) : null
+      });
+    }
+
+    const PARTICLES = ['에서', '에게', '에는', '으로', '로', '에', '의', '은', '는', '만', '좀', '추천', '보여줘', '찾아줘'];
+
+    function tokenVariants(token) {
+      const out = [token];
+      PARTICLES.forEach(p => {
+        if (token.length > p.length + 1 && token.endsWith(p)) out.push(token.slice(0, -p.length));
+      });
+      return out;
+    }
+
+    /* 검색어를 공백 단위 토큰으로 쪼갭니다. ("강남 아로마" → ['강남','아로마']) */
+    function tokenize(query) {
+      return String(query == null ? '' : query)
+        .toLowerCase()
+        .split(/[\s,·\/]+/)
+        .map(t => t.replace(/^["'“”]+|["'“”?!.]+$/g, '').trim())
+        .filter(Boolean);
+    }
+
+    /* 토큰 하나가 이 매장 어디에든 걸리면 true — 여러 토큰은 전부(AND) 만족해야 합니다. */
+    function matchesToken(shop, token) {
+      const text = shop.searchText || '';
+      if (tokenVariants(token).some(v => text.includes(v))) return true;
+      const t = token;
+      const rooms = shop.rooms || [];
+      if (/^1인(샵|실|관리|전용|룸)?$/.test(t)) return rooms.some(r => /1인/.test(r.name)) || text.includes('1인');
+      if (/^커플(룸|실)?$/.test(t)) return rooms.some(r => /커플/.test(r.name)) || text.includes('커플');
+      if (/^(24시|24시간|24h|심야|야간|새벽|철야)$/.test(t)) return (shop.tags || []).includes('24시간') || text.includes('24시간');
+      if (/^(주차|주차가능|파킹)$/.test(t)) return text.includes('주차');
+      if (/^(역|역세권|지하철|전철|터미널)$/.test(t)) return /역·터미널|터미널/.test(text);
+      if (/^(할인|특가|세일|싼|가성비|저렴)$/.test(t)) return (shop.discountPct || 0) >= 20 || Boolean(shop.ad);
+      if (/^(사우나|불가마|찜질|찜질방)$/.test(t)) return /사우나|불가마|찜질/.test(text);
+      if (/^(스웨디시|스웨디쉬)$/.test(t)) return text.includes('스웨디시');
+      if (/^(아로마|아로마테라피)$/.test(t)) return text.includes('아로마');
+      if (/^(타이|타이마사지)$/.test(t)) return text.includes('타이');
+      if (/^(발마사지|족욕|발관리)$/.test(t)) return /발마사지|족욕|발 관리/.test(text);
+      if (/^(이발|미용|미용실|헤어|이용원)$/.test(t)) return /이발|미용|이용/.test(text);
+      if (/^(숙박|호텔|모텔|스테이|대실)$/.test(t)) return /숙박|호텔|모텔|스테이|대실/.test(text);
+      if (/^(네일|뷰티|피부|피부관리)$/.test(t)) return /네일|뷰티|피부/.test(text);
+      if (/^(스파|spa)$/.test(t)) return /스파|spa|찜질/.test(text);
+      if (/^(대리|대리운전|안심대리)$/.test(t)) return text.includes('대리');
+      if (/^(마사지|테라피)$/.test(t)) return /마사지|테라피/.test(text);
+      return false;
+    }
+
+    /* 지역 + 업종 + (선택)검색 토큰을 모두 적용한 목록 */
+    function baseList(opts) {
+      const o = opts || {};
+      const region = o.region || state.region;
+      const sector = o.sector || state.sector;
+      const tokens = o.tokens || [];
+      let list = SHOPS.map(decorate);
+
+      if (region === 'near') {
+        if (hasGeo()) list = list.filter(s => s.distanceKm <= NEAR_RADIUS_KM);
+      } else if (region !== 'all') {
+        list = list.filter(s => s.areaKeys.includes(region));
       }
+      if (sector !== 'all') list = list.filter(s => s.sector === sector);
+      if (tokens.length) list = list.filter(s => tokens.every(t => matchesToken(s, t)));
+      return list;
+    }
 
-      if (q) {
-        const wantsSolo = /1인/.test(q);
-        const wantsAroma = /아로마/.test(q);
-        const wantsSwedish = /스웨디시/.test(q);
-        const wantsThai = /타이/.test(q);
-        const wantsCouple = /커플/.test(q);
-        const wantsFoot = /발마사지|족욕|발 관리|발관리/.test(q);
-        const wants24h = /24|심야|야간|새벽/.test(q);
-        const wantsParking = /주차/.test(q);
-        const wantsTransit = /역|전철|지하철|터미널|역세권/.test(q);
-        const wantsDiscount = /할인|특가|세일|싼/.test(q);
-        const wantsSauna = /사우나|불가마|찜질/.test(q);
-        const hasCondition = wantsSolo || wantsAroma || wantsSwedish || wantsThai || wantsCouple || wantsFoot || wants24h || wantsParking || wantsTransit || wantsDiscount || wantsSauna;
+    function regionHub(key) {
+      const found = CATALOG.find(c => c.key === key);
+      return found && found.hub ? found.hub : null;
+    }
 
-        if (hasCondition) {
-          list = list.filter(s => {
-            if (wantsSolo && !s.tags.includes('1인샵')) return false;
-            if (wantsAroma && !s.tags.includes('아로마')) return false;
-            if (wantsSwedish && !s.tags.includes('스웨디시')) return false;
-            if (wantsThai && !s.tags.includes('타이')) return false;
-            if (wantsCouple && !s.tags.includes('커플룸')) return false;
-            if (wantsFoot && !s.tags.includes('발마사지')) return false;
-            if (wants24h && !s.tags.includes('24시간')) return false;
-            if (wantsParking && !s.tags.includes('주차가능')) return false;
-            if (wantsTransit && !s.tags.includes('역·터미널')) return false;
-            if (wantsDiscount && s.discountPct < 20) return false;
-            if (wantsSauna && !(s.tags.some(t => /사우나|불가마|찜질/.test(t)) || /사우나|불가마/.test(s.name))) return false;
-            return true;
-          });
-        } else {
-          list = list.filter(s =>
-            s.name.includes(q) || s.addr.includes(q) || (s.transit && s.transit.includes(q)) || s.regionLabel.includes(q) || s.tags.some(t => t.includes(q))
-          );
-        }
-      }
+    /* 정렬 기준점: 내 주변·전국은 내 위치(있을 때), 특정 지역은 그 지역 중심. */
+    function referencePoint() {
+      if (state.region === 'all' || state.region === 'near') return hasGeo() ? state.userGeo : null;
+      return regionHub(state.region) || (hasGeo() ? state.userGeo : null);
+    }
 
-      // 기본: 확보된 위치에서 가까운 거리순 / 체크 시: 할인 센 순(특가·AD 우선)
+    function areaRank(shop) {
+      const i = AREA_ORDER.indexOf(shop.area);
+      return i < 0 ? 99 : i;
+    }
+
+    function sortVisible(list) {
+      const ref = referencePoint();
+      const d = (s) => (ref ? distKm(ref.lat, ref.lng, s.lat, s.lng) : 0);
+      const arr = list.slice();
       if (state.discountOnly) {
-        list.sort((a, b) => (b.discountPct - a.discountPct) || (Number(b.ad) - Number(a.ad)) || (a.distanceKm - b.distanceKm));
-      } else {
-        list.sort((a, b) => a.distanceKm - b.distanceKm);
+        return arr.sort((a, b) => (b.discountPct - a.discountPct) || (Number(b.ad) - Number(a.ad)) || (d(a) - d(b)) || (areaRank(a) - areaRank(b)));
+      }
+      return arr.sort((a, b) => (d(a) - d(b)) || (areaRank(a) - areaRank(b)) || a.name.localeCompare(b.name, 'ko'));
+    }
+
+    function filterShops() {
+      const tokens = tokenize(state.query);
+      let list = baseList({ tokens });
+      state.nearWidened = false;
+
+      /* 📍 내 주변 20km 안에 등록 매장이 없으면 전국 거리순으로 넓혀 막히지 않게 합니다. */
+      if (state.region === 'near' && hasGeo() && !list.length) {
+        state.nearWidened = true;
+        list = baseList({ tokens, region: 'all' });
       }
 
-      state.visible = list;
+      state.visible = sortVisible(list);
       renderCards();
+      updateRegionBar();
+      refreshChipCounts();
+    }
+
+    function regionLabelText() {
+      if (state.region === 'near') return `📍 ${hasGeo() && state.userGeo.label ? state.userGeo.label : '내 주변'}`;
+      if (state.region === 'all') return '🌐 전국';
+      const found = CATALOG.find(c => c.key === state.region);
+      return found ? found.chip : '🌐 전국';
+    }
+
+    function regionShortText() {
+      if (state.region === 'near') return hasGeo() && state.userGeo.label ? state.userGeo.label : '내 주변';
+      if (state.region === 'all') return '전국';
+      const found = CATALOG.find(c => c.key === state.region);
+      return found ? found.label : '전국';
+    }
+
+    function emptyStateHtml() {
+      const where = state.region === 'all' ? '전국 카탈로그' : regionShortText();
+      const q = state.query.trim();
+      const what = q ? `'${q}'` : (state.sector !== 'all' ? SEC_LABEL[state.sector] : '조건에 맞는');
+      return `<div class="empty-state">
+        <div class="empty-emoji" aria-hidden="true">🔎</div>
+        <strong>${where}에서 ${what} 매장을 찾지 못했어요</strong>
+        <p>지역을 전국으로 넓히면 다른 동네 매장까지 한 번에 볼 수 있어요.</p>
+        <div class="empty-actions">
+          <button class="empty-btn primary" id="emptyNationBtn" type="button">🌐 전국에서 다시 찾기</button>
+          <button class="empty-btn" id="emptyResetBtn" type="button">조건 모두 지우기</button>
+        </div>
+      </div>`;
     }
 
     function renderCards() {
@@ -1384,17 +1589,22 @@
       $('countLabel').textContent = `총 ${state.visible.length}곳 · 번호를 누르세요`;
 
       if (!state.visible.length) {
-        wrap.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:13.5px;">이 조건에 맞는 매장을 아직 못 찾았어요. 아래 초기화를 누르거나 조건 버튼을 바꿔 보세요.</div>';
+        wrap.innerHTML = emptyStateHtml();
+        const nation = $('emptyNationBtn');
+        if (nation) nation.addEventListener('click', widenToNation);
+        const reset = $('emptyResetBtn');
+        if (reset) reset.addEventListener('click', resetAll);
         return;
       }
 
       state.visible.forEach((s, idx) => {
         const num = idx + 1;
         const freeCount = s.rooms.filter(r => r.free).length;
-        const distText = `${s.distanceKm}km`;
+        const distText = s.distanceKm != null ? `${s.distanceKm}km` : (s.regionLabel || '');
 
         const card = document.createElement('article');
         card.className = 'shop-card' + (s.ad ? ' ad-featured' : '') + (state.selectedShopId === s.id ? ' picked' : '');
+        card.dataset.shopId = s.id;
         card.innerHTML = `
           <div class="shop-media">
             <img src="${s.img}" alt="${s.name}" loading="lazy" decoding="async">
@@ -1409,7 +1619,7 @@
               <div class="shop-name">${s.name}</div>
               <div class="shop-dist">${distText}</div>
             </div>
-            <div class="shop-meta">${s.addr} · 🚇 ${s.transit || ''}</div>
+            <div class="shop-meta">${s.distanceKm != null ? `📍 ${s.regionLabel || s.area} · ` : ''}${s.addr} · 🚇 ${s.transit || ''}</div>
             <div class="tags">${s.tags.map(t => `<span class="tag ${t === '특가AD' || t === '선착순쿠폰' ? 'hot' : ''}">${t}</span>`).join('')}</div>
             <div class="shop-price-row">
               <span class="course-name">${s.course}</span>
@@ -1426,6 +1636,127 @@
         card.addEventListener('click', () => openDetail(s, num));
         wrap.appendChild(card);
       });
+    }
+
+    function updateRegionBar() {
+      const bar = $('regionBar');
+      if (!bar) return;
+      const counts = {};
+      CATALOG.forEach(c => {
+        if (c.key === 'near') counts.near = hasGeo() ? baseList({ region: 'near' }).length : null;
+        else counts[c.key] = baseList({ region: c.key }).length;
+      });
+      bar.querySelectorAll('.chip').forEach(btn => {
+        const key = btn.dataset.region;
+        btn.classList.toggle('selected', state.region === key);
+        const span = btn.querySelector('.chip-count');
+        if (span) span.textContent = counts[key] == null ? '' : `(${counts[key]})`;
+        btn.classList.toggle('is-empty', counts[key] === 0);
+      });
+      const summary = $('regionSummary');
+      if (summary) summary.textContent = `지금 ${state.visible.length}곳`;
+    }
+
+    function refreshChipCounts() {
+      document.querySelectorAll('#sectorTabs .chip').forEach(btn => {
+        if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
+        let span = btn.querySelector('.chip-count');
+        if (!span) { span = document.createElement('span'); span.className = 'chip-count'; btn.appendChild(span); }
+        const n = baseList({ sector: btn.dataset.sec }).length;
+        span.textContent = `(${n})`;
+        btn.classList.toggle('is-empty', n === 0);
+      });
+      document.querySelectorAll('#chips .chip').forEach(btn => {
+        const q = btn.dataset.q || '';
+        if (!q || /^[1-9]\s*번?$/.test(q)) return;
+        if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
+        let span = btn.querySelector('.chip-count');
+        if (!span) { span = document.createElement('span'); span.className = 'chip-count'; btn.appendChild(span); }
+        const n = baseList({ tokens: tokenize(q) }).length;
+        span.textContent = `(${n})`;
+        btn.classList.toggle('is-empty', n === 0);
+      });
+    }
+
+    function updateGeoBtn() {
+      const btn = $('geoBtn');
+      if (!btn) return;
+      if (state.region === 'near') {
+        const label = hasGeo() && state.userGeo.label ? state.userGeo.label : '내 주변';
+        btn.textContent = `📍 ${label} (거리순)`;
+        btn.classList.add('active');
+      } else if (state.region === 'all') {
+        btn.textContent = '🌐 전국 전체';
+        btn.classList.remove('active');
+      } else {
+        btn.textContent = '🌐 전국 보기';
+        btn.classList.remove('active');
+      }
+    }
+
+    function announceRegion() {
+      const scope = regionLabelText();
+      const total = state.visible.length;
+      const extra = state.nearWidened ? ' · 20km 안에 등록 매장이 없어 전국 거리순으로 넓혔어요' : '';
+      if (!total) {
+        $('replyText').innerHTML = `<strong>${scope}</strong>에 지금 조건에 맞는 매장이 없어요. 아래 <strong>🌐 전국에서 다시 찾기</strong>로 바로 넓힐 수 있어요.`;
+        return;
+      }
+      $('replyText').innerHTML = `<strong>${scope}</strong> 카탈로그 <strong>${total}곳</strong>을 띄웠어요${extra}. 업종·조건 버튼으로 한 번에 좁혀 보세요.`;
+    }
+
+    function chooseRegion(key) {
+      if (key === 'near') { enterNearMode(); return; }
+      state.region = key || 'all';
+      filterShops();
+      updateGeoBtn();
+      announceRegion();
+    }
+
+    function enterNearMode() {
+      if (hasGeo()) {
+        state.region = 'near';
+        filterShops();
+        updateGeoBtn();
+        announceRegion();
+        return;
+      }
+      requestLiveGeoAndSearch({ forNear: true });
+    }
+
+    /* 0곳에서 막히지 않게: 지역·업종을 전국으로 넓히고, 그래도 없으면 검색어까지 풉니다. */
+    function widenToNation() {
+      const q = state.query.trim();
+      state.region = 'all';
+      state.sector = 'all';
+      clearChipSelection();
+      setSector('all');
+      filterShops();
+      updateGeoBtn();
+      if (q && !state.visible.length) {
+        clearQuery();
+        filterShops();
+        $('replyText').innerHTML = `'${q}' 매장은 전국에도 아직 없어요. 대신 <strong>전국 카탈로그 ${state.visible.length}곳</strong> 전체를 띄웠어요.`;
+        return;
+      }
+      if (q) {
+        $('replyText').innerHTML = `🌐 전국에서 <strong>'${q}'</strong> 매장 <strong>${state.visible.length}곳</strong>을 찾았어요.`;
+      } else {
+        $('replyText').innerHTML = `🌐 전국 카탈로그 <strong>${state.visible.length}곳</strong> 전체를 띄웠어요.`;
+      }
+    }
+
+    function resetAll() {
+      clearChipSelection();
+      clearQuery();
+      state.discountOnly = false;
+      $('discountCheck').checked = false;
+      state.region = 'all';
+      state.sector = 'all';
+      setSector('all');
+      filterShops();
+      updateGeoBtn();
+      $('replyText').innerHTML = `모든 조건을 지우고 <strong>🌐 전국 카탈로그</strong> ${state.visible.length}곳 전체로 돌아왔어요.`;
     }
 
     function openDetail(shop, num) {
@@ -1487,7 +1818,8 @@
 
     function activeSectorLabel() {
       const btn = document.querySelector('#sectorTabs .chip.selected');
-      return btn ? btn.textContent.trim() : '🌐 전체 상생';
+      if (!btn) return '🌐 전체 상생';
+      return btn.dataset.label || btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
     }
 
     function clearChipSelection() {
@@ -1534,14 +1866,15 @@
 
       const res = applyQuery(q);
       const modeText = state.discountOnly ? ' · 할인 센 순 정렬' : '';
+      const scope = regionLabelText();
       if (res.q && res.count === 0) {
-        $('replyText').innerHTML = `<strong>"${res.q}"</strong> 조건에 맞는 매장을 아직 못 찾았어요. 초기화를 누르거나 다른 조건으로 찾아보세요.`;
+        $('replyText').innerHTML = `<strong>${scope}</strong>에서 <strong>"${res.q}"</strong> 매장을 못 찾았어요. 아래 <strong>🌐 전국에서 다시 찾기</strong>를 누르면 한 번에 넓혀 드려요.`;
       } else if (res.q && res.switched) {
-        $('replyText').innerHTML = `전체 업종에서 <strong>'${res.q}'</strong> 매장 ${res.count}곳을 찾았어요!`;
+        $('replyText').innerHTML = `${regionLabelText()} 전체 업종에서 <strong>'${res.q}'</strong> 매장 ${res.count}곳을 찾았어요!`;
       } else if (res.q) {
-        $('replyText').innerHTML = `<strong>"${res.q}"</strong> 조건으로 ${res.count}곳을 띄웠어요${modeText}.`;
+        $('replyText').innerHTML = `<strong>${scope}</strong>에서 <strong>"${res.q}"</strong> ${res.count}곳을 띄웠어요${modeText}.`;
       } else {
-        $('replyText').innerHTML = `<strong>${activeSectorLabel()}</strong> 매장 ${res.count}곳을 띄웠어요${modeText}.`;
+        $('replyText').innerHTML = `<strong>${scope}</strong> ${activeSectorLabel()} 매장 ${res.count}곳을 띄웠어요${modeText}.`;
       }
       return res;
     }
@@ -1555,26 +1888,36 @@
       state.discountOnly = e.target.checked;
       filterShops();
       $('replyText').innerHTML = state.discountOnly
-        ? `<strong>🔥 할인 센 순</strong>으로 재정렬했어요! 특가·광고 스파가 맨 위에 옵니다.`
-        : `확보된 위치에서 <strong>가까운 거리순</strong>으로 돌아왔어요.`;
+        ? `<strong>🔥 할인 센 순</strong>으로 재정렬했어요! 특가·광고 매장이 맨 위에 옵니다.`
+        : `<strong>${regionLabelText()}</strong> 기준 가까운 거리순으로 돌아왔어요.`;
     });
 
-    /* 업종 탭: 누르면 검색어·조건 칩을 모두 지우고 그 업종 전체를 보여줍니다. */
+    /* 지역 카탈로그 칩: 🌐 전국 · 📍 내 주변 · 지역 — 누르면 즉시 그 지역만 */
+    document.querySelectorAll('#regionBar .chip').forEach(btn => {
+      btn.addEventListener('click', () => chooseRegion(btn.dataset.region));
+    });
+
+    /* 업종 탭: 누르면 검색어·조건 칩을 지우고, 지금 고른 지역 안에서 그 업종을 보여줍니다. */
     document.querySelectorAll('#sectorTabs .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         setSector(btn.dataset.sec);
         clearQuery();
         clearChipSelection();
         filterShops();
-        $('replyText').innerHTML = `<strong>${btn.textContent.trim()}</strong> 매장 ${state.visible.length}곳을 띄웠어요. 아래 조건 버튼으로 한 번에 좁혀 보세요.`;
+        const label = btn.dataset.label || btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
+        if (!state.visible.length) {
+          $('replyText').innerHTML = `<strong>${regionLabelText()}</strong>에는 <strong>${label}</strong> 매장이 아직 없어요. 위 <strong>🌐 전국</strong>을 누르면 전국에서 찾아 드려요.`;
+          return;
+        }
+        $('replyText').innerHTML = `<strong>${regionLabelText()}</strong> · <strong>${label}</strong> 매장 ${state.visible.length}곳을 띄웠어요. 아래 조건 버튼으로 한 번에 좁혀 보세요.`;
       });
     });
 
-    /* 조건 칩: 다시 누르면 해제되고, 지금 업종에 없으면 전체 업종에서 찾아 줍니다. */
+    /* 조건 칩: 다시 누르면 해제되고, 지금 업종에 없으면 전체 업종·전국에서 찾아 줍니다. */
     document.querySelectorAll('#chips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         const q = btn.dataset.q || '';
-        const label = btn.textContent.trim();
+        const label = btn.dataset.label || btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
 
         if (/^[1-9]\s*번?$/.test(q)) {
           clearChipSelection();
@@ -1587,7 +1930,7 @@
 
         if (wasActive) {
           applyQuery('');
-          $('replyText').innerHTML = `<strong>${label}</strong> 조건을 풀었어요. ${activeSectorLabel()} 매장 ${state.visible.length}곳을 보여드릴게요.`;
+          $('replyText').innerHTML = `<strong>${label}</strong> 조건을 풀었어요. ${regionLabelText()} ${activeSectorLabel()} 매장 ${state.visible.length}곳을 보여드릴게요.`;
           return;
         }
 
@@ -1598,27 +1941,19 @@
           btn.classList.remove('selected');
           clearQuery();
           filterShops();
-          $('replyText').innerHTML = `<strong>${label}</strong> 조건에 맞는 매장이 아직 없어요. 대신 ${activeSectorLabel()} 전체 ${state.visible.length}곳을 띄웠어요.`;
+          $('replyText').innerHTML = `<strong>${label}</strong> 조건 매장은 아직 미등록이에요. 조건을 풀고 ${regionShortText()} ${activeSectorLabel()} ${state.visible.length}곳을 보여드릴게요.`;
           return;
         }
 
         if (res.switched) {
-          $('replyText').innerHTML = `전체 업종에서 <strong>${label}</strong> 매장 ${res.count}곳을 찾았어요!`;
+          $('replyText').innerHTML = `${regionLabelText()} 전체 업종에서 <strong>${label}</strong> 매장 ${res.count}곳을 찾았어요!`;
         } else {
-          $('replyText').innerHTML = `<strong>${label}</strong> 매장 ${res.count}곳을 띄웠어요${state.discountOnly ? ' · 할인 센 순 정렬' : ''}.`;
+          $('replyText').innerHTML = `<strong>${regionLabelText()} · ${label}</strong> 매장 ${res.count}곳을 띄웠어요${state.discountOnly ? ' · 할인 센 순 정렬' : ''}.`;
         }
       });
     });
 
-    $('resetBtn').addEventListener('click', () => {
-      clearChipSelection();
-      clearQuery();
-      state.discountOnly = false;
-      $('discountCheck').checked = false;
-      setSector('all');
-      filterShops();
-      $('replyText').innerHTML = `모든 조건을 지우고 확보된 위치 기준 가까운 순 전체 목록으로 돌아왔어요.`;
-    });
+    $('resetBtn').addEventListener('click', resetAll);
 
     /* 좌표 → 익숙한 동네 이름 (거리 계산·표시용) */
     const REGION_HUBS = [
@@ -1649,44 +1984,36 @@
       return '내 현재 위치';
     }
 
+    /* 기준 위치를 잡으면 '📍 내 주변 거리순' 모드로 들어갑니다 — 전국 카탈로그에서 지역 하나를 고른 것과 같습니다. */
     function applyCustomGeo(lat, lng, label, source) {
       const geoSource = source === 'gps' ? 'gps' : 'manual';
       state.userGeo = { lat, lng, label, source: geoSource, ts: Date.now() };
-      state.geoFresh = true;
       try {
         localStorage.setItem('saved_geo', JSON.stringify(state.userGeo));
       } catch (e) {}
-      $('geoBtn').textContent = `📍 ${label} 기준`;
+      state.region = 'near';
       $('geoModal').classList.remove('open');
       filterShops();
-      $('replyText').innerHTML = `<strong>📍 ${label}</strong> 기준으로 가까운 매장 ${state.visible.length}곳을 거리순 정렬했어요!`;
+      updateGeoBtn();
+      const widenNote = state.nearWidened ? ' · 20km 안에 등록 매장이 없어 전국 거리순으로 넓혔어요' : '';
+      $('replyText').innerHTML = `📍 <strong>${label}</strong> 기준 가까운 매장 ${state.visible.length}곳을 거리순으로 띄웠어요${widenNote}.`;
     }
 
-    /* 동네를 직접 고른 경우(source: 'manual')에만 자동 GPS를 건너뜁니다. */
-    function isManualGeoLocked() {
-      return Boolean(state.userGeo && state.userGeo.source === 'manual');
-    }
-
+    /* GPS는 사용자가 '📍 내 주변'을 누를 때만 잡습니다. 거부되어도 전국/지역 카탈로그는 그대로 유지됩니다. */
     function requestLiveGeoAndSearch(options) {
-      const silentOnFail = Boolean(options && options.silentOnFail);
-      const restoreGeoBtn = () => {
-        $('geoBtn').textContent = (state.geoFresh && state.userGeo && state.userGeo.label)
-          ? `📍 ${state.userGeo.label} 기준`
-          : '📍 내 위치로 바로 검색';
-      };
+      const opts = options || {};
+      const forNear = Boolean(opts.forNear);
 
       if (!navigator.geolocation) {
-        restoreGeoBtn();
-        if (silentOnFail) return;
+        updateGeoBtn();
         $('geoModal').classList.add('open');
-        $('replyText').textContent = '기준 동네를 선택하시면 즉시 거리순으로 정렬해 드릴게요.';
+        $('replyText').textContent = '이 브라우저에서는 GPS를 쓸 수 없어요. 아래에서 기준 동네를 고르면 그 동네 기준 거리순으로 맞춰 드릴게요.';
         return;
       }
 
-      $('geoBtn').textContent = '📍 위치 확인 중...';
-      if (!silentOnFail) {
-        $('replyText').textContent = '현재 GPS 위치를 잡아서 가까운 대표 매장을 찾고 있어요...';
-      }
+      const btn = $('geoBtn');
+      if (btn) btn.textContent = '📍 위치 확인 중...';
+      if (forNear) $('replyText').textContent = '현재 GPS 위치를 잡고 있어요. 전국 카탈로그는 잠기지 않으니 잠시만 기다려 주세요...';
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -1695,17 +2022,23 @@
           applyCustomGeo(lat, lng, resolveRegionLabel(lat, lng), 'gps');
         },
         () => {
-          restoreGeoBtn();
-          if (silentOnFail) return; // 자동 실행: 이미 잡아 둔 위치를 그대로 두고 팝업은 띄우지 않음
+          updateGeoBtn();
           $('geoModal').classList.add('open');
-          $('replyText').textContent = '앱 내 GPS 권한이 제한되어 있어요. 아래에서 동네를 누르시면 바로 거리순으로 맞춰 드릴게요!';
+          $('replyText').textContent = 'GPS 권한이 막혀 있어요. 전국 카탈로그는 그대로 보이니, 아래에서 동네를 고르면 그 동네 기준으로 바로 맞춰 드릴게요.';
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 }
       );
     }
 
-    $('geoBtn').addEventListener('click', () => requestLiveGeoAndSearch());
-    $('geoRetry').addEventListener('click', () => requestLiveGeoAndSearch());
+    /* 상단 우측 버튼: 🌐 전국 전체 ↔ 📍 내 주변(거리순) 전환 */
+    $('geoBtn').addEventListener('click', () => {
+      if (state.region === 'all') { enterNearMode(); return; }
+      state.region = 'all';
+      filterShops();
+      updateGeoBtn();
+      announceRegion();
+    });
+    $('geoRetry').addEventListener('click', () => requestLiveGeoAndSearch({ forNear: true }));
     $('closeGeoModal').addEventListener('click', () => {
       $('geoModal').classList.remove('open');
     });
@@ -1715,23 +2048,22 @@
       });
     });
 
-    if (state.geoFresh && state.userGeo && state.userGeo.label) {
-      $('geoBtn').textContent = `📍 ${state.userGeo.label} 기준`;
-    }
+    updateGeoBtn();
 
-    /* 앱을 열 때 자동으로 실제 위치를 잡습니다 (수동으로 동네를 고른 경우는 예외). */
+    /* 앱을 열 때 GPS를 자동 요청하지 않습니다 — 기본은 🌐 전국 카탈로그.
+       저장된 위치가 있으면 거리 표시에만 조용히 쓰고, '내 주변'을 누를 때만 새로 잡습니다. */
     function autoLocateOnStartup() {
-      if (isManualGeoLocked()) return;
-      requestLiveGeoAndSearch({ silentOnFail: true });
+      if (state.region === 'near' && !hasGeo()) requestLiveGeoAndSearch({ forNear: true });
+      else updateGeoBtn();
     }
 
-    /* 앱으로 다시 돌아왔을 때 위치가 10분 이상 지났으면 조용히 새로 잡습니다. */
+    /* '내 주변'을 보고 있을 때만, 위치가 10분 이상 지났으면 조용히 새로 잡습니다. */
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
-      if (isManualGeoLocked()) return;
+      if (state.region !== 'near') return;
       const ts = state.userGeo && state.userGeo.ts;
       if (!ts || (Date.now() - ts) > 10 * 60 * 1000) {
-        requestLiveGeoAndSearch({ silentOnFail: true });
+        requestLiveGeoAndSearch({ forNear: true });
       }
     });
 
@@ -1869,7 +2201,7 @@
 
     syncFaceBar();
     filterShops();
-    autoLocateOnStartup();
+    updateGeoBtn();
 
     /* ── PWA: 홈 화면 앱 설치 ─────────────────────────────────────────── */
     const installBar = $('installBar');
