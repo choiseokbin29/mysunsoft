@@ -1,0 +1,21 @@
+# mysunspa · 마이썬스파 — Cloudflare Pages 헤더 설정
+# vercel.json 의 PWA 헤더를 Cloudflare Pages(_headers) 형식으로 옮긴 것.
+# 배포 직후 설치된 PWA가 바로 갱신되도록 서비스 워커와 매니페스트는 캐시하지 않는다.
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: no-cache
+
+/sw.js
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+
+/icons/*
+  Cache-Control: public, max-age=86400
+
+/banner.webp
+  Cache-Control: public, max-age=86400
+
+/room.webp
+  Cache-Control: public, max-age=86400
