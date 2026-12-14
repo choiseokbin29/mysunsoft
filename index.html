@@ -923,6 +923,7 @@
       <div class="chips" id="sectorTabs" style="padding-bottom:8px; margin-bottom:2px; border-bottom:1px dashed var(--border);">
         <button class="chip selected" type="button" data-sec="all">🌐 전체 상생</button>
         <button class="chip" type="button" data-sec="spa">💆 스파·마사지</button>
+        <button class="chip" type="button" data-sec="beauty">💅 네일·뷰티</button>
         <button class="chip" type="button" data-sec="barber">💈 이발·미용</button>
         <button class="chip" type="button" data-sec="driver">🚕 070 안심대리</button>
         <button class="chip" type="button" data-sec="stay">🏨 숙박·스테이</button>
@@ -934,15 +935,15 @@
 
       <div class="cat-caption">
         <strong>📍 지역 카탈로그</strong>
-        <span id="regionSummary">전국 13곳</span>
+        <span id="regionSummary">전국 매장</span>
       </div>
       <div class="chips region-bar" id="regionBar" role="group" aria-label="지역 카탈로그">
-        <button class="chip selected" type="button" data-region="all">🌐 전국 <span class="chip-count">(13)</span></button>
+        <button class="chip selected" type="button" data-region="all">🌐 전국 <span class="chip-count"></span></button>
         <button class="chip" type="button" data-region="near">📍 내 주변 <span class="chip-count"></span></button>
-        <button class="chip" type="button" data-region="gangnam">서울·강남·서초 <span class="chip-count">(2)</span></button>
-        <button class="chip" type="button" data-region="suwon">경기·수원 <span class="chip-count">(2)</span></button>
-        <button class="chip" type="button" data-region="anseong">안성 <span class="chip-count">(7)</span></button>
-        <button class="chip" type="button" data-region="daegu">대구 <span class="chip-count">(2)</span></button>
+        <button class="chip" type="button" data-region="seoul">서울 <span class="chip-count"></span></button>
+        <button class="chip" type="button" data-region="gyeonggi">경기·인천 <span class="chip-count"></span></button>
+        <button class="chip" type="button" data-region="busan-daegu">부산·대구 <span class="chip-count"></span></button>
+        <button class="chip" type="button" data-region="daejeon-gwangju">대전·광주 <span class="chip-count"></span></button>
       </div>
 
       <div class="filter-strip">
@@ -955,6 +956,7 @@
 
       <div class="chips" id="chips">
         <button class="chip" type="button" data-q="사우나">♨️ 사우나</button>
+        <button class="chip" type="button" data-q="스파">🛁 스파</button>
         <button class="chip" type="button" data-q="아로마">🌿 아로마</button>
         <button class="chip" type="button" data-q="타이">💆‍♂️ 타이</button>
         <button class="chip" type="button" data-q="스웨디시">✨ 스웨디시</button>
@@ -964,13 +966,14 @@
         <button class="chip" type="button" data-q="1인샵">👤 1인샵</button>
         <button class="chip" type="button" data-q="커플룸">💑 커플룸</button>
         <button class="chip" type="button" data-q="역 터미널">🚇 역·터미널 근처</button>
+        <button class="chip" type="button" data-q="네일">💅 네일</button>
         <button class="chip" type="button" data-q="이발">💈 이발·미용</button>
         <button class="chip" type="button" data-q="숙박">🏨 숙박</button>
         <button class="chip" type="button" data-q="1번">🎙️ "1번 선택"</button>
       </div>
 
       <div class="assistant-reply" id="assistantReply">
-        <span id="replyText">🌐 전국 카탈로그 13곳을 한 번에 띄웠어요. 지역·업종·조건을 눌러 좁혀 보세요.</span>
+        <span id="replyText">🌐 전국 카탈로그를 한 번에 띄웠어요. 지역·업종·조건을 눌러 좁혀 보세요.</span>
       </div>
     </section>
 
@@ -982,10 +985,10 @@
     <section class="cards" id="cards"></section>
 
     <p class="data-note">
-      상호·주소·전화·좌표는 2026-12-13 기준 공개 정보(Google 지도 등)로 확인한 실제 영업 매장입니다.
+      상호·주소·전화·좌표는 2026-12-14 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v3.0 · 검색 카탈로그</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v3.1 · 검색 카탈로그</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1368,6 +1371,3059 @@
           { id: 'd2', name: '배차 기사 2', time: '7분 내 도착', free: true }
         ]
       }
+      ,
+      {
+        id: 'gangnam-01',
+        sector: 'barber',
+        area: 'gangnam',
+        regionLabel: '강남·신사',
+        transit: '',
+        name: 'LEKKER BARBERSHOP Gangnam',
+        addr: '서울 강남구 신사동 566-6 104',
+        lat: 37.522728, lng: 127.026064,
+        ad: false,
+        verified: true,
+        phone: '010-2769-7229',
+        tags: ['이발·미용'],
+        course: '컷·스타일링',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.webp',
+        rooms: [
+            { id: 'b1', name: '컷·스타일링 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-02',
+        sector: 'barber',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: 'Speakeasy Gangnam Barbershop',
+        addr: '서울 강남구 강남대로 84길 15 효성헤링턴타워 상가',
+        lat: 37.497171, lng: 127.029886,
+        ad: false,
+        verified: true,
+        phone: '02-555-0280',
+        tags: ['이발·미용'],
+        course: '컷·스타일링',
+        origPrice: null,
+        discountPct: 0,
+        img: 'banner.webp',
+        rooms: [
+            { id: 'b1', name: '컷·스타일링 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-03',
+        sector: 'beauty',
+        area: 'gangnam',
+        regionLabel: '강남·역삼',
+        transit: '',
+        name: 'Indigo Nail Spa & Refuss',
+        addr: '서울 강남구 역삼동 696-33',
+        lat: 37.506139, lng: 127.04731,
+        ad: false,
+        verified: true,
+        phone: '02-565-3009',
+        tags: ['네일', '스파'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-04',
+        sector: 'beauty',
+        area: 'gangnam',
+        regionLabel: '서초·교대',
+        transit: '',
+        name: '강남역 네일지수',
+        addr: '서울 서초구 강남대로65길 12 한서그린빌리지',
+        lat: 37.500482, lng: 127.024752,
+        ad: false,
+        verified: true,
+        phone: '010-3268-7712',
+        tags: ['네일', '24시간'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-05',
+        sector: 'beauty',
+        area: 'gangnam',
+        regionLabel: '강남·삼성',
+        transit: '',
+        name: '레푸스 인디고 네일 강남 삼성점',
+        addr: '서울 강남구 삼성로 524 7층',
+        lat: 37.509001, lng: 127.055906,
+        ad: false,
+        verified: true,
+        phone: '02-565-3005',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-06',
+        sector: 'beauty',
+        area: 'gangnam',
+        regionLabel: '강남·압구정',
+        transit: '',
+        name: '벨라인에스테틱',
+        addr: '서울 강남구 압구정로80길 31 3층',
+        lat: 37.524527, lng: 127.044205,
+        ad: false,
+        verified: true,
+        phone: '010-6718-6615',
+        tags: ['마사지'],
+        course: '피부관리',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'k1', name: '피부관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-07',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: 'Gangnam Foot Massage Reflexology',
+        addr: '서울 강남구 학동로 338 강남파라곤 S동 311호',
+        lat: 37.516483, lng: 127.040354,
+        ad: false,
+        verified: true,
+        phone: '02-407-9288',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-08',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: '기적의 인도발마사지',
+        addr: '서울 강남구 언주로30길 10',
+        lat: 37.487362, lng: 127.051325,
+        ad: false,
+        verified: true,
+        phone: '02-539-2006',
+        tags: ['발마사지', '마사지'],
+        course: '마사지 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-massage.webp',
+        rooms: [
+            { id: 'm1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'm2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-09',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: '뉴거평힐링24시찜질방',
+        addr: '서울 강남구 봉은사로 129-1',
+        lat: 37.506137, lng: 127.028343,
+        ad: false,
+        verified: true,
+        phone: '02-511-4444',
+        tags: ['찜질방', '사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-10',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: '세신샵 스파 헤움',
+        addr: '서울 강남구 언주로 311',
+        lat: 37.495295, lng: 127.045736,
+        ad: false,
+        verified: true,
+        phone: '02-568-8090',
+        tags: ['피부관리', '세신', '스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-11',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: '스파고결',
+        addr: '서울 강남구 선릉로132길 13',
+        lat: 37.518288, lng: 127.042202,
+        ad: false,
+        verified: true,
+        phone: '010-7682-1297',
+        tags: ['피부관리', '스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-12',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: '엔젤아로마',
+        addr: '서울 강남구 언주로98길 11',
+        lat: 37.505088, lng: 127.042787,
+        ad: false,
+        verified: true,
+        phone: '02-566-3314',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-13',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남·논현',
+        transit: '',
+        name: '전기준 힐링케어 센터',
+        addr: '서울 강남구 신사동 논현로163길 15',
+        lat: 37.523971, lng: 127.026856,
+        ad: false,
+        verified: true,
+        phone: '02-512-9199',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-14',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남·역삼',
+        transit: '',
+        name: '프리미엄스파엘(역삼점)',
+        addr: '서울 강남구 역삼동 703-2 프리미엄스파엘 3층',
+        lat: 37.504235, lng: 127.043955,
+        ad: false,
+        verified: true,
+        phone: '010-7152-1291',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-15',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남',
+        transit: '',
+        name: '플로우서울 마사지앤스파 강남역삼2',
+        addr: '서울 강남구 언주로79길 14 2층',
+        lat: 37.499347, lng: 127.042878,
+        ad: false,
+        verified: true,
+        phone: '010-7700-5927',
+        tags: ['스파', '마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gangnam-16',
+        sector: 'spa',
+        area: 'gangnam',
+        regionLabel: '강남·압구정',
+        transit: '',
+        name: '하노이마사지 강남 압구정점',
+        addr: '서울 강남구 B동 압구정로 152 극동타워 지하 1층',
+        lat: 37.525576, lng: 127.026035,
+        ad: false,
+        verified: true,
+        phone: '010-6880-0643',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hongdae-01',
+        sector: 'spa',
+        area: 'hongdae',
+        regionLabel: '홍대·마포',
+        transit: '',
+        name: 'The Foot Shop Hongdae',
+        addr: '서울 마포구 198 2층',
+        lat: 37.557667, lng: 126.92301,
+        ad: false,
+        verified: true,
+        phone: '010-4526-6791',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hongdae-02',
+        sector: 'spa',
+        area: 'hongdae',
+        regionLabel: '홍대·마포',
+        transit: '',
+        name: '더하노이풋앤바디 합정교보문고점',
+        addr: '서울 마포구 월드컵로1길 14',
+        lat: 37.550044, lng: 126.912059,
+        ad: false,
+        verified: true,
+        phone: '02-337-3688',
+        tags: ['발마사지'],
+        course: '마사지 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-massage.webp',
+        rooms: [
+            { id: 'm1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'm2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hongdae-03',
+        sector: 'spa',
+        area: 'hongdae',
+        regionLabel: '홍대·마포',
+        transit: '',
+        name: '드타이랜드',
+        addr: '서울 마포구 독막로7길 40',
+        lat: 37.549458, lng: 126.919681,
+        ad: false,
+        verified: true,
+        phone: '02-6369-8533',
+        tags: ['타이'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hongdae-04',
+        sector: 'spa',
+        area: 'hongdae',
+        regionLabel: '홍대·마포',
+        transit: '',
+        name: '라벤다아로마',
+        addr: '서울 마포구 월드컵로3길 31-4',
+        lat: 37.550158, lng: 126.910848,
+        ad: false,
+        verified: true,
+        phone: '',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hongdae-05',
+        sector: 'spa',
+        area: 'hongdae',
+        regionLabel: '홍대·마포',
+        transit: '',
+        name: '아로마 타이 스파 공덕점',
+        addr: '서울 마포구 독막로 320',
+        lat: 37.543099, lng: 126.947779,
+        ad: false,
+        verified: true,
+        phone: '02-712-8288',
+        tags: ['아로마', '타이', '스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'hongdae-06',
+        sector: 'spa',
+        area: 'hongdae',
+        regionLabel: '홍대·마포',
+        transit: '',
+        name: '약손명가 신촌역점',
+        addr: '서울 마포구 서강로 144',
+        lat: 37.554486, lng: 126.936628,
+        ad: false,
+        verified: true,
+        phone: '02-717-3343',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-01',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '명동·중구',
+        transit: '',
+        name: '24시 스파렉스 굿모닝시티',
+        addr: '서울 중구 장충단로 247',
+        lat: 37.566873, lng: 127.007281,
+        ad: false,
+        verified: true,
+        phone: '02-2273-2777',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-02',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '종로',
+        transit: '',
+        name: 'LAVISH SPA',
+        addr: '서울 종로구 동숭3길 6-4',
+        lat: 37.581091, lng: 127.004703,
+        ad: false,
+        verified: true,
+        phone: '02-3673-1470',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-03',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '명동·중구',
+        transit: '',
+        name: '난다아로마 타이마사지',
+        addr: '서울 중구 명동길 25-6 2층',
+        lat: 37.563887, lng: 126.983783,
+        ad: false,
+        verified: true,
+        phone: '02-777-1417',
+        tags: ['아로마', '타이', '마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-04',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '명동·중구',
+        transit: '',
+        name: '명동 마사지 에이스',
+        addr: '서울 중구 명동10길 13 서울',
+        lat: 37.563265, lng: 126.985477,
+        ad: false,
+        verified: true,
+        phone: '02-3789-3555',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-05',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '명동·중구',
+        transit: '',
+        name: '명동마사지 오아시아 아로마',
+        addr: '서울 중구 명동길 36 1, 8F',
+        lat: 37.563615, lng: 126.984306,
+        ad: false,
+        verified: true,
+        phone: '070-4814-1747',
+        tags: ['아로마', '마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-06',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '종로',
+        transit: '',
+        name: '스파렉스 동묘점',
+        addr: '서울 종로구 지봉로 19',
+        lat: 37.571736, lng: 127.015191,
+        ad: false,
+        verified: true,
+        phone: '02-973-6377',
+        tags: ['찜질방', '사우나', '스파', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-07',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '종로',
+        transit: '',
+        name: '인사동한증막',
+        addr: '서울 종로구 율곡로6길 36',
+        lat: 37.575691, lng: 126.989042,
+        ad: false,
+        verified: true,
+        phone: '02-765-8025',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jongno-08',
+        sector: 'spa',
+        area: 'jongno',
+        regionLabel: '명동·중구',
+        transit: '',
+        name: '코리아스파 명동본점',
+        addr: '서울 중구 명동7길 8 미래빌딩 4층',
+        lat: 37.564185, lng: 126.98452,
+        ad: false,
+        verified: true,
+        phone: '02-3789-3382',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-01',
+        sector: 'beauty',
+        area: 'jamsil',
+        regionLabel: '잠실·송파',
+        transit: '',
+        name: '더시그니엘뷰티',
+        addr: '서울 송파구 삼전로7길 9',
+        lat: 37.505279, lng: 127.087535,
+        ad: false,
+        verified: true,
+        phone: '010-2474-2802',
+        tags: ['피부관리'],
+        course: '피부관리',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'k1', name: '피부관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-02',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '강동',
+        transit: '',
+        name: '더 시암',
+        addr: '서울 강동구 길동 412-12',
+        lat: 37.535777, lng: 127.139007,
+        ad: false,
+        verified: true,
+        phone: '02-487-9561',
+        tags: ['24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-03',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '강동',
+        transit: '',
+        name: '라바나타이',
+        addr: '서울 강동구 올림픽로72길 19',
+        lat: 37.539613, lng: 127.124954,
+        ad: false,
+        verified: true,
+        phone: '02-488-7359',
+        tags: ['타이'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-04',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '강동',
+        transit: '',
+        name: '루체에스떼 여성전용 아로마',
+        addr: '서울 강동구 더샵센트럴시티 104동 2914호',
+        lat: 37.539506, lng: 127.128618,
+        ad: false,
+        verified: true,
+        phone: '010-2738-7658',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-05',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '잠실·송파',
+        transit: '',
+        name: '백제불한증막인삼사우나',
+        addr: '서울 송파구 백제고분로 293',
+        lat: 37.502848, lng: 127.099006,
+        ad: false,
+        verified: true,
+        phone: '02-412-6111',
+        tags: ['찜질방', '사우나', '불한증막', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-06',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '잠실·송파',
+        transit: '',
+        name: '영사우나',
+        addr: '서울 송파구 삼전로 89',
+        lat: 37.506526, lng: 127.089539,
+        ad: false,
+        verified: true,
+        phone: '02-422-6197',
+        tags: ['사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-07',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '잠실·송파',
+        transit: '',
+        name: '워터킹덤 스파찜질방',
+        addr: '서울 송파구 송파대로 111',
+        lat: 37.480199, lng: 127.124772,
+        ad: false,
+        verified: true,
+        phone: '1600-0666',
+        tags: ['찜질방', '사우나', '스파'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-08',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '강동',
+        transit: '',
+        name: '테라피하우스',
+        addr: '서울 강동구 성내동 천호대로 1006 브라운스톤 상가 5층 507호',
+        lat: 37.537178, lng: 127.124411,
+        ad: false,
+        verified: true,
+        phone: '010-9784-1220',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'jamsil-09',
+        sector: 'spa',
+        area: 'jamsil',
+        regionLabel: '잠실·송파',
+        transit: '',
+        name: '한방스파여용국',
+        addr: '서울 송파구 석촌호수로12길 60',
+        lat: 37.508326, lng: 127.079941,
+        ad: false,
+        verified: true,
+        phone: '02-412-0100',
+        tags: ['피부관리', '스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seoul-etc-01',
+        sector: 'spa',
+        area: 'seoul-etc',
+        regionLabel: '서울 광진',
+        transit: '',
+        name: '강변스파랜드',
+        addr: '서울 광진구 구의강변로 45',
+        lat: 37.534807, lng: 127.09155,
+        ad: false,
+        verified: true,
+        phone: '02-455-3737',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seoul-etc-02',
+        sector: 'spa',
+        area: 'seoul-etc',
+        regionLabel: '서울 영등포',
+        transit: '',
+        name: '더파크 스파랜드',
+        addr: '서울 영등포구 선유동1로 50 더파크365',
+        lat: 37.526523, lng: 126.892873,
+        ad: false,
+        verified: true,
+        phone: '02-2069-2229',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seoul-etc-03',
+        sector: 'spa',
+        area: 'seoul-etc',
+        regionLabel: '신촌·서대문',
+        transit: '',
+        name: '숲속한방랜드 본점',
+        addr: '서울 서대문구 봉원사길 75-7',
+        lat: 37.57029, lng: 126.945639,
+        ad: false,
+        verified: true,
+        phone: '02-365-2700',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seoul-etc-04',
+        sector: 'spa',
+        area: 'seoul-etc',
+        regionLabel: '신촌·서대문',
+        transit: '',
+        name: '약손119',
+        addr: '서울 서대문구 신촌역로 4 2층',
+        lat: 37.557104, lng: 126.943117,
+        ad: false,
+        verified: true,
+        phone: '02-332-4300',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seoul-etc-05',
+        sector: 'spa',
+        area: 'seoul-etc',
+        regionLabel: '서울 양천',
+        transit: '',
+        name: '혜성 경락',
+        addr: '서울 양천구 신정2동 신목로 78 201호',
+        lat: 37.521643, lng: 126.87423,
+        ad: false,
+        verified: true,
+        phone: '02-2645-7112',
+        tags: ['경락'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-01',
+        sector: 'beauty',
+        area: 'suwon',
+        regionLabel: '수원 팔달',
+        transit: '',
+        name: '네일또와',
+        addr: '경기 수원시 팔달구 덕영대로895번길 9-1 1층',
+        lat: 37.268881, lng: 126.999798,
+        ad: false,
+        verified: true,
+        phone: '070-8211-2482',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-02',
+        sector: 'beauty',
+        area: 'suwon',
+        regionLabel: '수원 팔달',
+        transit: '',
+        name: '에러퍼펙트 수원점',
+        addr: '경기 수원시 팔달구 효원로265번길 18',
+        lat: 37.262776, lng: 127.031206,
+        ad: false,
+        verified: true,
+        phone: '010-7791-5852',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-03',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 팔달',
+        transit: '',
+        name: '목간통 24시 불한증막 사우나',
+        addr: '경기 수원시 팔달구 중부대로 215',
+        lat: 37.276331, lng: 127.039797,
+        ad: false,
+        verified: true,
+        phone: '031-212-0062',
+        tags: ['찜질방', '사우나', '불한증막', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-04',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 권선',
+        transit: '',
+        name: '밀실아로마',
+        addr: '경기 수원시 권선구 세권로137번길 22',
+        lat: 37.257799, lng: 127.01995,
+        ad: false,
+        verified: true,
+        phone: '010-6360-4341',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-05',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 장안',
+        transit: '',
+        name: '북수원온천',
+        addr: '경기 수원시 장안구 서부로 2139',
+        lat: 37.299446, lng: 126.971634,
+        ad: false,
+        verified: true,
+        phone: '031-293-7005',
+        tags: ['온천'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-06',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 영통',
+        transit: '',
+        name: '수원시청역 매탄동 오늘여기스웨디시',
+        addr: '경기 수원시 영통구 매탄동 1262-1 모닝프라자 201호',
+        lat: 37.260139, lng: 127.043527,
+        ad: false,
+        verified: true,
+        phone: '010-8054-5954',
+        tags: ['스웨디시', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-07',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 영통',
+        transit: '',
+        name: '수원영통역 뷰스웨디시',
+        addr: '경기 수원시 영통구 영통동 반달로7번길 998-2 30 르네상스 시티프라자 2층 214호',
+        lat: 37.253147, lng: 127.074896,
+        ad: false,
+        verified: true,
+        phone: '010-7666-5833',
+        tags: ['스웨디시', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-08',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 영통',
+        transit: '',
+        name: '스파렉스',
+        addr: '경기 수원시 영통구 봉영로 1569',
+        lat: 37.251969, lng: 127.071206,
+        ad: false,
+        verified: true,
+        phone: '031-206-6677',
+        tags: ['사우나', '스파', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-09',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 권선',
+        transit: '',
+        name: '에이스아로마',
+        addr: '경기 수원시 권선구 곡선로49번길 12',
+        lat: 37.239274, lng: 127.030289,
+        ad: false,
+        verified: true,
+        phone: '031-222-8582',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'suwon-10',
+        sector: 'spa',
+        area: 'suwon',
+        regionLabel: '수원 권선',
+        transit: '',
+        name: '온수골온천',
+        addr: '경기 수원시 권선구 동수원로 232',
+        lat: 37.250261, lng: 127.034451,
+        ad: false,
+        verified: true,
+        phone: '031-221-4277',
+        tags: ['온천', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-01',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '성남 수정',
+        transit: '',
+        name: '더고은스웨디시',
+        addr: '경기 성남시 수정구 수진동 3014번지 2층',
+        lat: 37.438352, lng: 127.1284,
+        ad: false,
+        verified: true,
+        phone: '010-5786-8002',
+        tags: ['스웨디시'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-02',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '분당·성남',
+        transit: '',
+        name: '더트리니티스파 정자점',
+        addr: '경기 성남시 정자동 번지 푸르지오 16-2 시티2차 2층 215호',
+        lat: 37.367873, lng: 127.105497,
+        ad: false,
+        verified: true,
+        phone: '031-714-1815',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-03',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '분당',
+        transit: '',
+        name: '더하노이풋앤바디 분당미금역점',
+        addr: '경기 성남시 분당구 돌마로 67 금산잼월드빌딩 2층 217-219호',
+        lat: 37.350495, lng: 127.109508,
+        ad: false,
+        verified: true,
+        phone: '031-778-7922',
+        tags: ['발마사지'],
+        course: '마사지 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-massage.webp',
+        rooms: [
+            { id: 'm1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'm2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-04',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '분당',
+        transit: '',
+        name: '봄테라피',
+        addr: '경기 성남시 분당구 정자동 156-3',
+        lat: 37.364378, lng: 127.107685,
+        ad: false,
+        verified: true,
+        phone: '',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-05',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '분당',
+        transit: '',
+        name: '분당스파더쉼',
+        addr: '경기 성남시 분당구 정자동 성남대로 349번길 시그마타워 405호',
+        lat: 37.366001, lng: 127.107049,
+        ad: false,
+        verified: true,
+        phone: '',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-06',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '분당',
+        transit: '',
+        name: '퓨어스파 분당서현점',
+        addr: '경기 성남시 분당구 새마을로 12',
+        lat: 37.383437, lng: 127.132016,
+        ad: false,
+        verified: true,
+        phone: '',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'seongnam-07',
+        sector: 'spa',
+        area: 'seongnam',
+        regionLabel: '분당',
+        transit: '',
+        name: '퓨어스파풋앤바디 분당마사지 판교점',
+        addr: '경기 성남시 분당구 판교로 375 에메트빌딩타운 3층 (301호',
+        lat: 37.404159, lng: 127.115343,
+        ad: false,
+        verified: true,
+        phone: '010-3054-5576',
+        tags: ['발마사지', '스파', '마사지'],
+        course: '마사지 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-massage.webp',
+        rooms: [
+            { id: 'm1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'm2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'yongin-01',
+        sector: 'spa',
+        area: 'yongin',
+        regionLabel: '용인 처인',
+        transit: '',
+        name: '로만바스',
+        addr: '경기 용인시 처인구 삼가동 424-2',
+        lat: 37.233091, lng: 127.157003,
+        ad: false,
+        verified: true,
+        phone: '031-335-1118',
+        tags: ['24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'yongin-02',
+        sector: 'spa',
+        area: 'yongin',
+        regionLabel: '기흥',
+        transit: '',
+        name: '바디튠 용인기흥점',
+        addr: '경기 용인시 기흥구 구갈로60번길 9-1 바디튠 3층',
+        lat: 37.280074, lng: 127.112233,
+        ad: false,
+        verified: true,
+        phone: '031-286-1688',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'yongin-03',
+        sector: 'spa',
+        area: 'yongin',
+        regionLabel: '기흥',
+        transit: '',
+        name: '숲속숯가마 용인점',
+        addr: '경기 용인시 기흥구 중부대로874번길 15',
+        lat: 37.249698, lng: 127.146453,
+        ad: false,
+        verified: true,
+        phone: '031-281-5252',
+        tags: ['찜질방', '사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'yongin-04',
+        sector: 'spa',
+        area: 'yongin',
+        regionLabel: '기흥',
+        transit: '',
+        name: '어정스파랜드',
+        addr: '경기 용인시 기흥구 어정로 134-28',
+        lat: 37.274795, lng: 127.147249,
+        ad: false,
+        verified: true,
+        phone: '031-281-7115',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'yongin-05',
+        sector: 'spa',
+        area: 'yongin',
+        regionLabel: '용인 처인',
+        transit: '',
+        name: '에버24시찜질사우나',
+        addr: '경기 용인시 처인구 포곡읍 에버랜드로 61',
+        lat: 37.280846, lng: 127.223546,
+        ad: false,
+        verified: true,
+        phone: '031-333-1212',
+        tags: ['찜질방', '사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-01',
+        sector: 'beauty',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '',
+        name: '네일예쁨',
+        addr: '경기 안성시 영동 529 1번지 101호',
+        lat: 37.006573, lng: 127.273137,
+        ad: false,
+        verified: true,
+        phone: '031-691-1316',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-02',
+        sector: 'beauty',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '',
+        name: '샤네일',
+        addr: '경기 안성시 대천동',
+        lat: 37.008707, lng: 127.269512,
+        ad: false,
+        verified: true,
+        phone: '070-4407-0109',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-03',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '',
+        name: '더하노이풋앤바디 안성점',
+        addr: '경기 안성시 아양1로 73 아너스퀘어 7층 708~710',
+        lat: 37.00797, lng: 127.279679,
+        ad: false,
+        verified: true,
+        phone: '010-2715-5558',
+        tags: ['발마사지'],
+        course: '마사지 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-massage.webp',
+        rooms: [
+            { id: 'm1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'm2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-04',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성 공도',
+        transit: '',
+        name: '럭셔리',
+        addr: '경기 안성시 공도읍 공도4로 3 우성메디컬프라자 5층',
+        lat: 37.000438, lng: 127.17211,
+        ad: false,
+        verified: true,
+        phone: '010-6663-0930',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-05',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성 공도',
+        transit: '',
+        name: '맑은샘24시 불한증막사우나',
+        addr: '경기 안성시 공도읍 진건중길 59',
+        lat: 36.990583, lng: 127.141133,
+        ad: false,
+        verified: true,
+        phone: '031-658-8058',
+        tags: ['사우나', '불한증막', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-06',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성',
+        transit: '',
+        name: '삼부24시사우나',
+        addr: '경기 안성시 금산1길 11',
+        lat: 37.011803, lng: 127.269786,
+        ad: false,
+        verified: true,
+        phone: '',
+        tags: ['사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'anseong-07',
+        sector: 'spa',
+        area: 'anseong',
+        regionLabel: '안성 공도',
+        transit: '',
+        name: '약손김사부',
+        addr: '경기 안성시 공도읍 공도로 151',
+        lat: 37.003072, lng: 127.176406,
+        ad: false,
+        verified: true,
+        phone: '010-8866-8584',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'bucheon-01',
+        sector: 'spa',
+        area: 'bucheon',
+        regionLabel: '부천 소사',
+        transit: '',
+        name: '벽계수스파 부천옥길점',
+        addr: '경기 부천시 소사구 옥길로 116',
+        lat: 37.466911, lng: 126.822601,
+        ad: false,
+        verified: true,
+        phone: '032-345-9117',
+        tags: ['사우나', '스파'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'bucheon-02',
+        sector: 'spa',
+        area: 'bucheon',
+        regionLabel: '부천 원미',
+        transit: '',
+        name: '블랑 스웨디시',
+        addr: '경기 부천시 원미구 상동 545-11',
+        lat: 37.504708, lng: 126.751592,
+        ad: false,
+        verified: true,
+        phone: '010-5683-0769',
+        tags: ['스웨디시', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'bucheon-03',
+        sector: 'spa',
+        area: 'bucheon',
+        regionLabel: '부천 원미',
+        transit: '',
+        name: '스카이랜드',
+        addr: '경기 부천시 원미구 상동로 90',
+        lat: 37.505185, lng: 126.753932,
+        ad: false,
+        verified: true,
+        phone: '032-327-0093',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'bucheon-04',
+        sector: 'spa',
+        area: 'bucheon',
+        regionLabel: '부천 원미',
+        transit: '',
+        name: '신중동24시불가마',
+        addr: '경기 부천시 원미구 신흥로 277',
+        lat: 37.508469, lng: 126.774553,
+        ad: false,
+        verified: true,
+        phone: '032-679-1700',
+        tags: ['사우나', '불가마', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'bucheon-05',
+        sector: 'spa',
+        area: 'bucheon',
+        regionLabel: '부천 원미',
+        transit: '',
+        name: '약손부천',
+        addr: '경기 부천시 원미구 부천로29번길 38 3층',
+        lat: 37.487357, lng: 126.781329,
+        ad: false,
+        verified: true,
+        phone: '010-4203-8666',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'ilsan-01',
+        sector: 'beauty',
+        area: 'ilsan',
+        regionLabel: '일산',
+        transit: '',
+        name: '루미가넷네일존 이마트풍산점',
+        addr: '경기 고양시 일산동구 무궁화로 237',
+        lat: 37.673753, lng: 126.787269,
+        ad: false,
+        verified: true,
+        phone: '070-7012-9416',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'ilsan-02',
+        sector: 'spa',
+        area: 'ilsan',
+        regionLabel: '일산',
+        transit: '',
+        name: '동궁스파24시 사우나휘트니스',
+        addr: '경기 고양시 일산동구 중앙로 1123',
+        lat: 37.647739, lng: 126.781034,
+        ad: false,
+        verified: true,
+        phone: '031-905-6800',
+        tags: ['찜질방', '사우나', '스파', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'ilsan-03',
+        sector: 'spa',
+        area: 'ilsan',
+        regionLabel: '일산',
+        transit: '',
+        name: '스파렉스탄현점',
+        addr: '경기 고양시 일산서구 일산동 2023',
+        lat: 37.689266, lng: 126.770625,
+        ad: false,
+        verified: true,
+        phone: '031-924-9888',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'ilsan-04',
+        sector: 'spa',
+        area: 'ilsan',
+        regionLabel: '일산',
+        transit: '',
+        name: '스파아일랜드',
+        addr: '경기 고양시 일산서구 중앙로 1371 뉴서울프라자 지하 1층',
+        lat: 37.666653, lng: 126.766044,
+        ad: false,
+        verified: true,
+        phone: '031-925-9230',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'ilsan-05',
+        sector: 'spa',
+        area: 'ilsan',
+        regionLabel: '일산',
+        transit: '',
+        name: '엠스파',
+        addr: '경기 고양시 일산서구 중앙로 1493 애비뉴상가 지하 1층',
+        lat: 37.672108, lng: 126.755511,
+        ad: false,
+        verified: true,
+        phone: '031-813-0001',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'ilsan-06',
+        sector: 'spa',
+        area: 'ilsan',
+        regionLabel: '일산',
+        transit: '',
+        name: '하이베트남테라피 일산본점',
+        addr: '경기 고양시 일산동구 정발산로 33',
+        lat: 37.657156, lng: 126.772563,
+        ad: false,
+        verified: true,
+        phone: '1877-5351',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gyeonggi-etc-01',
+        sector: 'spa',
+        area: 'gyeonggi-etc',
+        regionLabel: '하남',
+        transit: '',
+        name: '아쿠아필드 하남',
+        addr: '경기 하남시 미사대로 750',
+        lat: 37.545878, lng: 127.22383,
+        ad: false,
+        verified: true,
+        phone: '031-8072-8800',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gyeonggi-etc-02',
+        sector: 'spa',
+        area: 'gyeonggi-etc',
+        regionLabel: '하남',
+        transit: '',
+        name: '주심유황참숯가마',
+        addr: '경기 하남시 초광로 169',
+        lat: 37.53538, lng: 127.175023,
+        ad: false,
+        verified: true,
+        phone: '1577-5604',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gyeonggi-etc-03',
+        sector: 'spa',
+        area: 'gyeonggi-etc',
+        regionLabel: '안산',
+        transit: '',
+        name: '테르엔 안산1호점',
+        addr: '경기 안산시 단원구 선부광장1로 32',
+        lat: 37.336403, lng: 126.808797,
+        ad: false,
+        verified: true,
+        phone: '010-3094-8858',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gyeonggi-etc-04',
+        sector: 'spa',
+        area: 'gyeonggi-etc',
+        regionLabel: '경기',
+        transit: '',
+        name: '힐스템 죽백점',
+        addr: '경기 평택시 죽백5로 33',
+        lat: 37.003784, lng: 127.119287,
+        ad: false,
+        verified: true,
+        phone: '031-655-3336',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-01',
+        sector: 'beauty',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '아이브로우바 바이이연 송도트리플점',
+        addr: '인천 연수구 송도과학로28번길 8',
+        lat: 37.382443, lng: 126.660634,
+        ad: false,
+        verified: true,
+        phone: '032-822-3660',
+        tags: ['피부관리'],
+        course: '피부관리',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'k1', name: '피부관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-02',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '골뱅이 송도마사지',
+        addr: '인천 연수구 송도동 3-6 아크리아 306호',
+        lat: 37.394616, lng: 126.651091,
+        ad: false,
+        verified: true,
+        phone: '010-2002-8100',
+        tags: ['마사지', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-03',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '모생떼 헤드스파 인천송도점',
+        addr: '인천 연수구 송도동 하모니로138번길 11 캐슬센트럴파크 101동 513호',
+        lat: 37.384762, lng: 126.642616,
+        ad: false,
+        verified: true,
+        phone: '010-2700-1660',
+        tags: ['헤드스파', '스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-04',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '블루오션',
+        addr: '인천 연수구 컨벤시아대로 81',
+        lat: 37.395195, lng: 126.6503,
+        ad: false,
+        verified: true,
+        phone: '032-851-6900',
+        tags: ['찜질방', '사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-05',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '인천 중구',
+        transit: '',
+        name: '블루오션웰니스스파',
+        addr: '인천 중구 자연대로 7',
+        lat: 37.486552, lng: 126.562454,
+        ad: false,
+        verified: true,
+        phone: '070-4184-5167',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-06',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '선학스파24시불한증사우나',
+        addr: '인천 연수구 선학동 선학로 101',
+        lat: 37.425714, lng: 126.69939,
+        ad: false,
+        verified: true,
+        phone: '032-815-2288',
+        tags: ['사우나', '불한증막', '스파', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-07',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '송도마사지 별다방스웨디시 왁싱 인천 연수점',
+        addr: '인천 연수구 청능대로 93',
+        lat: 37.414315, lng: 126.675683,
+        ad: false,
+        verified: true,
+        phone: '010-5015-0213',
+        tags: ['스웨디시', '왁싱', '마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-08',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '부평',
+        transit: '',
+        name: '아우르메 테라피 뷰티앤스파 마사지 인천부평점',
+        addr: '인천 부평구 부평문화로 56 3층',
+        lat: 37.493757, lng: 126.722492,
+        ad: false,
+        verified: true,
+        phone: '032-227-0486',
+        tags: ['스파', '마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'incheon-09',
+        sector: 'spa',
+        area: 'incheon',
+        regionLabel: '송도',
+        transit: '',
+        name: '플로우서울 마사지앤스파 송도타임스페이스점',
+        addr: '인천 연수구 송도동 하모니로 158 타임스페이스점 B동 3층',
+        lat: 37.383927, lng: 126.641765,
+        ad: false,
+        verified: true,
+        phone: '010-5922-1379',
+        tags: ['스파', '마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-01',
+        sector: 'beauty',
+        area: 'busan',
+        regionLabel: '해운대',
+        transit: '',
+        name: 'ChocoBusy Nail',
+        addr: '부산 해운대구 중제1동 1378-29 초코비지네일',
+        lat: 35.162583, lng: 129.163794,
+        ad: false,
+        verified: true,
+        phone: '010-9130-3373',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-02',
+        sector: 'beauty',
+        area: 'busan',
+        regionLabel: '광안리·수영',
+        transit: '',
+        name: '강동효에스테틱',
+        addr: '부산 수영구 황령대로489번길 22 2층',
+        lat: 35.138934, lng: 129.108215,
+        ad: false,
+        verified: true,
+        phone: '051-962-8301',
+        tags: ['24시간'],
+        course: '피부관리',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'k1', name: '피부관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-03',
+        sector: 'beauty',
+        area: 'busan',
+        regionLabel: '해운대',
+        transit: '',
+        name: '초코비지네일 해운대점',
+        addr: '부산 해운대구 중동1로37번길 9',
+        lat: 35.162577, lng: 129.163751,
+        ad: false,
+        verified: true,
+        phone: '051-746-7974',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-04',
+        sector: 'beauty',
+        area: 'busan',
+        regionLabel: '부산 남구',
+        transit: '',
+        name: '크리스네일뷰티',
+        addr: '부산 남구 용소로13번길 35',
+        lat: 35.137137, lng: 129.102382,
+        ad: false,
+        verified: true,
+        phone: '070-7585-6620',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-05',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '부산역·동구',
+        transit: '',
+        name: '광장아로마 커플 발마사지 한국인 전문 관리샵 부산역점',
+        addr: '부산 동구 중앙대로214번길 7 광장호텔 4층',
+        lat: 35.116168, lng: 129.041336,
+        ad: false,
+        verified: true,
+        phone: '010-3042-2013',
+        tags: ['아로마', '커플', '발마사지', '마사지', '24시간'],
+        course: '마사지 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-massage.webp',
+        rooms: [
+            { id: 'm1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'm2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-06',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '서면·부산진',
+        transit: '',
+        name: '더아로마',
+        addr: '부산진구 부산',
+        lat: 35.154547, lng: 129.057245,
+        ad: false,
+        verified: true,
+        phone: '051-803-2827',
+        tags: ['아로마', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-07',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '해운대',
+        transit: '',
+        name: '몽아로마마사지 해운대',
+        addr: '대구 구남로 46 선셋호텔(웨이브타운 4층',
+        lat: 35.160143, lng: 129.161443,
+        ad: false,
+        verified: true,
+        phone: '051-744-5454',
+        tags: ['아로마', '마사지', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-08',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '부산역·동구',
+        transit: '',
+        name: '본아로마',
+        addr: '부산 동구 초량동 560',
+        lat: 35.114902, lng: 129.038765,
+        ad: false,
+        verified: true,
+        phone: '010-4445-2504',
+        tags: ['아로마', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-09',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '부산역·동구',
+        transit: '',
+        name: '부산역청담아로마 (부산역점)',
+        addr: '부산 동구 초량동 495-1',
+        lat: 35.115806, lng: 129.039283,
+        ad: false,
+        verified: true,
+        phone: '010-6687-8788',
+        tags: ['아로마', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-10',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '서면·부산진',
+        transit: '',
+        name: '서면타이',
+        addr: '부산진구 서면로68번길 52',
+        lat: 35.15469, lng: 129.058238,
+        ad: false,
+        verified: true,
+        phone: '051-802-2222',
+        tags: ['타이'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-11',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '해운대',
+        transit: '',
+        name: '스파랜드 센텀',
+        addr: '대구 센텀남대로 35',
+        lat: 35.168818, lng: 129.129523,
+        ad: false,
+        verified: true,
+        phone: '1668-2850',
+        tags: ['찜질방', '사우나', '스파', '주차가능'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-12',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '부산',
+        transit: '',
+        name: '스파해수랑',
+        addr: '부산 서구 충무대로 134',
+        lat: 35.082406, lng: 129.025553,
+        ad: false,
+        verified: true,
+        phone: '051-718-2000',
+        tags: ['찜질방', '사우나', '스파'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-13',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '서면·부산진',
+        transit: '',
+        name: '시원한가',
+        addr: '부산진구 동천로 66',
+        lat: 35.154646, lng: 129.062599,
+        ad: false,
+        verified: true,
+        phone: '051-806-6627',
+        tags: ['24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-14',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '부산역·동구',
+        transit: '',
+        name: '청담 아로마 커플 발 마사지 본점',
+        addr: '부산 동구 초량동 1200-13 5층',
+        lat: 35.116658, lng: 129.041646,
+        ad: false,
+        verified: true,
+        phone: '010-9858-1638',
+        tags: ['아로마', '커플', '마사지', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-15',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '해운대',
+        transit: '',
+        name: '텐타이마사지 부산해운대점',
+        addr: '대구 해운대로570번길 25-1',
+        lat: 35.160578, lng: 129.156955,
+        ad: false,
+        verified: true,
+        phone: '051-742-9715',
+        tags: ['타이', '마사지', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'busan-16',
+        sector: 'spa',
+        area: 'busan',
+        regionLabel: '해운대',
+        transit: '',
+        name: '힐스파',
+        addr: '대구 달맞이길117번길 11',
+        lat: 35.15846, lng: 129.175259,
+        ad: false,
+        verified: true,
+        phone: '051-913-5700',
+        tags: ['찜질방', '사우나', '스파', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-01',
+        sector: 'beauty',
+        area: 'daegu',
+        regionLabel: '수성',
+        transit: '',
+        name: '갓네일 범어점',
+        addr: '대구 수성구 상록로 15',
+        lat: 35.861182, lng: 128.622909,
+        ad: false,
+        verified: true,
+        phone: '010-4244-6116',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-02',
+        sector: 'beauty',
+        area: 'daegu',
+        regionLabel: '동성로·중구',
+        transit: '',
+        name: '네일유주',
+        addr: '대구 중구 국채보상로 570',
+        lat: 35.870578, lng: 128.593249,
+        ad: false,
+        verified: true,
+        phone: '010-2403-6910',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-03',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '수성',
+        transit: '',
+        name: 'JB아로마',
+        addr: '대구 수성구 상화로 106',
+        lat: 35.83491, lng: 128.618685,
+        ad: false,
+        verified: true,
+        phone: '070-8126-8464',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-04',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '대구 북구',
+        transit: '',
+        name: '그린파크',
+        addr: '대구 북구 학정로 439',
+        lat: 35.943786, lng: 128.563487,
+        ad: false,
+        verified: true,
+        phone: '053-326-5560',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-05',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '수성',
+        transit: '',
+        name: '릴리브',
+        addr: '대구 수성구 화랑로 70',
+        lat: 35.871563, lng: 128.634772,
+        ad: false,
+        verified: true,
+        phone: '010-8594-1239',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-06',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '동성로·중구',
+        transit: '',
+        name: '멋진인생 반월당점',
+        addr: '대구 중구 달구벌대로 2131-2',
+        lat: 35.865239, lng: 128.596837,
+        ad: false,
+        verified: true,
+        phone: '053-257-8850',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-07',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '수성',
+        transit: '',
+        name: '월드피아',
+        addr: '대구 수성구 유니버시아드로 316',
+        lat: 35.82926, lng: 128.705047,
+        ad: false,
+        verified: true,
+        phone: '053-794-1886',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-08',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '동성로·중구',
+        transit: '',
+        name: '태국힐링센터',
+        addr: '대구 중구 국채보상로 539',
+        lat: 35.87071, lng: 128.589613,
+        ad: false,
+        verified: true,
+        phone: '053-257-3774',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-09',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '대구 남구',
+        transit: '',
+        name: '홈스파월드',
+        addr: '대구 남구 앞산순환로 651',
+        lat: 35.83313, lng: 128.596242,
+        ad: false,
+        verified: true,
+        phone: '053-470-1103',
+        tags: ['사우나', '스파'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daegu-10',
+        sector: 'spa',
+        area: 'daegu',
+        regionLabel: '대구 동구',
+        transit: '',
+        name: '힐링아로마',
+        addr: '대구 동구 동부로28길 13',
+        lat: 35.87484, lng: 128.628415,
+        ad: false,
+        verified: true,
+        phone: '053-746-4666',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-01',
+        sector: 'beauty',
+        area: 'daejeon',
+        regionLabel: '대덕',
+        transit: '',
+        name: '네일보다',
+        addr: '대전 대덕구 신탄진동 156 34번지 1층',
+        lat: 36.447503, lng: 127.432124,
+        ad: false,
+        verified: true,
+        phone: '042-337-8811',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-02',
+        sector: 'beauty',
+        area: 'daejeon',
+        regionLabel: '대전 중구',
+        transit: '',
+        name: '포쉬네일 NC중앙로역점',
+        addr: '대전 중구 중앙로 141 NC백화점 3층',
+        lat: 36.32887, lng: 127.425192,
+        ad: false,
+        verified: true,
+        phone: '042-718-2722',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-03',
+        sector: 'spa',
+        area: 'daejeon',
+        regionLabel: '유성',
+        transit: '',
+        name: '계룡스파텔',
+        addr: '대전 유성구 온천로 81',
+        lat: 36.355744, lng: 127.347191,
+        ad: false,
+        verified: true,
+        phone: '042-602-1111',
+        tags: ['스파'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-04',
+        sector: 'spa',
+        area: 'daejeon',
+        regionLabel: '둔산·서구',
+        transit: '',
+        name: '로데오랜드 불가마24시',
+        addr: '대전 서구 문정로 77',
+        lat: 36.347321, lng: 127.387969,
+        ad: false,
+        verified: true,
+        phone: '042-485-9270',
+        tags: ['찜질방', '사우나', '불가마', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-05',
+        sector: 'spa',
+        area: 'daejeon',
+        regionLabel: '둔산·서구',
+        transit: '',
+        name: '베트남마사지리엔',
+        addr: '대전 서구 둔산로65번길 25',
+        lat: 36.352491, lng: 127.380944,
+        ad: false,
+        verified: true,
+        phone: '042-488-3484',
+        tags: ['마사지'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-06',
+        sector: 'spa',
+        area: 'daejeon',
+        regionLabel: '유성',
+        transit: '',
+        name: '유성온천불가마사우나',
+        addr: '대전 유성구 계룡로113번길 76',
+        lat: 36.356611, lng: 127.345047,
+        ad: false,
+        verified: true,
+        phone: '042-823-7575',
+        tags: ['사우나', '온천', '불가마', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-07',
+        sector: 'spa',
+        area: 'daejeon',
+        regionLabel: '대전 동구',
+        transit: '',
+        name: '킹스사우나불가마',
+        addr: '대전 동구 가오동 116',
+        lat: 36.309418, lng: 127.454819,
+        ad: false,
+        verified: true,
+        phone: '042-282-3100',
+        tags: ['사우나', '불가마', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'daejeon-08',
+        sector: 'spa',
+        area: 'daejeon',
+        regionLabel: '유성',
+        transit: '',
+        name: '한진불한증온천사우나',
+        addr: '대전 유성구 대학로 31',
+        lat: 36.356451, lng: 127.341979,
+        ad: false,
+        verified: true,
+        phone: '042-826-2711',
+        tags: ['찜질방', '사우나', '온천', '불한증막'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-01',
+        sector: 'beauty',
+        area: 'gwangju',
+        regionLabel: '광주 동구',
+        transit: '',
+        name: '네일몰 광주점',
+        addr: '광주 동구 황금동 5-16',
+        lat: 35.148155, lng: 126.913736,
+        ad: false,
+        verified: true,
+        phone: '062-226-0033',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-02',
+        sector: 'beauty',
+        area: 'gwangju',
+        regionLabel: '상무·서구',
+        transit: '',
+        name: '네일티크',
+        addr: '광주 서구 상무대로773, 306-2호',
+        lat: 35.146632, lng: 126.847307,
+        ad: false,
+        verified: true,
+        phone: '062-375-0026',
+        tags: ['네일'],
+        course: '네일 케어',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-nail.webp',
+        rooms: [
+            { id: 'n1', name: '네일 케어 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'n2', name: '페디큐어 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-03',
+        sector: 'spa',
+        area: 'gwangju',
+        regionLabel: '광주 북구',
+        transit: '',
+        name: '두레건강랜드',
+        addr: '광주 북구 매곡로 40-1',
+        lat: 35.188423, lng: 126.894794,
+        ad: false,
+        verified: true,
+        phone: '062-574-2277',
+        tags: ['찜질방', '사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-04',
+        sector: 'spa',
+        area: 'gwangju',
+        regionLabel: '광주 남구',
+        transit: '',
+        name: '봉선VIP온천',
+        addr: '광주 남구 유안초등북길 3-12',
+        lat: 35.126457, lng: 126.914002,
+        ad: false,
+        verified: true,
+        phone: '062-654-3188',
+        tags: ['온천', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-05',
+        sector: 'spa',
+        area: 'gwangju',
+        regionLabel: '광주 북구',
+        transit: '',
+        name: '운암사우나 찜질방24시',
+        addr: '광주 북구 북문대로19번길 10-5',
+        lat: 35.173546, lng: 126.882092,
+        ad: false,
+        verified: true,
+        phone: '062-521-8500',
+        tags: ['찜질방', '사우나', '24시간'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-06',
+        sector: 'spa',
+        area: 'gwangju',
+        regionLabel: '상무·서구',
+        transit: '',
+        name: '웰빙태국전통아로마',
+        addr: '광주 서구 상무평화로 93-8',
+        lat: 35.148909, lng: 126.84934,
+        ad: false,
+        verified: true,
+        phone: '062-382-1156',
+        tags: ['아로마'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-07',
+        sector: 'spa',
+        area: 'gwangju',
+        regionLabel: '광주 남구',
+        transit: '',
+        name: '테르엔 봉선점',
+        addr: '광주 남구 대남대로149번길 16-1',
+        lat: 35.132301, lng: 126.908741,
+        ad: false,
+        verified: true,
+        phone: '010-768-3828',
+        tags: ['찜질방', '사우나'],
+        course: '사우나·찜질 입장',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-sauna.webp',
+        rooms: [
+            { id: 's1', name: '입장권 (성인)', time: '전화 예약', free: true },
+            { id: 's2', name: '찜질복·수건 대여', time: '전화 예약', free: true }
+        ]
+      },
+      {
+        id: 'gwangju-08',
+        sector: 'spa',
+        area: 'gwangju',
+        regionLabel: '광주 광산',
+        transit: '',
+        name: '황금스파벨리',
+        addr: '광주 광산구 송정동 653',
+        lat: 35.141797, lng: 126.800884,
+        ad: false,
+        verified: true,
+        phone: '062-946-3399',
+        tags: ['스파', '24시간'],
+        course: '스파 프로그램',
+        origPrice: null,
+        discountPct: 0,
+        img: 'ph-spa.webp',
+        rooms: [
+            { id: 'p1', name: '기본 관리 (전화 문의)', time: '전화 예약', free: true },
+            { id: 'p2', name: '2인 관리 (전화 문의)', time: '전화 예약', free: true }
+        ]
+      }
     ].map(s => ({ ...s, price: s.origPrice == null ? null : Math.round((s.origPrice * (100 - s.discountPct)) / 100 / 1000) * 1000 }));
 
     let savedGeo = null;
@@ -1401,48 +4457,50 @@
     }
 
     /* ── 검색 카탈로그: 지역 · 업종 · 조건어를 모두 AND로 조합 ───────────── */
-    const AREA_ORDER = ['gangnam', 'suwon', 'anseong', 'daegu'];
     const NEAR_RADIUS_KM = 20;
     const CATALOG = [
       { key: 'all', chip: '🌐 전국', label: '전국' },
       { key: 'near', chip: '📍 내 주변', label: '내 주변' },
-      { key: 'gangnam', chip: '서울·강남·서초', label: '서울·강남·서초', hub: { lat: 37.4979, lng: 127.0365 } },
-      { key: 'suwon', chip: '경기·수원', label: '경기·수원', hub: { lat: 37.2636, lng: 127.0286 } },
-      { key: 'anseong', chip: '안성', label: '안성', hub: { lat: 37.0755, lng: 127.4252 } },
-      { key: 'daegu', chip: '대구', label: '대구', hub: { lat: 35.8714, lng: 128.6014 } }
+      { key: 'seoul', chip: '서울', label: '서울',
+        areas: ['gangnam', 'hongdae', 'jongno', 'jamsil', 'seoul-etc'], hub: { lat: 37.4979, lng: 127.0365 } },
+      { key: 'gyeonggi', chip: '경기·인천', label: '경기·인천',
+        areas: ['suwon', 'seongnam', 'yongin', 'anseong', 'bucheon', 'ilsan', 'gyeonggi-etc', 'incheon'], hub: { lat: 37.2636, lng: 127.0286 } },
+      { key: 'busan-daegu', chip: '부산·대구', label: '부산·대구',
+        areas: ['busan', 'daegu'], hub: { lat: 35.8, lng: 128.7 } },
+      { key: 'daejeon-gwangju', chip: '대전·광주', label: '대전·광주',
+        areas: ['daejeon', 'gwangju'], hub: { lat: 36.2, lng: 127.2 } }
     ];
-    const SEC_LABEL = { all: '전체 상생', spa: '스파·마사지', barber: '이발·미용', stay: '숙박·스테이', driver: '070 안심대리' };
+    const AREA_ORDER = CATALOG.reduce((acc, c) => acc.concat(c.areas || []), []);
+    const SEC_LABEL = { all: '전체 상생', spa: '스파·마사지', beauty: '네일·뷰티', barber: '이발·미용', stay: '숙박·스테이', driver: '070 안심대리' };
 
     function hasGeo() {
       return Boolean(state.userGeo && typeof state.userGeo.lat === 'number' && typeof state.userGeo.lng === 'number');
     }
 
-    /* 매장이 속한 지역 키 — area 값과 주소를 함께 봅니다(앞으로 추가되는 매장도 자동 분류). */
-    function areaKeysOf(shop) {
-      const keys = new Set();
-      if (shop.area) keys.add(shop.area);
-      const addr = String(shop.addr || '');
-      if (/^서울/.test(addr)) keys.add('gangnam');
-      if (/수원/.test(addr)) keys.add('suwon');
-      if (/안성/.test(addr)) keys.add('anseong');
-      if (/^대구/.test(addr)) keys.add('daegu');
-      return Array.from(keys);
+    /* 지역 칩(권역) → 그 권역에 속한 동네(area) 목록. 칩 하나가 여러 동네를 묶습니다. */
+    function areasOfRegion(key) {
+      const found = CATALOG.find(c => c.key === key);
+      return found && found.areas ? found.areas : null;
+    }
+
+    /* 이 매장이 그 지역·권역에 속하는지 */
+    function inRegion(shop, region) {
+      if (!region || region === 'all') return true;
+      const areas = areasOfRegion(region);
+      return areas ? areas.includes(shop.area) : shop.area === region;
     }
 
     /* 매장명·주소·지역·역세권·업종·태그·객실명을 한 문자열로 — 검색 토큰이 여기에 걸립니다. */
     function searchTextOf(shop) {
       return [
         shop.name, shop.addr, shop.regionLabel, shop.transit, shop.course,
-        (shop.tags || []).join(' '),
-        (shop.rooms || []).map(r => r.name).join(' '),
-        SEC_LABEL[shop.sector] || ''
+        (shop.tags || []).join(' ')
       ].filter(Boolean).join(' ').toLowerCase();
     }
 
     function decorate(shop) {
       return Object.assign({}, shop, {
         sector: shop.sector || 'spa',
-        areaKeys: areaKeysOf(shop),
         searchText: searchTextOf(shop),
         distanceKm: hasGeo() ? distKm(state.userGeo.lat, state.userGeo.lng, shop.lat, shop.lng) : null
       });
@@ -1487,7 +4545,7 @@
       if (/^(이발|미용|미용실|헤어|이용원)$/.test(t)) return /이발|미용|이용/.test(text);
       if (/^(숙박|호텔|모텔|스테이|대실)$/.test(t)) return /숙박|호텔|모텔|스테이|대실/.test(text);
       if (/^(네일|뷰티|피부|피부관리)$/.test(t)) return /네일|뷰티|피부/.test(text);
-      if (/^(스파|spa)$/.test(t)) return /스파|spa|찜질/.test(text);
+      if (/^(스파|spa)$/.test(t)) return /스파|spa/.test(text);
       if (/^(대리|대리운전|안심대리)$/.test(t)) return text.includes('대리');
       if (/^(마사지|테라피)$/.test(t)) return /마사지|테라피/.test(text);
       return false;
@@ -1504,7 +4562,7 @@
       if (region === 'near') {
         if (hasGeo()) list = list.filter(s => s.distanceKm <= NEAR_RADIUS_KM);
       } else if (region !== 'all') {
-        list = list.filter(s => s.areaKeys.includes(region));
+        list = list.filter(s => inRegion(s, region));
       }
       if (sector !== 'all') list = list.filter(s => s.sector === sector);
       if (tokens.length) list = list.filter(s => tokens.every(t => matchesToken(s, t)));
@@ -1619,7 +4677,7 @@
               <div class="shop-name">${s.name}</div>
               <div class="shop-dist">${distText}</div>
             </div>
-            <div class="shop-meta">${s.distanceKm != null ? `📍 ${s.regionLabel || s.area} · ` : ''}${s.addr} · 🚇 ${s.transit || ''}</div>
+            <div class="shop-meta">📍 ${s.regionLabel || s.area} · ${s.addr}${s.transit ? ` · 🚇 ${s.transit}` : ''}</div>
             <div class="tags">${s.tags.map(t => `<span class="tag ${t === '특가AD' || t === '선착순쿠폰' ? 'hot' : ''}">${t}</span>`).join('')}</div>
             <div class="shop-price-row">
               <span class="course-name">${s.course}</span>

@@ -4,13 +4,17 @@
  * - 이미지 · 아이콘 · 매니페스트 등 정적 자원: 캐시 우선(cache-first)
  *   → 두 번째 방문부터는 즉시 뜨고, 백그라운드에서 새 파일로 갱신합니다.
  */
-const CACHE = 'mysunspa-v4';
+const CACHE = 'mysunspa-v5';
 const CORE = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/banner.webp',
   '/room.webp',
+  '/ph-spa.webp',
+  '/ph-sauna.webp',
+  '/ph-massage.webp',
+  '/ph-nail.webp',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'
