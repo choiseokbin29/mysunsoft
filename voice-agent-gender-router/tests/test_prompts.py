@@ -124,6 +124,34 @@ class SystemPromptTests(unittest.TestCase):
         )
         self.assertNotEqual(male, female)
 
+    def test_prompt_caps_reply_length(self) -> None:
+        """손님이 긴 말을 듣지 않는다 → 답은 한 문장, 길어도 두 문장으로 지침 맨 앞에서 묶는다."""
+        prompt = prompts.build_system_prompt(
+            settings=settings(), profile=VoiceProfile(gender="female", tone="calm")
+        )
+        self.assertIn("[답변 길이", prompt)
+        self.assertIn("두 문장을 넘기지 않습니다", prompt)
+        self.assertIn("세 문장 이상", prompt)
+        self.assertIn("3초", prompt)
+        # 길이 규칙은 첫마디·말투 규칙보다 먼저 나와야 모델이 우선 적용한다.
+        self.assertLess(prompt.index("[답변 길이"), prompt.index("[첫마디]"))
+        self.assertLess(prompt.index("[답변 길이"), prompt.index("[말투]"))
+
+    def test_short_answer_examples_stay_short(self) -> None:
+        self.assertTrue(prompts.SHORT_ANSWER_EXAMPLES)
+        for ask, answer in prompts.SHORT_ANSWER_EXAMPLES:
+            sentences = [s for s in answer.replace("?", ".").replace("!", ".").split(".") if s.strip()]
+            self.assertLessEqual(len(sentences), 2, f"{ask} → {answer}")
+            self.assertLessEqual(len(answer), 45, f"{ask} → {answer}")
+
+    def test_short_answer_examples_reach_the_prompt(self) -> None:
+        prompt = prompts.build_system_prompt(
+            settings=settings(), profile=VoiceProfile(gender="male", tone="calm")
+        )
+        for ask, answer in prompts.SHORT_ANSWER_EXAMPLES:
+            self.assertIn(ask, prompt)
+            self.assertIn(answer, prompt)
+
     def test_missing_store_info_is_not_invented(self) -> None:
         prompt = prompts.build_system_prompt(
             settings=settings(store_hours="", store_address=""),
