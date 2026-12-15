@@ -2,6 +2,10 @@
   "version": 2,
   "framework": null,
   "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/claim", "destination": "/claim/index.html" },
+    { "source": "/claim/", "destination": "/claim/index.html" }
+  ],
   "headers": [
     {
       "source": "/manifest.webmanifest",

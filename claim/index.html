@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>사장님 무료 입점 신청 · mysunspa</title>
+  <meta name="description" content="매장 정보 등록·검색 노출·예약 연결까지 0원. 1분이면 끝나는 사장님 무료 입점 신청.">
+  <meta name="theme-color" content="#1a1815">
+  <meta name="robots" content="index,follow">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #F6F2EA;
+      --surface: #FFFDF9;
+      --surface-2: #EDE6D9;
+      --text: #2B2823;
+      --muted: #766F64;
+      --sage: #6E8270;
+      --sage-soft: rgba(110, 130, 112, 0.14);
+      --gold: #B89352;
+      --gold-soft: rgba(184, 147, 82, 0.18);
+      --border: rgba(43, 40, 35, 0.1);
+      --shadow: 0 8px 24px rgba(43, 40, 35, 0.06);
+      --danger: #C95B48;
+      --danger-soft: rgba(201, 91, 72, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1B1A17;
+        --surface: #25231F;
+        --surface-2: #302D27;
+        --text: #F2EDE4;
+        --muted: #ACA497;
+        --sage: #8FA691;
+        --sage-soft: rgba(143, 166, 145, 0.18);
+        --gold: #D1AE6E;
+        --gold-soft: rgba(209, 174, 110, 0.2);
+        --border: rgba(242, 237, 228, 0.12);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        --danger: #EA7D6A;
+        --danger-soft: rgba(234, 125, 106, 0.16);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 14px 16px calc(34px + env(safe-area-inset-bottom));
+    }
+    a { color: inherit; }
+
+    /* ── 상단 ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      min-width: 0;
+    }
+    .brand img { border-radius: 9px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .top-link {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* ── 히어로 ── */
+    .hero {
+      background: linear-gradient(160deg, var(--gold-soft) 0%, var(--surface) 42%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #556857;
+      background: var(--sage-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 9px;
+    }
+    @media (prefers-color-scheme: dark) { .hero-tag { color: #BFD3C1; } }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.32;
+    }
+    .hero h1 b { color: var(--sage); }
+    .hero p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .hero p b { color: var(--text); font-weight: 800; }
+    .mini-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .mini-chips span {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    .prefill {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: var(--sage-soft);
+      border: 1px solid var(--sage);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+    .prefill[hidden] { display: none; }
+
+    /* ── 폼 카드 ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 15px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .step {
+      flex: 0 0 auto;
+      width: 23px;
+      height: 23px;
+      border-radius: 8px;
+      background: var(--sage);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .field { display: block; margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .label em { color: var(--danger); font-style: normal; }
+    .label .opt {
+      font-style: normal;
+      font-weight: 700;
+      font-size: 10.5px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin-left: 4px;
+    }
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      appearance: none;
+    }
+    .field select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px var(--sage-soft);
+    }
+    .field.bad input, .field.bad select { border-color: var(--danger); }
+    .hint {
+      display: block;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .hint.warn { color: var(--danger); font-weight: 700; }
+
+    /* 플랜 선택 */
+    .plan {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+    .plan:last-of-type { margin-bottom: 0; }
+    .plan input { margin: 3px 0 0; accent-color: var(--sage); width: 17px; height: 17px; flex: 0 0 auto; }
+    .plan-title { display: block; font-size: 13.5px; font-weight: 800; }
+    .plan-title b { color: var(--sage); }
+    .plan-desc { display: block; font-size: 11.5px; line-height: 1.55; color: var(--muted); margin-top: 3px; }
+    .plan:has(input:checked) { border-color: var(--sage); background: var(--sage-soft); }
+
+    .file {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .file::file-selector-button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      margin-right: 9px;
+      cursor: pointer;
+    }
+
+    .consent {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    .consent input { margin: 2px 0 0; accent-color: var(--sage); width: 16px; height: 16px; flex: 0 0 auto; }
+    .consent b { color: var(--text); }
+
+    .error {
+      display: flex;
+      gap: 8px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 12px;
+    }
+    .error[hidden] { display: none; }
+
+    .submit {
+      width: 100%;
+      border: 0;
+      border-radius: 15px;
+      padding: 16px;
+      background: var(--sage);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(110, 130, 112, 0.3);
+    }
+    .submit:disabled { opacity: 0.6; cursor: progress; }
+    .submit-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 10px 0 0;
+    }
+    .submit-note a { color: var(--text); font-weight: 700; }
+
+    /* ── 접수 완료 ── */
+    .done {
+      background: var(--surface);
+      border: 1.5px solid var(--sage);
+      border-radius: 20px;
+      padding: 22px 18px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .done[hidden] { display: none; }
+    .done-check {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .done h2 { margin: 0 0 6px; font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .receipt {
+      display: inline-block;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      background: var(--gold-soft);
+      border: 1px dashed var(--gold);
+      border-radius: 11px;
+      padding: 8px 14px;
+      margin: 4px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .done-sub {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 14px;
+      text-align: left;
+    }
+    .done-sub a { color: var(--text); font-weight: 800; }
+    .summary {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .summary div { display: flex; gap: 8px; }
+    .summary dt, .summary .k { flex: 0 0 74px; color: var(--muted); font-weight: 700; }
+    .summary .v { font-weight: 700; word-break: break-all; }
+    .done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-ghost {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-ghost.copied { border-color: var(--sage); background: var(--sage-soft); }
+    .btn-home {
+      display: block;
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 9px;
+    }
+
+    /* ── 이 기기의 접수 내역 ── */
+    .history {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .history[hidden] { display: none; }
+    .history h2 { margin: 0 0 10px; font-size: 13.5px; font-weight: 800; }
+    .h-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
+    .h-row:first-of-type { border-top: 0; }
+    .h-name { font-weight: 800; }
+    .h-meta { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+    .h-receipt {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .h-copy {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .foot {
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: var(--muted);
+      margin: 4px 2px 0;
+    }
+    .foot b { color: var(--text); }
+    .foot a { color: var(--text); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="/icons/icon-192.png" alt="mysunspa" width="34" height="34" decoding="async">
+        <span class="brand-title">mysunspa</span>
+      </a>
+      <a class="top-link" href="/">← 매장 찾기</a>
+    </header>
+
+    <section class="hero">
+      <span class="hero-tag">사장님 무료 입점</span>
+      <h1>매장 등록 <b>0원</b>,<br>1분이면 신청 끝납니다</h1>
+      <p>상호·주소·번호만 남겨 주세요. 매장 정보 등록과 검색 노출, 예약 연결까지 무료입니다.
+        소개비는 <b>우리가 보낸 신규 첫 방문 건에만 3~5%</b>이고, 매출 전체에서 떼지 않습니다.</p>
+      <div class="mini-chips">
+        <span>💸 입점 0원</span>
+        <span>💳 카드 등록 없음</span>
+        <span>⏱ 1분</span>
+      </div>
+    </section>
+
+    <p class="prefill" id="prefillNote" hidden></p>
+
+    <form id="claimForm" novalidate>
+      <section class="card">
+        <div class="card-head"><span class="step">1</span><h2>어떤 가게인가요?</h2></div>
+
+        <div class="field" id="fieldName">
+          <label class="label" for="name">상호명 <em>*</em></label>
+          <input id="name" name="name" type="text" placeholder="예) 휴힐링 스웨디시 마사지" autocomplete="organization" maxlength="60" enterkeyhint="next">
+          <span class="hint" id="nameHint">앱에 표시될 이름 그대로 적어 주세요.</span>
+        </div>
+
+        <div class="field" id="fieldSector">
+          <label class="label" for="sector">업종 <em>*</em></label>
+          <select id="sector" name="sector">
+            <option value="spa">💆 마사지·스파</option>
+            <option value="sauna">♨️ 사우나·찜질</option>
+            <option value="stay">🏨 숙박·대실</option>
+            <option value="beauty">💅 이발·뷰티</option>
+            <option value="etc">🧾 기타</option>
+          </select>
+        </div>
+
+        <div class="field" id="fieldAddr">
+          <label class="label" for="addr">지역 · 주소 <span class="opt">선택</span></label>
+          <input id="addr" name="addr" type="text" placeholder="예) 서울 강남구 역삼동 · 테헤란로 123" maxlength="120" enterkeyhint="next">
+          <span class="hint">동네 이름만 적어 주셔도 등록할 수 있어요.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="step">2</span><h2>연락받으실 번호</h2></div>
+        <div class="field" id="fieldPhone">
+          <label class="label" for="phone">사장님 휴대폰 번호 <em>*</em></label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="010-1234-5678" autocomplete="tel" maxlength="16" enterkeyhint="done">
+          <span class="hint" id="phoneHint">입점 확인·안내를 이 번호로 드립니다.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="step">3</span><h2>희망 플랜</h2></div>
+
+        <label class="plan">
+          <input type="radio" name="plan" value="free" checked>
+          <span>
+            <span class="plan-title">무료 기본 입점 <b>0원</b></span>
+            <span class="plan-desc">매장 정보 등록 · 검색 노출 · 예약 연결. 소개비는 신규 첫 방문 건에만 3~5%.</span>
+          </span>
+        </label>
+
+        <label class="plan">
+          <input type="radio" name="plan" value="ai">
+          <span>
+            <span class="plan-title">070 AI 전화응대 무료 체험 포함</span>
+            <span class="plan-desc">바쁠 때 놓치는 전화를 AI가 먼저 받아 예약으로 이어 줍니다. 체험 기간·조건은 담당자가 안내드려요.</span>
+          </span>
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="step">4</span><h2>사업자등록증 · 동의</h2></div>
+
+        <div class="field">
+          <label class="label" for="bizFile">사업자등록증 <span class="opt">선택 · 나중에 내도 됩니다</span></label>
+          <input class="file" id="bizFile" type="file" accept="image/*,.pdf">
+          <span class="hint" id="bizHint">지금 고르신 파일은 전송·저장되지 않습니다. 접수 확인 때 담당자가 카톡·문자로 받아 가요.</span>
+        </div>
+
+        <label class="consent" id="fieldConsent">
+          <input type="checkbox" id="consent">
+          <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다. — 수집 항목: 상호명·업종·주소·연락처 /
+            목적: 입점 상담과 매장 등록 안내 / 보유: 상담 종료 후 6개월 뒤 파기</span>
+        </label>
+      </section>
+
+      <div class="error" id="formError" hidden></div>
+      <button class="submit" id="submitBtn" type="submit">무료 입점 신청하기</button>
+      <p class="submit-note">문의 <a href="tel:07052370744">070-5237-0744</a></p>
+    </form>
+
+    <section class="done" id="donePanel" hidden>
+      <div class="done-check">✓</div>
+      <h2 id="doneTitle">접수번호가 발급되었습니다</h2>
+      <div class="receipt" id="doneReceipt">MS-000000-0000</div>
+      <p class="done-sub" id="doneSub"></p>
+      <div class="summary" id="doneSummary"></div>
+      <div class="done-actions">
+        <button class="btn-ghost" id="copyBtn" type="button">📋 내용 복사</button>
+        <a class="btn-ghost" href="tel:07052370744">📞 070-5237-0744</a>
+      </div>
+      <a class="btn-home" href="/">매장 목록으로 돌아가기 →</a>
+    </section>
+
+    <section class="history" id="historySection" hidden>
+      <h2>이 기기에 남은 신청 내역</h2>
+      <div id="historyList"></div>
+      <p class="hint">이 목록은 지금 쓰는 브라우저에만 저장됩니다. 다른 기기나 앱을 지우면 사라져요.</p>
+    </section>
+
+    <p class="foot">
+      <b>마이썬소프트 · mysunspa</b><br>
+      매장 정보는 등록 후 담당자 확인을 거쳐 검색에 노출됩니다. 가격·빈 방은 매장에서 직접 확인합니다.<br>
+      문의 <a href="tel:07052370744">070-5237-0744</a> · <a href="/">매장 찾기로 돌아가기</a>
+    </p>
+  </div>
+
+  <script>
+    const API_URL = '/api/claim';
+    const HISTORY_KEY = 'mysun_claim_history_v1';
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+
+    const SECTOR_LABEL = {
+      spa: '마사지·스파',
+      sauna: '사우나·찜질',
+      stay: '숙박·대실',
+      beauty: '이발·뷰티',
+      etc: '기타'
+    };
+    const PLAN_LABEL = { free: '무료 기본 입점 (0원)', ai: '070 AI 전화응대 무료 체험 포함' };
+    const SECTOR_FROM_SHOP = { spa: 'spa', sauna: 'sauna', beauty: 'beauty', barber: 'beauty', stay: 'stay', driver: 'etc' };
+
+    /* ── 매장 상세에서 넘어온 값 자동 채움 ── */
+    (function prefill() {
+      const name = (params.get('name') || '').trim();
+      const addr = (params.get('addr') || '').trim();
+      const phone = (params.get('phone') || '').trim();
+      const sector = SECTOR_FROM_SHOP[params.get('sector') || '']; 
+      let filled = false;
+
+      if (name) { $('name').value = name.slice(0, 60); filled = true; }
+      if (addr) { $('addr').value = addr.slice(0, 120); filled = true; }
+      if (sector) { $('sector').value = sector; filled = true; }
+
+      if (phone) {
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length >= 8) {
+          $('phone').value = formatPhone(digits);
+          filled = true;
+          if (!/^01/.test(digits)) {
+            $('phoneHint').textContent = '등록된 매장 번호를 채워 뒀어요. 연락받으실 휴대폰 번호로 바꿔 주세요.';
+            $('phoneHint').classList.add('warn');
+          }
+        }
+      }
+
+      if (filled) {
+        const note = $('prefillNote');
+        note.hidden = false;
+        note.innerHTML = '<span>🏪</span><span>' + (name ? escapeHtml(name) : '이 매장') +
+          ' 정보를 채워 뒀어요. 틀린 부분만 고쳐 주세요.</span>';
+        if (!name) $('name').focus();
+      }
+    })();
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function formatPhone(value) {
+      const d = String(value || '').replace(/\D/g, '').slice(0, 11);
+      if (!d) return '';
+      if (d.startsWith('02')) {
+        if (d.length <= 2) return d;
+        if (d.length <= 5) return d.slice(0, 2) + '-' + d.slice(2);
+        if (d.length <= 9) return d.slice(0, 2) + '-' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
+        return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6, 10);
+      }
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+      if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+      return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7, 11);
+    }
+
+    $('phone').addEventListener('input', (e) => {
+      const atEnd = e.target.selectionStart === e.target.value.length;
+      const next = formatPhone(e.target.value);
+      e.target.value = next;
+      if (atEnd) e.target.setSelectionRange(next.length, next.length);
+      $('fieldPhone').classList.remove('bad');
+    });
+    $('name').addEventListener('input', () => $('fieldName').classList.remove('bad'));
+    $('consent').addEventListener('change', () => $('fieldConsent').classList.remove('bad'));
+
+    $('bizFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      $('bizHint').textContent = f
+        ? '선택: ' + f.name + ' — 이 파일은 전송되지 않습니다. 접수 확인 때 담당자가 카톡·문자로 받아 가요.'
+        : '지금 고르신 파일은 전송·저장되지 않습니다. 접수 확인 때 담당자가 카톡·문자로 받아 가요.';
+    });
+
+    function showError(message, fieldId) {
+      const box = $('formError');
+      box.hidden = false;
+      box.textContent = '⚠️ ' + message;
+      const wrap = fieldId === 'consent' ? $('fieldConsent') : $('field' + fieldId.charAt(0).toUpperCase() + fieldId.slice(1));
+      if (wrap && wrap.classList) wrap.classList.add('bad');
+      const target = $(fieldId);
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (err) {} }
+    }
+
+    function hideError() {
+      $('formError').hidden = true;
+      ['fieldName', 'fieldPhone', 'fieldSector', 'fieldAddr'].forEach((id) => $(id).classList.remove('bad'));
+      $('fieldConsent').classList.remove('bad');
+    }
+
+    function makeReceipt() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = String(now.getFullYear()).slice(2) + pad(now.getMonth() + 1) + pad(now.getDate());
+      const rand = Math.floor(Math.random() * 9000 + 1000);
+      return 'MS-' + stamp + '-' + rand;
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (err) { return []; }
+    }
+
+    function saveHistory(entry) {
+      const list = loadHistory();
+      list.unshift(entry);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 20))); } catch (err) {}
+    }
+
+    function summaryText(entry) {
+      return [
+        '[마이썬소프트 · mysunspa 무료 입점 신청]',
+        '접수번호: ' + entry.receipt,
+        '상호명: ' + entry.name,
+        '업종: ' + (SECTOR_LABEL[entry.sector] || entry.sector || '미입력'),
+        '주소: ' + (entry.addr || '미입력'),
+        '연락처: ' + (entry.phone || '미입력'),
+        '희망 플랜: ' + (PLAN_LABEL[entry.plan] || entry.plan),
+        '사업자등록증: ' + (entry.bizFile ? '나중에 제출 (' + entry.bizFile + ')' : '나중에 제출')
+      ].join('\n');
+    }
+
+    function summaryHtml(entry) {
+      const rows = [
+        ['상호명', entry.name],
+        ['업종', SECTOR_LABEL[entry.sector] || '-'],
+        ['주소', entry.addr || '미입력'],
+        ['연락처', entry.phone],
+        ['희망 플랜', PLAN_LABEL[entry.plan] || '-'],
+        ['사업자등록증', entry.bizFile ? '나중에 제출' : '나중에 제출 (선택)']
+      ];
+      return rows.map((r) => '<div><span class="k">' + r[0] + '</span><span class="v">' + escapeHtml(r[1] || '-') + '</span></div>').join('');
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      const section = $('historySection');
+      if (!list.length) { section.hidden = true; return; }
+      section.hidden = false;
+      const rows = list.map((item, idx) => {
+        const when = item.at ? new Date(item.at) : null;
+        const whenText = when && !isNaN(when)
+          ? when.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : '';
+        return '<div class="h-row">' +
+          '<div><div class="h-name">' + escapeHtml(item.name || '(이름 없음)') + '</div>' +
+          '<div class="h-meta">' + escapeHtml(SECTOR_LABEL[item.sector] || '-') + ' · ' + escapeHtml(whenText) +
+          (item.remoteSaved ? ' · 담당자 전달됨' : ' · 이 기기 보관') + '</div></div>' +
+          '<div style="text-align:right"><div class="h-receipt">' + escapeHtml(item.receipt) + '</div>' +
+          '<button class="h-copy" type="button" data-idx="' + idx + '">복사</button></div>' +
+          '</div>';
+      }).join('');
+      $('historyList').innerHTML = rows;
+      $('historyList').querySelectorAll('.h-copy').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = loadHistory()[Number(btn.dataset.idx)];
+          if (!item) return;
+          copyText(summaryText(item)).then(() => {
+            btn.textContent = '복사됨';
+            setTimeout(() => { btn.textContent = '복사'; }, 1600);
+          });
+        });
+      });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+      } catch (err) {}
+    }
+
+    let lastEntry = null;
+    let busy = false;
+
+    $('claimForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      hideError();
+
+      const name = $('name').value.trim();
+      const addr = $('addr').value.trim();
+      const sector = $('sector').value;
+      const phoneText = $('phone').value;
+      const digits = phoneText.replace(/\D/g, '');
+      const plan = (document.querySelector('input[name="plan"]:checked') || {}).value || 'free';
+      const file = $('bizFile').files && $('bizFile').files[0];
+
+      if (!name) return showError('상호명을 입력해 주세요.', 'name');
+      if (!/^[0-9]{8,11}$/.test(digits) || digits.charAt(0) !== '0') {
+        return showError('연락 가능한 전화번호를 입력해 주세요. 예) 010-1234-5678', 'phone');
+      }
+      if (!$('consent').checked) return showError('개인정보 수집·이용 동의에 체크해 주세요.', 'consent');
+
+      const payload = {
+        name: name,
+        sector: sector,
+        sectorLabel: SECTOR_LABEL[sector] || sector,
+        addr: addr,
+        phone: formatPhone(digits),
+        plan: plan,
+        planLabel: PLAN_LABEL[plan] || plan,
+        bizFile: file ? file.name : '',
+        consent: true,
+        shopId: params.get('shop') || '',
+        source: 'mysunspa-claim'
+      };
+
+      busy = true;
+      const btn = $('submitBtn');
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '접수 중…';
+
+      let result = null;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) result = await res.json();
+      } catch (err) { result = null; }
+
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = original;
+
+      const remoteSaved = !!(result && result.ok && result.remoteSaved);
+      const entry = {
+        receipt: (result && result.ok && result.receipt) ? result.receipt : makeReceipt(),
+        name: name,
+        sector: sector,
+        addr: addr,
+        phone: formatPhone(digits),
+        plan: plan,
+        bizFile: file ? file.name : '',
+        consent: true,
+        at: new Date().toISOString(),
+        remoteSaved: remoteSaved
+      };
+
+      saveHistory(entry);
+      showDone(entry, result);
+    });
+
+    function showDone(entry, result) {
+      lastEntry = entry;
+      $('claimForm').hidden = true;
+      const panel = $('donePanel');
+      panel.hidden = false;
+
+      $('doneReceipt').textContent = entry.receipt;
+      $('doneSummary').innerHTML = summaryHtml(entry);
+
+      const title = $('doneTitle');
+      const sub = $('doneSub');
+      if (entry.remoteSaved) {
+        title.textContent = '접수 완료';
+        sub.innerHTML = '신청 내용이 담당자에게 전달되었습니다. 확인 후 <b>' + escapeHtml(entry.phone) +
+          '</b>로 연락드립니다. 급하시면 <a href="tel:07052370744">070-5237-0744</a>로 전화 주세요.';
+      } else {
+        title.textContent = '접수번호가 발급되었습니다';
+        sub.innerHTML = '신청 내역을 이 기기(브라우저)에 보관했습니다. 앱 서버 자동 접수는 아직 연결 전이라, ' +
+          '담당자에게 바로 전달하시려면 <b>내용 복사</b>를 눌러 문자·카톡으로 <a href="tel:07052370744">070-5237-0744</a>에 보내 주세요.';
+      }
+
+      renderHistory();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $('copyBtn').addEventListener('click', () => {
+      if (!lastEntry) return;
+      const btn = $('copyBtn');
+      copyText(summaryText(lastEntry)).then(() => {
+        btn.textContent = '✓ 복사됨';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = '📋 내용 복사'; btn.classList.remove('copied'); }, 1800);
+      });
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>

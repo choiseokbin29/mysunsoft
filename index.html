@@ -883,6 +883,65 @@
       cursor: pointer;
     }
     .copy-btn.done { background: var(--gold); color: #1B1A17; }
+
+    /* ── 사장님 무료 입점 신청(/claim) 진입 ── */
+    .claim-top {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+    .claim-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      margin-top: 3px;
+      padding: 6px 10px;
+      border: 1px dashed var(--gold);
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .claim-link:active { transform: scale(0.98); }
+    .btn-claim {
+      grid-column: 1 / -1;
+      background: var(--sage-soft);
+      color: var(--text);
+      border: 1px solid var(--sage);
+    }
+    .owner-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(150deg, var(--gold-soft) 0%, var(--surface) 60%);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      margin: 20px 0 14px;
+    }
+    .owner-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .owner-sub { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+    .owner-sub b { color: var(--text); font-weight: 800; }
+    .owner-btn {
+      background: var(--sage);
+      color: #fff;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -893,6 +952,7 @@
         <div class="brand-title">mysunspa</div>
       </div>
       <div class="loc-controls">
+        <a class="loc-btn claim-top" id="claimTop" href="/claim">🏪 사장님 입점</a>
         <button id="geoBtn" class="loc-btn" type="button">🌐 전국 전체</button>
       </div>
     </header>
@@ -1005,6 +1065,14 @@
 
     <section class="cards" id="cards"></section>
 
+    <section class="owner-banner">
+      <div>
+        <div class="owner-title">🏪 사장님이신가요?</div>
+        <p class="owner-sub">매장 정보 등록·검색 노출·예약 연결 <b>0원</b>. 1분이면 신청 끝납니다.</p>
+      </div>
+      <a class="owner-btn" href="/claim">무료 입점 신청 →</a>
+    </section>
+
     <p class="data-note">
       상호·주소·전화·좌표는 2026-12-15 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
@@ -1024,6 +1092,7 @@
         <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시연 070-5237-0744)</a>
         <a class="btn btn-direct" id="directBtn" href="tel:07052370744">📞 매장 직접 통화</a>
         <a class="btn btn-proxy" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기</a>
+        <a class="btn btn-claim" id="claimBtn" href="/claim">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
       </div>
       <div class="voice-notice">
         * 보이스 AI·손금 패스·알림톡 후불은 마이썬 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
@@ -4847,6 +4916,19 @@
       </div>`;
     }
 
+    /* 매장 상세 카드 → /claim 으로 상호·주소·번호를 넘겨 1분 신청을 돕습니다. */
+    function claimHref(shop) {
+      const q = new URLSearchParams();
+      if (shop && shop.id) q.set('shop', shop.id);
+      if (shop && shop.name) q.set('name', shop.name);
+      if (shop && shop.addr) q.set('addr', shop.addr);
+      if (shop && (shop.regionLabel || shop.area)) q.set('region', shop.regionLabel || shop.area);
+      if (shop && shop.phone) q.set('phone', shop.phone);
+      if (shop && shop.sector) q.set('sector', shop.sector);
+      const qs = q.toString();
+      return qs ? `/claim?${qs}` : '/claim';
+    }
+
     function renderCards() {
       const wrap = $('cards');
       wrap.innerHTML = '';
@@ -4895,9 +4977,12 @@
               </div>`
                 : `<div class="price-box"><span class="price-val">가격 · 매장 문의</span></div>`}
             </div>
+            <a class="claim-link" href="${claimHref(s)}" rel="nofollow">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
           </div>
         `;
         card.addEventListener('click', () => openDetail(s, num));
+        const claimEl = card.querySelector('.claim-link');
+        if (claimEl) claimEl.addEventListener('click', (e) => e.stopPropagation());
         wrap.appendChild(card);
       });
     }
@@ -5035,6 +5120,13 @@
       $('detailMeta').textContent = `${shop.addr} · ☎ ${shop.phone || '전화번호 미확인'} · ${shop.course}${shop.price != null ? ` (${shop.price.toLocaleString()}원)` : ' (가격 매장 문의)'}`;
 
       const shopTel = shop.phone ? `tel:${shop.phone.replace(/[^0-9]/g, '')}` : 'tel:07052370744';
+      const claimBtn = $('claimBtn');
+      if (claimBtn) {
+        claimBtn.href = claimHref(shop);
+        claimBtn.textContent = shop.verified
+          ? '🏪 이 가게 사장님이신가요? 무료 입점 신청'
+          : '🏪 사장님이신가요? 매장 정보 수정 · 입점 신청';
+      }
       $('callBtn').href = 'tel:07052370744';
       $('callBtn').textContent = '🎙️ 보이스 AI 통화 (시연 070-5237-0744)';
       $('directBtn').href = shopTel;
