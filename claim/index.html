@@ -389,7 +389,7 @@
       margin-bottom: 14px;
     }
     .summary div { display: flex; gap: 8px; }
-    .summary dt, .summary .k { flex: 0 0 74px; color: var(--muted); font-weight: 700; }
+    .summary dt, .summary .k { flex: 0 0 90px; color: var(--muted); font-weight: 700; white-space: nowrap; }
     .summary .v { font-weight: 700; word-break: break-all; }
     .done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-ghost {
@@ -674,9 +674,10 @@
       e.target.value = next;
       if (atEnd) e.target.setSelectionRange(next.length, next.length);
       $('fieldPhone').classList.remove('bad');
+      hideError();
     });
-    $('name').addEventListener('input', () => $('fieldName').classList.remove('bad'));
-    $('consent').addEventListener('change', () => $('fieldConsent').classList.remove('bad'));
+    $('name').addEventListener('input', () => hideError());
+    $('consent').addEventListener('change', () => hideError());
 
     $('bizFile').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];

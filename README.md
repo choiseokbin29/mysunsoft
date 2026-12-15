@@ -58,6 +58,43 @@ npx vercel --prod
 `index.html` 은 루트의 `banner.webp` · `room.webp` 와 `icons/` 안의 아이콘을 상대 경로로 참조하므로,
 이미지·아이콘을 함께 배포해야 화면과 홈 화면 아이콘이 정상으로 나옵니다.
 
+## 사장님 무료 입점 신청 (`/claim`)
+
+- **`/claim`** : 사장님 무료 입점 신청 화면 — ① 상호명 ② 업종·주소 ③ 휴대폰 번호 ④ 희망 플랜(`무료 기본 입점 0원` / `070 AI 전화응대 무료 체험 포함`) ⑤ 사업자등록증(선택, 나중에 제출) + 개인정보 수집 동의.
+- **진입 경로**: 매장 카드마다 `🏪 이 가게 사장님이신가요? 무료 입점 신청` 링크(상호·주소·전화·업종을 `/claim` 으로 넘겨 자동 채움), 매장 상세 패널의 같은 버튼, 상단 `🏪 사장님 입점`, 목록 아래 배너.
+- **접수 API**: `api/claim.js` (Vercel Serverless). `GET /api/claim` 은 어떤 저장 경로가 켜져 있는지만(비밀값 없이) 알려 줍니다.
+
+### 접수 저장에 필요한 연결 (Vercel 환경변수)
+
+| 환경변수 | 역할 |
+| --- | --- |
+| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`(또는 `SUPABASE_ANON_KEY`) | Supabase 테이블에 접수 저장 (기본 `claim_requests`, `SUPABASE_CLAIM_TABLE` 로 변경) |
+| `RESEND_API_KEY` + `CLAIM_NOTIFY_EMAIL` | 접수 내용을 담당자 메일로 발송 (`CLAIM_FROM_EMAIL` 로 발신 주소 지정) |
+| `CLAIM_WEBHOOK_URL` | 구글 시트·슬랙·노션 등으로 JSON 전달 |
+
+위 값이 **하나도 없으면** 접수 API는 `remoteSaved:false` 로 답하고, 화면은 `접수번호 발급 · 이 기기(브라우저)에 보관`으로 안내합니다(서버에 저장된 것처럼 표시하지 않음).
+환경변수를 넣고 다시 배포하면 같은 화면이 그대로 원격 접수로 바뀝니다.
+
+```sql
+-- Supabase 에 붙일 때 필요한 테이블
+create table public.claim_requests (
+  receipt text primary key,
+  name text not null,
+  sector text,
+  addr text,
+  phone text,
+  plan text,
+  biz_file text,
+  status text default 'new',
+  shop_id text,
+  source text,
+  created_at timestamptz default now(),
+  user_agent text
+);
+```
+
+사업자등록증 파일은 아직 업로드하지 않고 파일 이름만 기록합니다(접수 확인 때 담당자가 카톡·문자로 받음). Supabase Storage 를 붙이면 함께 올리도록 넓힐 수 있습니다.
+
 ## PWA 설치 (홈 화면에 앱처럼)
 
 - `manifest.webmanifest` + `sw.js` 로 크롬·삼성 인터넷·사파리·엣지에서 **설치 가능한 PWA** 입니다.
