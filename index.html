@@ -295,6 +295,13 @@
     }
     .chip.is-empty { opacity: 0.5; }
 
+    /* 숙박·스테이 탭을 눌렀을 때만 나오는 숙박 하위 조건 줄 */
+    #stayChips { flex-wrap: wrap; row-gap: 6px; overflow-x: visible; margin: 2px 0 2px; }
+    #stayChips[hidden] { display: none; }
+    #stayChips .chip { background: #fff; border-color: var(--sage); font-weight: 700; }
+    #stayChips .chip.selected { background: var(--sage); border-color: transparent; color: #fff; }
+    #stayChips .chip.selected .chip-count { opacity: 0.9; }
+
     /* 지역 카탈로그 바 (전국 기본값) — 6개 칩이 잘리지 않게 두 줄로 감쌉니다 */
     .region-bar {
       padding-top: 8px;
@@ -969,7 +976,21 @@
         <button class="chip" type="button" data-q="네일">💅 네일</button>
         <button class="chip" type="button" data-q="이발">💈 이발·미용</button>
         <button class="chip" type="button" data-q="숙박">🏨 숙박</button>
+        <button class="chip" type="button" data-q="대실">💤 대실</button>
+        <button class="chip" type="button" data-q="모텔">🏩 모텔·여관</button>
+        <button class="chip" type="button" data-q="펜션">🏡 펜션·풀빌라</button>
         <button class="chip" type="button" data-q="1번">🎙️ "1번 선택"</button>
+      </div>
+
+      <div class="chips" id="stayChips" hidden>
+        <button class="chip" type="button" data-q="모텔">🏩 모텔·여관</button>
+        <button class="chip" type="button" data-q="호텔">🏨 호텔·리조트</button>
+        <button class="chip" type="button" data-q="부티크">✨ 부티크</button>
+        <button class="chip" type="button" data-q="펜션">🏡 펜션·풀빌라</button>
+        <button class="chip" type="button" data-q="게스트하우스">🛏️ 게스트하우스</button>
+        <button class="chip" type="button" data-q="대실">💤 대실</button>
+        <button class="chip" type="button" data-q="단기숙박">🌙 단기숙박</button>
+        <button class="chip" type="button" data-q="수면">😴 수면실</button>
       </div>
 
       <div class="assistant-reply" id="assistantReply">
@@ -985,10 +1006,10 @@
     <section class="cards" id="cards"></section>
 
     <p class="data-note">
-      상호·주소·전화·좌표는 2026-12-14 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
+      상호·주소·전화·좌표는 2026-12-15 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v3.1 · 검색 카탈로그</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v3.2 · 숙박·대실 카탈로그</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1123,7 +1144,7 @@
         ad: false,
         verified: true,
         phone: '031-671-6700',
-        tags: ['사우나', '불가마', '24시간'],
+        tags: ['사우나', '불가마', '24시간', '휴게·수면'],
         course: '불가마 사우나·찜질',
         origPrice: null,
         discountPct: 0,
@@ -4414,7 +4435,7 @@
         ad: false,
         verified: true,
         phone: '062-946-3399',
-        tags: ['스파', '24시간'],
+        tags: ['스파', '24시간', '휴게·수면'],
         course: '스파 프로그램',
         origPrice: null,
         discountPct: 0,
@@ -4425,6 +4446,141 @@
         ]
       }
     ].map(s => ({ ...s, price: s.origPrice == null ? null : Math.round((s.origPrice * (100 - s.discountPct)) / 100 / 1000) * 1000 }));
+
+    /* ── v3.2 숙박·모텔·펜션·대실 실존 매장 ────────────────────────────────
+       2026-12-15 카카오맵·구글 지도에서 확인한 실제 영업처만 넣었습니다.
+       [id, area, 지역표기, 상호, 주소, 위도, 경도, 전화, 숙박유형, 가까운 역·터미널, 추가태그] */
+    const STAY_RAW = [
+      ["stay-gangnam-01", "gangnam", "서울 강남", "성심모텔", "서울 강남구 테헤란로34길 10", 37.50079, 127.04009, "02-567-8680", "모텔", "역삼역 도보 2분(0.2km)", ""],
+      ["stay-gangnam-02", "gangnam", "서울 강남", "안다즈 서울 강남", "서울 강남구 논현로 854", 37.52542, 127.02887, "02-2193-1234", "부티크호텔", "신논현역 직선 2.3km", ""],
+      ["stay-gangnam-03", "gangnam", "서울 강남", "올인모텔", "서울 강남구 학동로53길 3-4", 37.51727, 127.03993, "02-543-5612", "모텔", "신논현역 직선 1.9km", ""],
+      ["stay-gangnam-04", "gangnam", "서울 강남", "왈츠모텔", "서울 강남구 강남대로112길 20", 37.50551, 127.02607, "02-512-2016", "모텔", "신논현역 도보 2분(0.1km)", ""],
+      ["stay-gangnam-05", "gangnam", "서울 강남", "이비스 스타일 앰배서더 서울 강남", "서울 강남구 삼성로 431", 37.50511, 127.05707, "02-3011-8888", "부티크호텔", "역삼역 직선 1.7km", ""],
+      ["stay-gangnam-06", "gangnam", "서울 강남", "호텔카푸치노", "서울 강남구 봉은사로 155", 37.50683, 127.03151, "02-2038-9501", "부티크호텔", "신논현역 도보 9분(0.6km)", ""],
+      ["stay-gangnam-07", "gangnam", "서울 강남", "화이트모텔", "서울 강남구 테헤란로33길 13-8", 37.50262, 127.03854, "02-564-5286", "모텔", "역삼역 도보 4분(0.3km)", ""],
+      ["stay-hongdae-01", "hongdae", "서울 마포", "나비 호스텔", "서울 마포구 서교동 양화로 177-1", 37.55791, 126.92472, "02-3142-8889", "게스트하우스", "홍대입구역 도보 1분(50m)", ""],
+      ["stay-hongdae-02", "hongdae", "서울 마포", "라뉘호텔", "서울 마포구 서강로20길 20", 37.55354, 126.93615, "0507-1496-3339", "모텔", "신촌역 도보 14분(0.9km)", ""],
+      ["stay-hongdae-03", "hongdae", "서울 마포", "보보호텔", "서울 마포구 양화로 94", 37.55228, 126.91817, "02-324-0021", "모텔", "홍대입구역 도보 12분(0.8km)", ""],
+      ["stay-hongdae-04", "hongdae", "서울 마포", "성도모텔", "서울 마포구 서강로18길 29", 37.55278, 126.93616, "02-718-0230", "모텔", "신촌역 직선 1.0km", ""],
+      ["stay-hongdae-05", "hongdae", "서울 마포", "홍대게스트하우스", "서울 마포구 동교동 159-6", 37.55667, 126.92295, "02-336-0003", "게스트하우스", "홍대입구역 도보 3분(0.2km)", ""],
+      ["stay-jongno-01", "jongno", "서울 종로", "서머셋팰리스 서울", "서울 종로구 율곡로2길 7", 37.57495, 126.98108, "02-6730-8888", "레지던스", "안국역 도보 7분(0.4km)", ""],
+      ["stay-jongno-02", "jongno", "서울 종로", "신라스테이 광화문", "서울 종로구 삼봉로 71", 37.57254, 126.98116, "02-6060-9000", "호텔", "광화문역 도보 8분(0.5km)", ""],
+      ["stay-jongno-03", "jongno", "서울 종로", "이비스 앰배서더 서울 인사동", "서울 종로구 삼일대로30길 31", 37.57441, 126.98939, "02-6730-1101", "호텔", "안국역 도보 6분(0.4km)", ""],
+      ["stay-jamsil-01", "jamsil", "서울 송파", "마쯔모텔", "서울 송파구 올림픽로12길 5-30", 37.51099, 127.08463, "02-413-9706", "모텔", "종합운동장역 직선 1.0km", ""],
+      ["stay-jamsil-02", "jamsil", "서울 송파", "하루모텔", "서울 송파구 올림픽로12길 5-17", 37.51125, 127.08391, "02-414-1636", "모텔", "종합운동장역 직선 0.9km", ""],
+      ["stay-jamsil-03", "jamsil", "서울 송파", "호텔상주", "서울 송파구 올림픽로8길 19", 37.51007, 127.08058, "0507-1316-0550", "모텔", "종합운동장역 도보 10분(0.6km)", ""],
+      ["rest-seoul-etc-01", "seoul-etc", "서울 광진", "강변스파랜드", "서울 광진구 구의강변로 45", 37.53489, 127.09131, "02-455-3737", "찜질방", "교대역 직선 8.2km", ""],
+      ["rest-seoul-etc-02", "seoul-etc", "서울 서대문", "숲속한방랜드 본점", "서울 서대문구 봉원사길 75-7", 37.57029, 126.94564, "02-365-2700", "찜질방", "서울역 직선 2.8km", ""],
+      ["stay-seoul-etc-01", "seoul-etc", "서울 서초", "토요코인호텔 서울강남점", "서울 서초구 강남대로 323", 37.49188, 127.02997, "02-3472-1045", "호텔", "교대역 직선 1.4km", ""],
+      ["rest-seoul-etc-03", "seoul-etc", "서울 영등포", "더파크스파랜드", "서울 영등포구 선유동1로 50", 37.52654, 126.89286, "02-2069-2229", "찜질방", "영등포역 직선 1.8km", ""],
+      ["stay-suwon-01", "suwon", "수원 권선", "JW모텔", "경기 수원시 권선구 권선로699번길 24-23", 37.25985, 127.02957, "031-236-5672", "모텔", "수원시청역 도보 4분(0.3km)", ""],
+      ["stay-suwon-02", "suwon", "수원 매산", "에스스테이 호텔", "경기 수원시 팔달구 갓매산로71번길 21-6", 37.2688, 127.00313, "031-258-1150", "호텔", "수원역 도보 6분(0.4km)", ""],
+      ["rest-suwon-01", "suwon", "수원 영통", "테르엔효소해독찜질 망포점", "경기 수원시 영통구 영통로112번길 30", 37.23924, 127.05664, "0507-1311-9944", "찜질방", "수원시청역 직선 3.4km", ""],
+      ["stay-suwon-03", "suwon", "수원 인계", "앨리스호텔", "경기 수원시 팔달구 인계로94번길 39-10", 37.26607, 127.02768, "031-222-7326", "모텔", "수원시청역 도보 9분(0.6km)", ""],
+      ["stay-suwon-04", "suwon", "수원 인계", "조이호텔", "경기 수원시 팔달구 효원로291번길 32", 37.26265, 127.03437, "031-233-5151", "모텔", "수원시청역 도보 5분(0.3km)", ""],
+      ["stay-suwon-05", "suwon", "수원 인계", "홈즈스테이 수원", "경기 수원시 팔달구 인계로 116", 37.26739, 127.03011, "031-233-0338", "호텔", "수원시청역 도보 10분(0.6km)", ""],
+      ["rest-suwon-02", "suwon", "수원 장안", "메가스파찜질방", "경기 수원시 장안구 송원로 81", 37.30213, 127.00923, "031-257-7007", "찜질방", "수원역 직선 4.1km", ""],
+      ["rest-suwon-03", "suwon", "수원 팔달", "목간통 24시 불한증막 사우나", "경기 수원시 팔달구 중부대로 215", 37.27633, 127.0398, "031-212-0062", "찜질방", "수원시청역 직선 1.8km", "24시간"],
+      ["stay-suwon-06", "suwon", "수원 행궁동", "행궁동아트하우스", "경기 수원시 팔달구 행궁로 21", 37.28069, 127.01491, null, "펜션", "수원역 직선 2.1km", ""],
+      ["stay-suwon-07", "suwon", "수원 화서", "머물러용궁", "경기 수원시 팔달구 수원천로316번길 24", 37.28136, 127.01976, null, "펜션", "수원시청역 직선 2.4km", ""],
+      ["stay-seongnam-01", "seongnam", "성남 분당", "브리즈호텔", "경기 성남시 분당구 성남대로916번길 13", 37.41058, 127.12974, "031-703-8822", "모텔", "모란역 직선 2.4km", ""],
+      ["stay-seongnam-02", "seongnam", "성남 중원", "초이스호텔", "경기 성남시 중원구 산성대로 118", 37.43386, 127.13217, "031-755-2777", "모텔", "모란역 도보 5분(0.3km)", ""],
+      ["stay-yongin-01", "yongin", "용인 남사", "한화리조트 용인 베잔송", "경기 용인시 처인구 남사읍 봉무로153번길 79", 37.13161, 127.14415, "031-332-1122", "리조트", "용인터미널 직선 12.6km", ""],
+      ["stay-yongin-02", "yongin", "용인 처인", "호텔야자 용인터미널점", "경기 용인시 처인구 금령로 110-8", 37.23481, 127.20846, "031-337-3704", "모텔", "용인터미널 도보 5분(0.4km)", ""],
+      ["stay-yongin-03", "yongin", "용인 처인", "호텔컬리넌 용인", "경기 용인시 처인구 백옥대로 1102", 37.23377, 127.20947, "031-335-5454", "모텔", "용인터미널 도보 3분(0.2km)", ""],
+      ["stay-anseong-01", "anseong", "안성 공도", "루엠호텔 공도점", "경기 안성시 공도읍 가족공원길 54-6", 37.01437, 127.20821, "031-618-0051", "모텔", "공도터미널 직선 4.1km", ""],
+      ["stay-anseong-02", "anseong", "안성 금광", "세렌디피티", "경기 안성시 금광면 진안로 916", 36.99447, 127.32805, "031-677-8874", "펜션", "안성종합버스터미널 직선 3.7km", ""],
+      ["stay-anseong-03", "anseong", "안성 금광", "에스호텔", "경기 안성시 금광면 진안로 685", 36.98476, 127.33491, "070-7500-3303", "모텔", "안성종합버스터미널 직선 4.8km", ""],
+      ["stay-anseong-04", "anseong", "안성 대덕", "안성시티호텔", "경기 안성시 대덕면 중앙대학로 115", 37.00158, 127.22424, "031-676-9949", "호텔", "공도터미널 직선 5.1km", ""],
+      ["stay-anseong-05", "anseong", "안성 시내", "노도모텔", "경기 안성시 동본동 28", 37.00749, 127.27227, "031-671-3450", "모텔", "안성종합버스터미널 직선 1.9km", ""],
+      ["stay-anseong-06", "anseong", "안성 시내", "프라자모텔", "경기 안성시 동본동", 37.00697, 127.27181, "031-673-0592", "모텔", "안성종합버스터미널 직선 1.9km", ""],
+      ["stay-anseong-07", "anseong", "안성 시내", "호텔루엠 안성점", "경기 안성시 중앙1길 15", 37.0078, 127.27114, "031-673-8101", "모텔", "안성종합버스터미널 직선 2.0km", ""],
+      ["stay-anseong-08", "anseong", "안성 원곡", "더라인 드라이브인 무인텔", "경기 안성시 원곡면 지문북길 91-1", 37.06837, 127.1502, "031-652-5775", "무인텔", "공도터미널 직선 7.9km", ""],
+      ["stay-anseong-09", "anseong", "안성 일죽", "골든모텔", "경기 안성시 일죽면 능국리 367-3", 37.10395, 127.49217, "031-674-1300", "모텔", "일죽터미널 직선 1.7km", ""],
+      ["stay-anseong-10", "anseong", "안성 일죽", "별장파크", "경기 안성시 일죽면 월정리 712-6", 37.08619, 127.44722, "031-676-8810", "펜션", "죽산터미널 직선 2.1km", ""],
+      ["stay-anseong-11", "anseong", "안성 일죽", "보보스모텔", "경기 안성시 일죽면 서동대로 7661", 37.10397, 127.49146, "031-671-7033", "모텔", "일죽터미널 직선 1.7km", ""],
+      ["stay-anseong-12", "anseong", "안성 일죽", "송천여관", "경기 안성시 일죽면 송천리 18-1", 37.0926, 127.47842, "031-672-5069", "모텔", "일죽터미널 도보 3분(0.2km)", ""],
+      ["stay-anseong-13", "anseong", "안성 일죽", "안성엠호텔", "경기 안성시 일죽면 금일로 156-6", 37.06629, 127.4776, null, "모텔", "일죽터미널 직선 3.1km", ""],
+      ["stay-anseong-14", "anseong", "안성 일죽", "에로스파크", "경기 안성시 일죽면 서동대로 7094", 37.08097, 127.43849, "031-676-8328", "모텔", "죽산터미널 직선 1.1km", ""],
+      ["stay-anseong-15", "anseong", "안성 일죽", "호텔스테이 오늘 안성점", "경기 안성시 일죽면 초막길 130", 37.1222, 127.42377, "031-674-1977", "모텔", "죽산터미널 직선 5.1km", ""],
+      ["stay-anseong-16", "anseong", "안성 일죽", "힐하얏트모텔", "경기 안성시 일죽면 사실로 339", 37.14149, 127.43629, "0507-1402-9611", "모텔", "일죽터미널 직선 6.4km", ""],
+      ["stay-anseong-17", "anseong", "안성 죽산", "W호텔", "경기 안성시 죽산면 죽양대로 139", 37.09216, 127.43369, "031-675-8331", "모텔", "죽산터미널 직선 1.9km", ""],
+      ["stay-anseong-18", "anseong", "안성 죽산", "그랑벨리모텔", "경기 안성시 죽산면 장계리 771", 37.04455, 127.41678, "031-674-8833", "모텔", "죽산터미널 직선 3.7km", ""],
+      ["stay-anseong-19", "anseong", "안성 죽산", "다온누리펜션", "경기 안성시 죽산면 용설호수길 66", 37.05802, 127.44834, "031-675-0733", "펜션", "죽산터미널 직선 2.8km", ""],
+      ["stay-anseong-20", "anseong", "안성 죽산", "물내음펜션", "경기 안성시 죽산면 용설로 315-12", 37.05819, 127.4415, "031-677-6414", "펜션", "죽산터미널 직선 2.4km", ""],
+      ["stay-anseong-21", "anseong", "안성 죽산", "백산여관", "경기 안성시 죽산면 매산리 1046", 37.08428, 127.4361, "031-676-7077", "모텔", "죽산터미널 직선 1.2km", ""],
+      ["stay-anseong-22", "anseong", "안성 죽산", "아비숑모텔", "경기 안성시 죽산면 당목리 930-6", 37.03661, 127.42375, "031-674-8415", "모텔", "죽산터미널 직선 4.4km", ""],
+      ["stay-anseong-23", "anseong", "안성 죽산", "오아시스여관", "경기 안성시 죽산면 당목리 440-3", 37.02334, 127.43982, "031-674-5700", "모텔", "죽산터미널 직선 6.0km", ""],
+      ["stay-anseong-24", "anseong", "안성 죽산", "용설바람스테이", "경기 안성시 죽산면 용설호수길 255", 37.04916, 127.44214, "0502-5552-0011", "펜션", "죽산터미널 직선 3.3km", ""],
+      ["stay-anseong-25", "anseong", "안성 죽산", "프로방스펜션", "경기 안성시 죽산면 용설호수길 134", 37.05463, 127.45141, "031-676-9904", "펜션", "죽산터미널 직선 3.2km", ""],
+      ["stay-bucheon-01", "bucheon", "부천 오정", "돈키호텔", "경기 부천시 오정구 원종로65번길 19", 37.52491, 126.80704, "032-677-2184", "모텔", "부천시청역 직선 4.4km", ""],
+      ["stay-bucheon-02", "bucheon", "부천 원미", "호텔플로체", "경기 부천시 원미구 길주로77번길 19-22", 37.50691, 126.75035, "032-325-0000", "모텔", "부천시청역 직선 1.2km", ""],
+      ["stay-ilsan-01", "ilsan", "고양 일산동", "블랑호텔", "경기 고양시 일산동구 중앙로 1194", 37.65356, 126.77732, "031-901-8136", "모텔", "정발산역 도보 12분(0.8km)", ""],
+      ["stay-ilsan-02", "ilsan", "고양 일산동", "스테이업 일산캡슐호텔", "경기 고양시 일산동구 무궁화로 32-34", 37.66132, 126.7688, "010-2760-8125", "캡슐호텔", "정발산역 도보 7분(0.4km)", ""],
+      ["stay-ilsan-03", "ilsan", "고양 일산서", "사이버21호텔", "경기 고양시 일산서구 일현로41번길 8-40", 37.69204, 126.76173, "031-919-6180", "모텔", "일산역 직선 1.3km", ""],
+      ["stay-gyeonggi-etc-01", "gyeonggi-etc", "가평 가평읍", "루엔풀빌라", "경기 가평군 가평읍 상색리 478-8", 37.80102, 127.47332, "010-3733-3553", "풀빌라", "가평역 직선 3.6km", ""],
+      ["stay-gyeonggi-etc-02", "gyeonggi-etc", "가평 가평읍", "하루가평펜션", "경기 가평군 가평읍 두밀리 191-5", 37.81466, 127.45075, "010-9085-6055", "펜션", "가평역 직선 5.3km", ""],
+      ["stay-gyeonggi-etc-03", "gyeonggi-etc", "가평 상면", "풀빌라 릴리브펜션", "경기 가평군 상면 임초리 143", 37.75599, 127.37859, "010-5784-1433", "풀빌라", "청평역 직선 4.8km", ""],
+      ["stay-gyeonggi-etc-04", "gyeonggi-etc", "양평 단월", "양평 포레스트펜션", "경기 양평군 단월면 석산로 777", 37.59579, 127.6103, "010-2335-3626", "펜션", "양평역 직선 15.5km", ""],
+      ["stay-gyeonggi-etc-05", "gyeonggi-etc", "양평 용문", "양평팰리스 펜션", "경기 양평군 용문면 덕촌리 248-1", 37.51227, 127.59849, "031-772-0200", "펜션", "양평역 직선 9.7km", ""],
+      ["stay-incheon-01", "incheon", "인천 부평", "모노리스 스테이 호텔 인천 부평역", "인천 부평구 광장로30번길 69-3", 37.49059, 126.72843, "032-710-1816", "호텔", "부평역 도보 6분(0.4km)", ""],
+      ["stay-incheon-02", "incheon", "인천 부평", "아늑 호텔 인천 부평", "인천 부평구 경원대로1417번길 18-8", 37.49199, 126.72706, "032-513-7001", "모텔", "부평역 도보 6분(0.4km)", ""],
+      ["stay-incheon-03", "incheon", "인천 부평", "토요코인 인천부평", "인천 부평구 광장로 10", 37.49045, 126.72207, "032-527-1045", "호텔", "부평역 도보 4분(0.2km)", ""],
+      ["stay-incheon-04", "incheon", "인천 송도", "UH FLAT THE SONGDO", "인천 연수구 아트센터대로168번길 100", 37.40557, 126.62936, "010-7410-7766", "레지던스", "송도국제도시역 직선 2.3km", ""],
+      ["stay-incheon-05", "incheon", "인천 송도", "오라카이 송도파크 호텔, BW 프리미어 컬렉션", "인천 연수구 테크노파크로 151", 37.38816, 126.64091, "032-210-7000", "호텔", "송도국제도시역 도보 4분(0.3km)", ""],
+      ["stay-incheon-06", "incheon", "인천 영종", "호텔시애틀 인천공항점", "인천 영종구 신도시남로150번길 8", 37.49445, 126.49148, "032-752-1170", "모텔", "인천공항1터미널역 직선 6.0km", ""],
+      ["stay-busan-01", "busan", "부산 서면", "경성여관", "부산 부산진구 서면문화로 26", 35.15976, 129.05628, "051-802-0090", "모텔", "서면역 도보 6분(0.4km)", ""],
+      ["stay-busan-02", "busan", "부산 서면", "넘버25호텔 서면역점", "부산 부산진구 새싹로8번길 20", 35.15914, 129.05949, "051-807-4800", "모텔", "서면역 도보 2분(0.2km)", ""],
+      ["stay-busan-03", "busan", "부산 서면", "라이온호텔", "부산 부산진구 중앙대로691번가길 14-7", 35.15515, 129.05615, "051-808-3593", "호텔", "서면역 도보 7분(0.5km)", ""],
+      ["stay-busan-04", "busan", "부산 서면", "어반스테이 서면", "부산 부산진구 중앙대로 752", 35.15938, 129.06079, "070-8655-2504", "호텔", "서면역 도보 3분(0.2km)", ""],
+      ["stay-busan-05", "busan", "부산 해운대", "김치해운대 게스트하우스", "부산 해운대구 해운대해변로221번길 16-1", 35.15989, 129.15646, "051-747-4406", "게스트하우스", "해운대역 도보 8분(0.5km)", ""],
+      ["stay-busan-06", "busan", "부산 해운대", "호텔휘겔리", "부산 해운대구 달맞이길62번가길 37", 35.15848, 129.17191, "051-746-9468", "모텔", "해운대역 직선 1.4km", ""],
+      ["stay-daegu-01", "daegu", "대구 중구", "2월호텔 동성로", "대구 중구 중앙대로81길 13", 35.86956, 128.5928, "053-257-9898", "모텔", "중앙로역 도보 3분(0.2km)", ""],
+      ["stay-daegu-02", "daegu", "대구 중구", "라벨라호텔", "대구 중구 동성로4길 40-5", 35.86665, 128.59914, "053-428-9992", "모텔", "중앙로역 도보 10분(0.7km)", ""],
+      ["stay-daegu-03", "daegu", "대구 중구", "토요코인 대구동성로", "대구 중구 동성로1길 15", 35.86689, 128.59451, "053-428-1045", "호텔", "중앙로역 도보 7분(0.4km)", ""],
+      ["stay-daegu-04", "daegu", "대구 중구", "호텔인썸니아", "대구 중구 동성로2길 21-8", 35.8672, 128.59598, "053-257-5553", "모텔", "중앙로역 도보 7분(0.4km)", ""],
+      ["stay-daejeon-01", "daejeon", "대전 동구", "태웅호텔", "대전 동구 대전로839번길 27", 36.33362, 127.43009, "042-224-8000", "모텔", "대전역 도보 6분(0.4km)", ""],
+      ["stay-daejeon-02", "daejeon", "대전 유성", "발렌타인모텔", "대전 유성구 장대로 20-19", 36.35712, 127.33758, "042-825-2100", "모텔", "유성온천역 도보 8분(0.5km)", ""],
+      ["stay-daejeon-03", "daejeon", "대전 유성", "스파타워모텔", "대전 유성구 온천로107번길 40", 36.35584, 127.35088, "010-3133-8300", "모텔", "유성온천역 도보 13분(0.9km)", ""],
+      ["stay-daejeon-04", "daejeon", "대전 유성", "자우리호텔 유성점", "대전 유성구 대학로 47-18", 36.35834, 127.34202, "042-822-1278", "모텔", "유성온천역 도보 8분(0.5km)", ""],
+      ["stay-daejeon-05", "daejeon", "대전 중구", "만월호텔 대흥점", "대전 중구 대흥로165번길 35", 36.32646, 127.42914, "042-223-6778", "모텔", "대전역 도보 12분(0.8km)", ""],
+      ["stay-gwangju-01", "gwangju", "광주 동구", "L7 충장 바이 롯데호텔", "전남광주통합특별시 동구 천변우로 369", 35.14777, 126.91177, "062-717-1000", "호텔", "충장로 도보 5분(0.3km)", ""],
+      ["stay-gwangju-02", "gwangju", "광주 동구", "티파니무인텔", "전남광주통합특별시 동구 천변우로 401-5", 35.14585, 126.91362, "062-225-0097", "무인텔", "충장로 도보 7분(0.5km)", ""],
+      ["stay-gwangju-03", "gwangju", "광주 서구", "더블유라운지호텔", "광주 서구 상무중앙로38번길 20", 35.14995, 126.85076, "062-384-7766", "모텔", "상무역 도보 6분(0.4km)", ""],
+      ["stay-gwangju-04", "gwangju", "광주 서구", "호텔더아라보다 화정점", "광주 서구 내방로343번길 7", 35.15809, 126.87799, "062-351-9000", "모텔", "광주종합버스터미널 도보 6분(0.4km)", ""],
+    ];
+
+    const STAY_TYPE_META = {
+      "모텔": { tags: ["모텔", "대실·숙박"], course: "대실·숙박 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "대실 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "무인텔": { tags: ["무인텔", "대실·숙박", "주차가능"], course: "무인텔 대실·숙박 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "대실 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "호텔": { tags: ["호텔", "숙박"], course: "객실 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "스탠다드 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "리조트": { tags: ["호텔·리조트", "숙박"], course: "리조트 객실 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "객실 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "펜션": { tags: ["펜션", "단기숙박"], course: "독채·단기숙박 (전화 문의)", img: 'banner.webp', rooms: [{ id: 'r1', name: "독채 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "단기숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "풀빌라": { tags: ["풀빌라", "단기숙박", "독채"], course: "풀빌라 독채 (전화 문의)", img: 'banner.webp', rooms: [{ id: 'r1', name: "풀빌라 독채 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "단기숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "게스트하우스": { tags: ["게스트하우스", "단기숙박"], course: "도미토리·개인실 (전화 문의)", img: 'banner.webp', rooms: [{ id: 'r1', name: "도미토리 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "개인실 (전화 문의)", time: "전화 예약", free: true }] },
+      "캡슐호텔": { tags: ["캡슐호텔", "단기숙박"], course: "캡슐 베드 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "캡슐 베드 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "찜질방": { tags: ["찜질방", "휴게·수면"], course: "찜질방 · 휴게·수면 (수면실은 매장 확인)", img: 'ph-sauna.webp', rooms: [{ id: 'r1', name: "찜질·휴게 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "수면실 (매장 확인)", time: "전화 문의", free: true }], sector: 'spa' },
+      "부티크호텔": { tags: ["부티크호텔", "호텔", "숙박"], course: "부티크 객실 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "부티크 객실 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "숙박 (전화 문의)", time: "전화 예약", free: true }] },
+      "레지던스": { tags: ["레지던스", "단기숙박"], course: "레지던스 객실 (전화 문의)", img: 'room.webp', rooms: [{ id: 'r1', name: "스튜디오 (전화 문의)", time: "전화 예약", free: true }, { id: 'r2', name: "단기숙박 (전화 문의)", time: "전화 예약", free: true }] },
+    };
+
+    const STAY_SHOPS = STAY_RAW.map(function (row) {
+      const meta = STAY_TYPE_META[row[8]] || STAY_TYPE_META['모텔'];
+      const tags = meta.tags.slice();
+      if (row[10]) row[10].split('|').forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); });
+      if (row[9] && /도보/.test(row[9]) && tags.indexOf('역·터미널') < 0) tags.push('역·터미널');
+      return {
+        id: row[0], sector: meta.sector || 'stay', area: row[1], regionLabel: row[2],
+        transit: row[9] || '', name: row[3], addr: row[4], lat: row[5], lng: row[6],
+        ad: false, verified: true, phone: row[7],
+        stayType: row[8],
+        tags: tags, course: meta.course,
+        origPrice: null, discountPct: 0, price: null, img: meta.img,
+        rooms: meta.rooms
+      };
+    });
+    SHOPS.push.apply(SHOPS, STAY_SHOPS);
+
 
     let savedGeo = null;
     try {
@@ -4493,17 +4649,62 @@
     /* 매장명·주소·지역·역세권·업종·태그·객실명을 한 문자열로 — 검색 토큰이 여기에 걸립니다. */
     function searchTextOf(shop) {
       return [
-        shop.name, shop.addr, shop.regionLabel, shop.transit, shop.course,
+        shop.name, shop.addr, shop.regionLabel, shop.transit, shop.course, shop.stayType,
         (shop.tags || []).join(' ')
       ].filter(Boolean).join(' ').toLowerCase();
     }
 
+    /* ── 숙박·대실 검색 키 ───────────────────────────────────────────────
+       '모텔' '여관' '펜션' '대실' '수면실' '단기숙박'처럼 말이 달라도 같은 성격이면
+       한 묶음(kind)으로 보고 매장의 숙박 성격과 맞춰 줍니다. */
+    const STAY_KIND_WORDS = {
+      lodging:    ['숙박', '숙소', '숙박업소', '숙박시설', '숙박업', '스테이', 'stay', '잘곳', '묵을곳', '잠자리'],
+      motel:      ['모텔', '여관', '무인텔', '드라이브인', '모텔형', '바이모텔'],
+      hotel:      ['호텔', '호텔식', '비즈니스호텔', '리조트', '리조트형', '호텔방', '객실'],
+      boutique:   ['부티크', '부티크호텔', '부띠크', '디자인호텔', '감성호텔'],
+      pension:    ['펜션', '풀빌라', '독채', '별장', '민박', '글램핑', '캠핑'],
+      residence:  ['레지던스', '레지던시', '주거형', '오피스텔숙박'],
+      guesthouse: ['게스트하우스', '게하', '호스텔', '도미토리', '캡슐', '캡슐호텔'],
+      shortstay:  ['단기숙박', '단기', '단기임대', '주박', '며칠', '연박', '장기숙박', '주간숙박', '월숙'],
+      dayuse:     ['대실', '데이유즈', 'dayuse', '휴게', '몇시간', '시간제', '쉼', '낮잠', '수면', '수면실', '숙면', '반나절', '3시간', '4시간', '6시간']
+    };
+    const STAY_WORD_KIND = (() => {
+      const m = {};
+      Object.keys(STAY_KIND_WORDS).forEach(k => STAY_KIND_WORDS[k].forEach(w => { m[w] = k; }));
+      return m;
+    })();
+
+    /* 이 매장이 어떤 숙박 성격인지 — 숙박업소(대실·단기숙박)인지, 휴게·수면이 확인된 곳인지 */
+    function stayKindsOf(shop) {
+      const kinds = [];
+      const add = (k) => { if (kinds.indexOf(k) < 0) kinds.push(k); };
+      const isStay = (shop.sector || 'spa') === 'stay';
+      const t = shop.stayType || '';
+      const tags = shop.tags || [];
+      const tagText = tags.join(' ');
+      if (isStay) {
+        add('lodging'); add('shortstay');
+        if (/모텔|여관|무인텔/.test(t) || /모텔|여관|무인텔/.test(shop.name || '') || /모텔|대실/.test(tagText)) { add('motel'); add('dayuse'); }
+        if (/호텔|리조트/.test(t + tagText)) add('hotel');
+        if (/부티크/.test(t)) { add('boutique'); add('hotel'); }
+        if (/펜션|풀빌라/.test(t)) add('pension');
+        if (/레지던스/.test(t)) add('residence');
+        if (/게스트하우스|호스텔|캡슐/.test(t)) add('guesthouse');
+      }
+      /* 숙박업은 아니지만 24시간 찜질방·사우나처럼 휴게·수면이 확인된 곳은
+         숙박·대실 검색에도 함께 걸리도록 교차 등록합니다. */
+      if (tags.indexOf('휴게·수면') >= 0) { add('dayuse'); add('shortstay'); }
+      return kinds;
+    }
+
     function decorate(shop) {
-      return Object.assign({}, shop, {
+      const dec = Object.assign({}, shop, {
         sector: shop.sector || 'spa',
         searchText: searchTextOf(shop),
         distanceKm: hasGeo() ? distKm(state.userGeo.lat, state.userGeo.lng, shop.lat, shop.lng) : null
       });
+      dec.stayKinds = stayKindsOf(dec);
+      return dec;
     }
 
     const PARTICLES = ['에서', '에게', '에는', '으로', '로', '에', '의', '은', '는', '만', '좀', '추천', '보여줘', '찾아줘'];
@@ -4531,6 +4732,9 @@
       if (tokenVariants(token).some(v => text.includes(v))) return true;
       const t = token;
       const rooms = shop.rooms || [];
+      /* 숙박 동의어(모텔·여관·펜션·부티크·레지던스·대실·수면실·단기숙박 등)는 성격으로 매칭 */
+      const stayKind = STAY_WORD_KIND[t];
+      if (stayKind) return (shop.stayKinds || []).indexOf(stayKind) >= 0;
       if (/^1인(샵|실|관리|전용|룸)?$/.test(t)) return rooms.some(r => /1인/.test(r.name)) || text.includes('1인');
       if (/^커플(룸|실)?$/.test(t)) return rooms.some(r => /커플/.test(r.name)) || text.includes('커플');
       if (/^(24시|24시간|24h|심야|야간|새벽|철야)$/.test(t)) return (shop.tags || []).includes('24시간') || text.includes('24시간');
@@ -4543,7 +4747,6 @@
       if (/^(타이|타이마사지)$/.test(t)) return text.includes('타이');
       if (/^(발마사지|족욕|발관리)$/.test(t)) return /발마사지|족욕|발 관리/.test(text);
       if (/^(이발|미용|미용실|헤어|이용원)$/.test(t)) return /이발|미용|이용/.test(text);
-      if (/^(숙박|호텔|모텔|스테이|대실)$/.test(t)) return /숙박|호텔|모텔|스테이|대실/.test(text);
       if (/^(네일|뷰티|피부|피부관리)$/.test(t)) return /네일|뷰티|피부/.test(text);
       if (/^(스파|spa)$/.test(t)) return /스파|spa/.test(text);
       if (/^(대리|대리운전|안심대리)$/.test(t)) return text.includes('대리');
@@ -4610,6 +4813,13 @@
       renderCards();
       updateRegionBar();
       refreshChipCounts();
+      updateStayChips();
+    }
+
+    /* 숙박·스테이 탭을 눌렀을 때만 숙박 하위 조건(모텔·호텔·펜션·대실…)을 띄웁니다. */
+    function updateStayChips() {
+      const row = $('stayChips');
+      if (row) row.hidden = state.sector !== 'stay';
     }
 
     function regionLabelText() {
@@ -4724,7 +4934,7 @@
         span.textContent = `(${n})`;
         btn.classList.toggle('is-empty', n === 0);
       });
-      document.querySelectorAll('#chips .chip').forEach(btn => {
+      document.querySelectorAll('#chips .chip, #stayChips .chip').forEach(btn => {
         const q = btn.dataset.q || '';
         if (!q || /^[1-9]\s*번?$/.test(q)) return;
         if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
@@ -4881,7 +5091,7 @@
     }
 
     function clearChipSelection() {
-      document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('#chips .chip, #stayChips .chip').forEach(c => c.classList.remove('selected'));
     }
 
     function clearQuery() {
@@ -4972,7 +5182,7 @@
     });
 
     /* 조건 칩: 다시 누르면 해제되고, 지금 업종에 없으면 전체 업종·전국에서 찾아 줍니다. */
-    document.querySelectorAll('#chips .chip').forEach(btn => {
+    document.querySelectorAll('#chips .chip, #stayChips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         const q = btn.dataset.q || '';
         const label = btn.dataset.label || btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
