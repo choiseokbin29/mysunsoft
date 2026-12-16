@@ -1012,6 +1012,13 @@
     /* 대기 상태: 귀를 아래로 수그린 모습 */
     .bunny-ear-l { transform: rotate(-126deg); }
     .bunny-ear-r { transform: rotate(126deg); }
+    /* 진입 자동 열림(한 번만 누르면 말로 찾기): 귀를 쫑긋 세운 모습 */
+    .bunny-assistant[data-state="prompt"] .bunny-ear-l { transform: rotate(-8deg); }
+    .bunny-assistant[data-state="prompt"] .bunny-ear-r { transform: rotate(8deg); }
+    .bunny-assistant[data-state="prompt"] .bunny-status-dot {
+      background: var(--sage);
+      opacity: 1;
+    }
     /* 듣기 상태: 귀를 위로 쫑긋 세우고 쫑긋거림 */
     .bunny-assistant.is-listening .bunny-ear-l {
       transform: rotate(-5deg);
@@ -1203,6 +1210,37 @@
       50% { height: 14px; }
     }
 
+    /* 진입 시 자동으로 보이는 "지금 바로 말로 찾기" 버튼 */
+    .bunny-talk {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      margin: 0 0 10px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--sage);
+      border-radius: 13px;
+      background: linear-gradient(150deg, var(--sage-soft) 0%, var(--gold-soft) 100%);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bunny-talk[hidden] { display: none; }
+    .bunny-talk:active { transform: scale(0.98); }
+    .bunny-talk:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .bunny-assistant[data-state="prompt"] .bunny-talk {
+      animation: bunnyCtaGlow 1.9s ease-in-out infinite;
+    }
+    @keyframes bunnyCtaGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(110, 130, 112, 0.5); }
+      55% { box-shadow: 0 0 0 7px rgba(110, 130, 112, 0); }
+    }
+
     .bunny-form { display: flex; gap: 6px; align-items: center; }
     .bunny-input {
       flex: 1;
@@ -1281,7 +1319,8 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .bunny-breathe, .bunny-hint, .bunny-eyes, .bunny-wave i, .bunny-status-dot,
-      .bunny-ring, .bunny-ear-l, .bunny-ear-r { animation: none !important; }
+      .bunny-ring, .bunny-ear-l, .bunny-ear-r, .bunny-talk { animation: none !important; }
+      .bunny-assistant[data-state="prompt"] .bunny-talk { box-shadow: 0 0 0 3px var(--sage-soft); }
       .bunny-assistant.is-listening .bunny-ring { opacity: 0.55; transform: scale(1.08); }
       .bunny-assistant.is-listening .bunny-ear-l { transform: rotate(-6deg); }
       .bunny-assistant.is-listening .bunny-ear-r { transform: rotate(6deg); }
@@ -1463,7 +1502,7 @@
         <button class="bunny-x" id="bunnyClose" type="button" aria-label="토끼 비서 닫기">✕</button>
       </div>
       <div class="bunny-speech" id="bunnySpeech">
-        <p id="bunnySay">톡! 말로 찾고 싶으면 저를 눌러 주세요. “강남역 24시간 사우나”처럼 말하면 돼요.</p>
+        <p id="bunnySay">비서 홍길동입니다. 말씀해 주시면 제가 알아서 처리해 드릴게요. 어디, 뭘 원하시나요?</p>
         <p class="bunny-heard" id="bunnyHeard" hidden></p>
         <p class="bunny-note" id="bunnyNote" hidden></p>
         <div class="bunny-live" id="bunnyLive" hidden>
@@ -1471,6 +1510,10 @@
           <span id="bunnyLiveText">듣고 있어요... 말씀해 주세요</span>
         </div>
       </div>
+      <button class="bunny-talk" id="bunnyTalk" type="button" aria-label="지금 바로 말로 찾기">
+        <span aria-hidden="true" style="font-size:15px;">🎙</span>
+        <span id="bunnyTalkLabel">지금 바로 말로 찾기</span>
+      </button>
       <form class="bunny-form" id="bunnyForm" autocomplete="off">
         <input class="bunny-input" id="bunnyInput" type="text" placeholder="직접 입력: 강남역 24시간 사우나" aria-label="토끼 비서에게 직접 입력" enterkeyhint="search">
         <button class="bunny-send" type="submit">찾기</button>
@@ -6645,22 +6688,38 @@
     const bunnyLiveText = $('bunnyLiveText');
     const bunnyInput = $('bunnyInput');
     const bunnyForm = $('bunnyForm');
+    const bunnyTalk = $('bunnyTalk');
+    const bunnyTalkLabel = $('bunnyTalkLabel');
     const BUNNY_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+    const BUNNY_CTA_READY = '지금 바로 말로 찾기';
+    const BUNNY_CTA_AGAIN = '다시 말로 찾기';
+    const BUNNY_AUTO_NOTE = '브라우저가 자동으로 마이크를 켜지 못했어요. 위 🎙 버튼을 한 번만 누르면 바로 듣기 시작해요. 아래에 직접 적어도 바로 찾아 드려요.';
 
     let bunnyState = 'idle';
     let bunnySession = 0;
     let bunnyRec = null;
     let bunnyRecTimer = null;
+    let bunnyRetries = 0;
+    let bunnyAutoListening = false;   // 제스처 없이 마이크를 켜 보는 중인지
+    let bunnyUserTouched = false;     // 사용자가 토끼를 직접 만졌는지(자동 열림 중단)
+    let bunnyAutoPending = false;     // 모달이 닫히면 자동으로 열어야 하는지
+    let bunnyAutoLast = 0;
 
     function bunnySetState(next) {
       bunnyState = next;
       bunnyEl.dataset.state = next;
       const open = !bunnyPanel.hidden;
+      const listening = next === 'greeting' || next === 'listening';
       bunnyEl.classList.toggle('is-open', open);
-      bunnyEl.classList.toggle('is-listening', next === 'greeting' || next === 'listening');
+      bunnyEl.classList.toggle('is-listening', listening);
       bunnyEl.classList.toggle('is-speaking', next === 'greeting');
       bunnyEl.classList.toggle('is-result', next === 'result');
       bunnyFab.setAttribute('aria-expanded', String(open));
+      if (bunnyTalk) {
+        bunnyTalk.hidden = listening;   // 이미 듣는 중이면 버튼은 숨깁니다
+        bunnyTalkLabel.textContent = next === 'result' ? BUNNY_CTA_AGAIN : BUNNY_CTA_READY;
+      }
     }
 
     function bunnyOpenPanel() {
@@ -6696,14 +6755,38 @@
       } catch (e) {}
     }
 
+    /* 진입 직후 제스처 없이 마이크가 막힌 경우: 에러로 보이지 않게, 패널은 그대로 두고
+       🎙 버튼·예시 칩·입력창을 보여 주기만 합니다(키보드도 자동으로 띄우지 않음). */
+    function bunnyShowPrompt(noteText) {
+      bunnyLive.hidden = true;
+      bunnyHeard.hidden = true;
+      if (noteText) {
+        bunnyNote.hidden = false;
+        bunnyNote.textContent = noteText;
+      } else {
+        bunnyNote.hidden = true;
+      }
+      bunnyMode.textContent = '한 번만 눌러 주세요';
+      bunnySetState('prompt');
+      bunnyOpenPanel();
+    }
+
     function bunnyFallback(message) {
+      const auto = bunnyAutoListening;
+      bunnyAutoListening = false;
       bunnySession += 1;
       bunnyAbortRec();
-      bunnyStopSpeech();
+      if (!auto) bunnyStopSpeech();
       bunnyOpenPanel();
       bunnyLive.hidden = true;
       bunnyHeard.hidden = true;
       bunnyNote.hidden = false;
+      if (auto) {
+        bunnyNote.textContent = BUNNY_AUTO_NOTE;
+        bunnyMode.textContent = '한 번만 눌러 주세요';
+        bunnySetState('prompt');
+        return;
+      }
       bunnyNote.textContent = message;
       bunnyMode.textContent = '직접 입력';
       bunnySetState('unsupported');
@@ -6727,6 +6810,7 @@
       rec.maxAlternatives = 1;
       rec.onstart = () => {
         if (session !== bunnySession) return;
+        bunnyAutoListening = false;
         bunnyLiveText.textContent = '듣고 있어요... 말씀해 주세요';
       };
       rec.onresult = (event) => {
@@ -6789,8 +6873,6 @@
       }
     }
 
-    let bunnyRetries = 0;
-
     function bunnyStartRec(session) {
       if (session !== bunnySession) return;
       bunnyEl.classList.add('is-open');
@@ -6808,6 +6890,7 @@
       const o = opts || {};
       bunnyOpenPanel();
       const session = ++bunnySession;
+      bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
       bunnyHeard.hidden = true;
@@ -6827,14 +6910,131 @@
         try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); }
         return;
       }
+      if (o.skipGreeting) { bunnyStartRec(session); return; }
       bunnySpeak(greeting).then(() => {
         if (session !== bunnySession) return;
         bunnyStartRec(session);
       });
     }
 
+    /* 버튼 한 번으로 바로 듣기: 인사 TTS를 기다리지 않고 즉시 SpeechRecognition 시작 */
+    function bunnyListenNow() {
+      bunnyOpenPanel();
+      if (!BUNNY_SR) {
+        bunnySetState('unsupported');
+        bunnyMode.textContent = '직접 입력';
+        bunnyNote.hidden = false;
+        bunnyNote.textContent = '이 환경에서는 마이크 대신 아래 입력창에 적어 주시면 바로 찾아드릴게요.';
+        try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); }
+        return;
+      }
+      const session = ++bunnySession;
+      bunnyAutoListening = false;
+      bunnyAbortRec();
+      bunnyStopSpeech();
+      bunnyHeard.hidden = true;
+      bunnyNote.hidden = true;
+      if (!bunnySay.textContent.trim()) bunnySay.textContent = BUNNY_GREETING;
+      bunnyStartRec(session);
+    }
+
+    /* 마이크 권한이 이미 허용(granted)된 경우에만 제스처 없이 듣기를 시도합니다.
+       (권한이 아직 없는 상태에서 자동으로 켜면 위치 안내와 마이크 팝업이 한꺼번에 떠서 오히려 막힙니다.) */
+    function bunnyMicPermission() {
+      return new Promise((resolve) => {
+        const done = (state) => resolve(state);
+        setTimeout(() => done('unknown'), 800);
+        try {
+          if (!navigator.permissions || typeof navigator.permissions.query !== 'function') { done('unknown'); return; }
+          navigator.permissions.query({ name: 'microphone' })
+            .then((status) => done(status && status.state ? status.state : 'unknown'))
+            .catch(() => done('unknown'));
+        } catch (e) { done('unknown'); }
+      });
+    }
+
+    /* 앱 진입 자동 열림: 귀를 쫑긋 세우고 인사말과 함께 음성/빠른 검색 UI를 먼저 띄웁니다.
+       - 브라우저가 자동재생(TTS)·마이크를 막아도 패널은 닫히지 않고, 에러 문구 대신
+         🎙 지금 바로 말로 찾기·예시 칩·입력창이 그대로 보입니다.
+       - 마이크가 이미 허용된 환경에서는 인사 직후 제스처 없이 듣기 상태로 들어갑니다. */
+    async function bunnyAutoGreet() {
+      if (!bunnyEl || !bunnyPanel || bunnyUserTouched) return;
+      const now = Date.now();
+      if (now - bunnyAutoLast < 400) return;
+      bunnyAutoLast = now;
+
+      const session = ++bunnySession;
+      bunnyAutoListening = false;
+      bunnyAbortRec();
+      bunnyStopSpeech();
+      bunnyOpenPanel();
+      bunnySay.textContent = BUNNY_GREETING;
+      bunnyHeard.hidden = true;
+      bunnyLive.hidden = true;
+      bunnyNote.hidden = true;
+      bunnyMode.textContent = '인사 중...';
+      bunnySetState('greeting');
+
+      const mic = await bunnyMicPermission();
+      if (session !== bunnySession || bunnyUserTouched) return;
+
+      const spoken = bunnySpeak(BUNNY_GREETING);
+      if (mic !== 'granted') {
+        bunnyShowPrompt(BUNNY_AUTO_NOTE);
+        return;
+      }
+
+      bunnyAutoListening = true;
+      await Promise.race([spoken, new Promise((resolve) => setTimeout(resolve, 2600))]);
+      if (session !== bunnySession || bunnyUserTouched) return;
+      bunnyStartRec(session);
+    }
+
+    function bunnyAnyModalOpen() {
+      const modals = document.querySelectorAll('.modal-backdrop');
+      for (let i = 0; i < modals.length; i++) {
+        if (modals[i].classList.contains('open')) return true;
+      }
+      return false;
+    }
+
+    /* 위치 허용 안내 모달(#geoModal) 등 다른 모달이 떠 있으면 그 모달이 닫힌 직후에 엽니다. */
+    function bunnySyncAuto() {
+      if (bunnyUserTouched) return;
+      if (bunnyAnyModalOpen()) {
+        bunnyAutoPending = true;
+        if (!bunnyPanel.hidden) {   // 자동으로 열어 둔 패널이 모달에 가리지 않게 잠시 접어 둡니다
+          bunnySession += 1;
+          bunnyAutoListening = false;
+          bunnyAbortRec();
+          bunnyStopSpeech();
+          bunnyPanel.hidden = true;
+          bunnySetState('idle');
+        }
+        return;
+      }
+      if (!bunnyAutoPending) return;
+      bunnyAutoPending = false;
+      bunnyAutoGreet();
+    }
+
+    /* 진입 직후 살짝 기다려 시작 위치 자동 확인이 모달을 띄웠는지 먼저 봅니다(깜빡임 방지). */
+    function bunnyStartAutoEntry() {
+      setTimeout(() => {
+        bunnyAutoPending = true;
+        bunnySyncAuto();
+      }, 350);
+      if (typeof MutationObserver === 'function') {
+        const observer = new MutationObserver(() => bunnySyncAuto());
+        document.querySelectorAll('.modal-backdrop').forEach((modal) => {
+          observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+    }
+
     function bunnyPauseListening() {
       bunnySession += 1;
+      bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
       bunnyLive.hidden = true;
@@ -6848,6 +7048,7 @@
     function bunnyStop(opts) {
       const o = opts || {};
       bunnySession += 1;
+      bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
       bunnyLive.hidden = true;
@@ -6875,6 +7076,7 @@
       const heard = String(raw == null ? '' : raw).trim();
       if (!heard) return;
       bunnySession += 1;
+      bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
       bunnyLive.hidden = true;
@@ -6919,26 +7121,38 @@
 
     if (bunnyEl && bunnyFab && bunnyPanel) {
       bunnyFab.addEventListener('click', () => {
+        bunnyUserTouched = true;
         if (bunnyState === 'greeting' || bunnyState === 'listening') { bunnyPauseListening(); return; }
+        if (!bunnyPanel.hidden && (bunnyState === 'prompt' || bunnyState === 'unsupported')) { bunnyListenNow(); return; }
         bunnyActivate();
       });
-      $('bunnyRetry').addEventListener('click', () => bunnyActivate({ retry: true }));
-      $('bunnyStop').addEventListener('click', () => bunnyStop({ closePanel: true }));
-      $('bunnyClose').addEventListener('click', () => bunnyStop({ closePanel: true }));
+      if (bunnyTalk) {
+        bunnyTalk.addEventListener('click', () => {
+          bunnyUserTouched = true;
+          bunnyListenNow();
+        });
+      }
+      $('bunnyRetry').addEventListener('click', () => { bunnyUserTouched = true; bunnyActivate({ retry: true }); });
+      $('bunnyStop').addEventListener('click', () => { bunnyUserTouched = true; bunnyStop({ closePanel: true }); });
+      $('bunnyClose').addEventListener('click', () => { bunnyUserTouched = true; bunnyStop({ closePanel: true }); });
       bunnyForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const val = bunnyInput.value.trim();
         if (!val) { try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); } return; }
+        bunnyUserTouched = true;
         bunnyHandleUtterance(val, 'text');
       });
       document.querySelectorAll('.bunny-example').forEach(btn => {
         btn.addEventListener('click', () => {
           const text = btn.dataset.text || '';
           if (!text) return;
+          bunnyUserTouched = true;
           bunnyInput.value = text;
           bunnyHandleUtterance(text, 'text');
         });
       });
+
+      bunnyStartAutoEntry();
     }
 
     if ('serviceWorker' in navigator) {
