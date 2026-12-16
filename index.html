@@ -6989,7 +6989,7 @@
       }
 
       if (count > 0) {
-        $('replyText').innerHTML = `<strong>${bunnyEsc(where)} · ${bunnyEsc(what)}</strong> 매장 ${count}곳을 띄웠어요${p.discountOnly ? ' · 할인 센 순 정렬' : ''}.`;
+        $('replyText').innerHTML = `<strong>${bunnyEsc(where)} ${bunnyEsc(what)}</strong> 매장 ${count}곳을 띄웠어요${p.discountOnly ? ' · 할인 센 순 정렬' : ''}.`;
       } else {
         $('replyText').innerHTML = `<strong>${bunnyEsc(where)}</strong>에서 <strong>${bunnyEsc(what)}</strong> 매장을 못 찾았어요. 조건을 바꿔 다시 말씀해 주세요.`;
       }
