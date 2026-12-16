@@ -384,7 +384,10 @@
       align-items: baseline;
       justify-content: space-between;
       margin: 14px 2px 10px;
+      /* 상단 도킹된 토끼 비서 바에 제목이 가리지 않게 */
+      scroll-margin-top: 84px;
     }
+    #cards { scroll-margin-top: 76px; }
     .sec-head h2 {
       margin: 0;
       font-size: 16px;
@@ -943,31 +946,108 @@
       white-space: nowrap;
     }
 
-    /* ── 🐰 토끼 비서 홍길동 (음성 인식 위젯) ─────────────────────── */
-    .wrap { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+    /* ── 🐰 토끼 비서 홍길동 (음성 인식 위젯 · 상단 도킹) ─────────────
+       패널을 화면 위쪽에 붙박아 두고, 펼친 만큼 아래 내용을 밀어 내
+       검색된 매장 리스트를 가리지 않게 합니다. */
+    .wrap { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
 
     .bunny-assistant {
-      position: fixed;
-      right: 14px;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      z-index: 70;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 65;
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
+      justify-content: center;
+      margin: 0 0 10px;
+      padding-top: 4px;
       pointer-events: none;
       font-family: inherit;
     }
-    .bunny-assistant > * { pointer-events: auto; }
+    .bunny-assistant::before {
+      content: '';
+      position: absolute;
+      left: -16px;
+      right: -16px;
+      top: -14px;
+      bottom: -10px;
+      background: var(--bg);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .bunny-dock {
+      width: min(560px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .bunny-dock > * { pointer-events: auto; }
+
+    /* 상단 한 줄 바: 토끼 + 상태·결과 한 줄 + 다시/펼치기/닫기 */
+    .bunny-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 6px 5px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--surface);
+      box-shadow: 0 8px 20px rgba(43, 40, 35, 0.16);
+    }
+    .bunny-assistant.is-result .bunny-bar { background: var(--gold-soft); }
+    .bunny-bar-copy {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .bunny-bar-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bunny-bar-line {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bunny-bar-btns { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .bunny-bar-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bunny-bar-btn.primary { background: var(--sage); color: #fff; border-color: transparent; }
+    .bunny-bar-btn.icon { padding: 7px 8px; font-size: 12px; }
+    .bunny-bar-btn:active { transform: scale(0.97); }
+    .bunny-bar-btn[hidden] { display: none; }
 
     .bunny-fab {
       position: relative;
-      width: 68px;
-      height: 68px;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
       padding: 0;
       border-radius: 50%;
       border: 1.5px solid var(--gold);
       background: radial-gradient(circle at 32% 24%, var(--surface) 0%, var(--surface-2) 100%);
-      box-shadow: 0 10px 24px rgba(43, 40, 35, 0.2), 0 0 0 4px var(--gold-soft);
+      box-shadow: 0 4px 12px rgba(43, 40, 35, 0.18), 0 0 0 3px var(--gold-soft);
       cursor: pointer;
       overflow: visible;
       -webkit-tap-highlight-color: transparent;
@@ -1050,38 +1130,15 @@
       95% { transform: scaleY(0.12); }
     }
 
-    .bunny-hint {
-      position: absolute;
-      right: calc(100% + 9px);
-      bottom: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--gold);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(43, 40, 35, 0.12);
-      animation: bunnyHintFloat 2.6s ease-in-out infinite;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    @keyframes bunnyHintFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    .bunny-assistant.is-open .bunny-hint,
-    .bunny-assistant.is-listening .bunny-hint {
-      opacity: 0;
-      transform: translateY(4px);
-      pointer-events: none;
-    }
+    /* 상단 도킹 전환 전의 말풍선 힌트는 상단 바 문구로 대체되었습니다. */
+    .bunny-hint { display: none; }
 
     .bunny-panel {
-      width: min(322px, calc(100vw - 28px));
-      max-height: min(68vh, 520px);
+      width: 100%;
+      max-height: min(46vh, 430px);
       overflow-y: auto;
-      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      margin: 0;
       padding: 13px 13px 12px;
       border-radius: 20px;
       border: 1px solid var(--border);
@@ -1092,7 +1149,7 @@
     }
     .bunny-panel[hidden] { display: none; }
     @keyframes bunnyPopIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .bunny-panel-head {
@@ -1314,17 +1371,19 @@
     }
 
     @media (max-width: 360px) {
-      .bunny-fab { width: 60px; height: 60px; }
-      .bunny-hint { font-size: 10.5px; padding: 5px 8px; }
+      .bunny-bar-line { font-size: 12px; }
+      .bunny-bar-name { font-size: 10px; }
+      .bunny-bar-btn { padding: 6px 7px; font-size: 11px; }
+      .bunny-fab { width: 36px; height: 36px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .bunny-breathe, .bunny-hint, .bunny-eyes, .bunny-wave i, .bunny-status-dot,
+      .bunny-breathe, .bunny-eyes, .bunny-wave i, .bunny-status-dot,
       .bunny-ring, .bunny-ear-l, .bunny-ear-r, .bunny-talk { animation: none !important; }
       .bunny-assistant[data-state="prompt"] .bunny-talk { box-shadow: 0 0 0 3px var(--sage-soft); }
       .bunny-assistant.is-listening .bunny-ring { opacity: 0.55; transform: scale(1.08); }
       .bunny-assistant.is-listening .bunny-ear-l { transform: rotate(-6deg); }
       .bunny-assistant.is-listening .bunny-ear-r { transform: rotate(6deg); }
-      .bunny-ear, .bunny-fab, .bunny-hint { transition: none; }
+      .bunny-ear, .bunny-fab { transition: none; }
     }
   </style>
 </head>
@@ -1340,6 +1399,93 @@
         <button id="geoBtn" class="loc-btn" type="button">🌐 전국 전체</button>
       </div>
     </header>
+
+    <!-- 🐰 토끼 비서 홍길동: 상단 도킹 · 음성 인식으로 업종·지역·조건을 자동 설정 -->
+    <div class="bunny-assistant" id="bunnyAssistant" data-state="idle">
+      <div class="bunny-dock">
+        <div class="bunny-bar" role="group" aria-label="토끼 비서 홍길동">
+          <button class="bunny-fab" id="bunnyFab" type="button" aria-label="토끼 비서 홍길동 깨우기" aria-expanded="false" aria-controls="bunnyPanel">
+            <span class="bunny-ring" aria-hidden="true"></span>
+            <span class="bunny-ring r2" aria-hidden="true"></span>
+            <svg class="bunny-svg" viewBox="0 0 100 100" role="img" aria-hidden="true">
+              <ellipse class="bunny-shadow" cx="50" cy="89" rx="24" ry="4.5" fill="rgba(43,40,35,.18)"/>
+              <g class="bunny-breathe">
+                <g class="bunny-ear bunny-ear-l">
+                  <ellipse cx="36" cy="26" rx="8.5" ry="20" fill="#FFF8EA" stroke="#C9B48C" stroke-width="1.5"/>
+                  <ellipse cx="36" cy="28" rx="4.2" ry="13" fill="#F3C9A8"/>
+                </g>
+                <g class="bunny-ear bunny-ear-r">
+                  <ellipse cx="64" cy="26" rx="8.5" ry="20" fill="#FFF8EA" stroke="#C9B48C" stroke-width="1.5"/>
+                  <ellipse cx="64" cy="28" rx="4.2" ry="13" fill="#F3C9A8"/>
+                </g>
+                <ellipse cx="50" cy="61" rx="23" ry="21.5" fill="#FFF8EA" stroke="#C9B48C" stroke-width="1.5"/>
+                <ellipse cx="33" cy="66.5" rx="4.6" ry="3" fill="#F5C7A5" opacity=".72"/>
+                <ellipse cx="67" cy="66.5" rx="4.6" ry="3" fill="#F5C7A5" opacity=".72"/>
+                <g class="bunny-eyes">
+                  <ellipse cx="41" cy="59" rx="2.6" ry="3.4" fill="#2B2823"/>
+                  <ellipse cx="59" cy="59" rx="2.6" ry="3.4" fill="#2B2823"/>
+                  <circle cx="42" cy="57.7" r="0.9" fill="#fff"/>
+                  <circle cx="60" cy="57.7" r="0.9" fill="#fff"/>
+                </g>
+                <path d="M48.2 64.4 Q50 63.1 51.8 64.4 Q50 66 48.2 64.4Z" fill="#D98F7E"/>
+                <path d="M50 66 Q48.6 69.3 45.7 67.9 M50 66 Q51.4 69.3 54.3 67.9" fill="none" stroke="#7A6552" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M36 79 Q50 86 64 79" fill="none" stroke="#6E8270" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="50" cy="84" r="4" fill="#D1AE6E" stroke="#8E6E35" stroke-width="1"/>
+                <circle cx="49" cy="82.8" r="1" fill="#FFF3D2" opacity=".85"/>
+              </g>
+            </svg>
+          </button>
+          <div class="bunny-bar-copy">
+            <span class="bunny-bar-name">🐰 비서 홍길동</span>
+            <span class="bunny-bar-line" id="bunnyBarLine">톡! 말로 찾기 · “내 주변 모텔”처럼 말해 보세요</span>
+          </div>
+          <div class="bunny-bar-btns">
+            <button class="bunny-bar-btn primary" id="bunnyBarRetry" type="button" aria-label="다시 말하기">🎙 다시</button>
+            <button class="bunny-bar-btn" id="bunnyBarToggle" type="button" aria-expanded="false" aria-controls="bunnyPanel">펼치기</button>
+            <button class="bunny-bar-btn icon" id="bunnyBarClose" type="button" aria-label="토끼 비서 닫기">✕</button>
+          </div>
+        </div>
+
+        <section class="bunny-panel" id="bunnyPanel" hidden aria-live="polite" aria-label="토끼 비서 홍길동">
+          <div class="bunny-panel-head">
+            <div class="bunny-id">
+              <span class="bunny-status-dot" aria-hidden="true"></span>
+              <strong>🐰 비서 홍길동</strong>
+              <span class="bunny-mode" id="bunnyMode">대기 중</span>
+            </div>
+            <button class="bunny-x" id="bunnyClose" type="button" aria-label="토끼 비서 닫기">✕</button>
+          </div>
+          <div class="bunny-speech" id="bunnySpeech">
+            <p id="bunnySay">비서 홍길동입니다. 말씀해 주시면 제가 알아서 처리해 드릴게요. 어디, 뭘 원하시나요?</p>
+            <p class="bunny-heard" id="bunnyHeard" hidden></p>
+            <p class="bunny-note" id="bunnyNote" hidden></p>
+            <div class="bunny-live" id="bunnyLive" hidden>
+              <span class="bunny-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="bunnyLiveText">듣고 있어요... 말씀해 주세요</span>
+            </div>
+          </div>
+          <button class="bunny-talk" id="bunnyTalk" type="button" aria-label="지금 바로 말로 찾기">
+            <span aria-hidden="true" style="font-size:15px;">🎙</span>
+            <span id="bunnyTalkLabel">지금 바로 말로 찾기</span>
+          </button>
+          <form class="bunny-form" id="bunnyForm" autocomplete="off">
+            <input class="bunny-input" id="bunnyInput" type="text" placeholder="직접 입력: 강남역 24시간 사우나" aria-label="토끼 비서에게 직접 입력" enterkeyhint="search">
+            <button class="bunny-send" type="submit">찾기</button>
+          </form>
+          <div class="bunny-examples" aria-label="예시 명령">
+            <button class="bunny-example" type="button" data-text="강남역 24시간 사우나">강남역 24시간 사우나</button>
+            <button class="bunny-example" type="button" data-text="내 주변 아로마">내 주변 아로마</button>
+            <button class="bunny-example" type="button" data-text="대구 동성로 스파">대구 동성로 스파</button>
+            <button class="bunny-example" type="button" data-text="근처 모텔 숙박 시설">근처 모텔 숙박 시설</button>
+            <button class="bunny-example" type="button" data-text="특가 할인">특가 할인</button>
+          </div>
+          <div class="bunny-controls">
+            <button class="bunny-ctl primary" id="bunnyRetry" type="button">🎙 다시 말하기</button>
+            <button class="bunny-ctl" id="bunnyStop" type="button">🌙 그만하기 (귀 내리기)</button>
+          </div>
+        </section>
+      </div>
+    </div>
 
     <div class="install-bar" id="installBar" hidden>
       <button class="install-main" id="installBtn" type="button">
@@ -1490,80 +1636,6 @@
     </p>
   </div>
 
-  <!-- 🐰 토끼 비서 홍길동: 음성 인식으로 업종·지역·조건을 자동 설정 -->
-  <div class="bunny-assistant" id="bunnyAssistant" data-state="idle">
-    <section class="bunny-panel" id="bunnyPanel" hidden aria-live="polite" aria-label="토끼 비서 홍길동">
-      <div class="bunny-panel-head">
-        <div class="bunny-id">
-          <span class="bunny-status-dot" aria-hidden="true"></span>
-          <strong>🐰 비서 홍길동</strong>
-          <span class="bunny-mode" id="bunnyMode">대기 중</span>
-        </div>
-        <button class="bunny-x" id="bunnyClose" type="button" aria-label="토끼 비서 닫기">✕</button>
-      </div>
-      <div class="bunny-speech" id="bunnySpeech">
-        <p id="bunnySay">비서 홍길동입니다. 말씀해 주시면 제가 알아서 처리해 드릴게요. 어디, 뭘 원하시나요?</p>
-        <p class="bunny-heard" id="bunnyHeard" hidden></p>
-        <p class="bunny-note" id="bunnyNote" hidden></p>
-        <div class="bunny-live" id="bunnyLive" hidden>
-          <span class="bunny-wave" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span id="bunnyLiveText">듣고 있어요... 말씀해 주세요</span>
-        </div>
-      </div>
-      <button class="bunny-talk" id="bunnyTalk" type="button" aria-label="지금 바로 말로 찾기">
-        <span aria-hidden="true" style="font-size:15px;">🎙</span>
-        <span id="bunnyTalkLabel">지금 바로 말로 찾기</span>
-      </button>
-      <form class="bunny-form" id="bunnyForm" autocomplete="off">
-        <input class="bunny-input" id="bunnyInput" type="text" placeholder="직접 입력: 강남역 24시간 사우나" aria-label="토끼 비서에게 직접 입력" enterkeyhint="search">
-        <button class="bunny-send" type="submit">찾기</button>
-      </form>
-      <div class="bunny-examples" aria-label="예시 명령">
-        <button class="bunny-example" type="button" data-text="강남역 24시간 사우나">강남역 24시간 사우나</button>
-        <button class="bunny-example" type="button" data-text="내 주변 아로마">내 주변 아로마</button>
-        <button class="bunny-example" type="button" data-text="대구 동성로 스파">대구 동성로 스파</button>
-        <button class="bunny-example" type="button" data-text="숙박 모텔">숙박 모텔</button>
-        <button class="bunny-example" type="button" data-text="특가 할인">특가 할인</button>
-      </div>
-      <div class="bunny-controls">
-        <button class="bunny-ctl primary" id="bunnyRetry" type="button">🎙 다시 말하기</button>
-        <button class="bunny-ctl" id="bunnyStop" type="button">🌙 그만하기 (귀 내리기)</button>
-      </div>
-    </section>
-
-    <button class="bunny-fab" id="bunnyFab" type="button" aria-label="토끼 비서 홍길동 깨우기" aria-expanded="false" aria-controls="bunnyPanel">
-      <span class="bunny-ring" aria-hidden="true"></span>
-      <span class="bunny-ring r2" aria-hidden="true"></span>
-      <svg class="bunny-svg" viewBox="0 0 100 100" role="img" aria-hidden="true">
-        <ellipse class="bunny-shadow" cx="50" cy="89" rx="24" ry="4.5" fill="rgba(43,40,35,.18)"/>
-        <g class="bunny-breathe">
-          <g class="bunny-ear bunny-ear-l">
-            <ellipse cx="36" cy="26" rx="8.5" ry="20" fill="#FFF8EA" stroke="#C9B48C" stroke-width="1.5"/>
-            <ellipse cx="36" cy="28" rx="4.2" ry="13" fill="#F3C9A8"/>
-          </g>
-          <g class="bunny-ear bunny-ear-r">
-            <ellipse cx="64" cy="26" rx="8.5" ry="20" fill="#FFF8EA" stroke="#C9B48C" stroke-width="1.5"/>
-            <ellipse cx="64" cy="28" rx="4.2" ry="13" fill="#F3C9A8"/>
-          </g>
-          <ellipse cx="50" cy="61" rx="23" ry="21.5" fill="#FFF8EA" stroke="#C9B48C" stroke-width="1.5"/>
-          <ellipse cx="33" cy="66.5" rx="4.6" ry="3" fill="#F5C7A5" opacity=".72"/>
-          <ellipse cx="67" cy="66.5" rx="4.6" ry="3" fill="#F5C7A5" opacity=".72"/>
-          <g class="bunny-eyes">
-            <ellipse cx="41" cy="59" rx="2.6" ry="3.4" fill="#2B2823"/>
-            <ellipse cx="59" cy="59" rx="2.6" ry="3.4" fill="#2B2823"/>
-            <circle cx="42" cy="57.7" r="0.9" fill="#fff"/>
-            <circle cx="60" cy="57.7" r="0.9" fill="#fff"/>
-          </g>
-          <path d="M48.2 64.4 Q50 63.1 51.8 64.4 Q50 66 48.2 64.4Z" fill="#D98F7E"/>
-          <path d="M50 66 Q48.6 69.3 45.7 67.9 M50 66 Q51.4 69.3 54.3 67.9" fill="none" stroke="#7A6552" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M36 79 Q50 86 64 79" fill="none" stroke="#6E8270" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="50" cy="84" r="4" fill="#D1AE6E" stroke="#8E6E35" stroke-width="1"/>
-          <circle cx="49" cy="82.8" r="1" fill="#FFF3D2" opacity=".85"/>
-        </g>
-      </svg>
-      <span class="bunny-hint" id="bunnyHint">톡! 말로 찾기</span>
-    </button>
-  </div>
 
   <div class="modal-backdrop" id="faceModal">
     <div class="modal-sheet">
@@ -5796,33 +5868,284 @@
 
     $('resetBtn').addEventListener('click', resetAll);
 
-    /* 좌표 → 익숙한 동네 이름 (거리 계산·표시용) */
+    /* 좌표 → 익숙한 동네 이름 (거리 계산·표시용)
+       - 서울은 25개 구, 전국은 주요 시·군 중심 좌표로 먼저 붙이고,
+       - Nominatim 역지오코딩이 응답하면 실제 시·구·동 이름으로 덮어씁니다. */
     const REGION_HUBS = [
-      { label: '서울 서초·강남', lat: 37.492, lng: 127.022, r: 8 },
+      { label: '서울 서초·강남', lat: 37.492, lng: 127.022, r: 6 },
       { label: '서울 잠실·송파', lat: 37.5145, lng: 127.1059, r: 4 },
       { label: '서울 마포·홍대', lat: 37.5563, lng: 126.9236, r: 4 },
       { label: '서울 종로·시청', lat: 37.5704, lng: 126.9922, r: 4 },
       { label: '서울 여의도·영등포', lat: 37.5219, lng: 126.9245, r: 4 },
-      { label: '성남·분당', lat: 37.3595, lng: 127.1052, r: 7 },
-      { label: '수원', lat: 37.2636, lng: 127.0286, r: 8 },
-      { label: '용인', lat: 37.2411, lng: 127.1776, r: 9 },
-      { label: '평택', lat: 36.9921, lng: 127.1129, r: 9 },
+      { label: '성남·분당', lat: 37.3595, lng: 127.1052, r: 6 },
+      { label: '수원', lat: 37.2636, lng: 127.0286, r: 6 },
+      { label: '수원 영통', lat: 37.2510, lng: 127.0710, r: 5 },
+      { label: '용인', lat: 37.2411, lng: 127.1776, r: 7 },
+      { label: '평택', lat: 36.9921, lng: 127.1129, r: 7 },
       { label: '안성 일죽면', lat: 37.0908, lng: 127.4793, r: 5 },
-      { label: '안성 시내·공도', lat: 37.0077, lng: 127.2699, r: 6 },
+      { label: '안성 시내', lat: 37.0077, lng: 127.2699, r: 5 },
+      { label: '안성 공도', lat: 37.0228, lng: 127.1780, r: 5 },
       { label: '안성 죽산면', lat: 37.0755, lng: 127.4252, r: 4 },
-      { label: '대구', lat: 35.8714, lng: 128.6014, r: 12 }
+      { label: '화성 동탄', lat: 37.2000, lng: 127.0950, r: 6 },
+      { label: '화성 봉담', lat: 37.2189, lng: 126.9494, r: 5 },
+      { label: '화성 향남', lat: 37.1340, lng: 126.9200, r: 6 },
+      { label: '오산', lat: 37.1499, lng: 127.0772, r: 6 },
+      { label: '대구', lat: 35.8714, lng: 128.6014, r: 10 },
+      { label: '대구 동성로', lat: 35.8690, lng: 128.5950, r: 3 },
+      { label: '부산 서면', lat: 35.1577, lng: 129.0595, r: 4 },
+      { label: '부산 해운대', lat: 35.1631, lng: 129.1635, r: 5 }
+    ];
+
+    const SEOUL_GU = [
+      { label: '서울 종로구', lat: 37.5735, lng: 126.9790 },
+      { label: '서울 중구', lat: 37.5636, lng: 126.9976 },
+      { label: '서울 용산구', lat: 37.5384, lng: 126.9654 },
+      { label: '서울 성동구', lat: 37.5633, lng: 127.0371 },
+      { label: '서울 광진구', lat: 37.5384, lng: 127.0822 },
+      { label: '서울 동대문구', lat: 37.5744, lng: 127.0396 },
+      { label: '서울 중랑구', lat: 37.6063, lng: 127.0925 },
+      { label: '서울 성북구', lat: 37.5894, lng: 127.0167 },
+      { label: '서울 강북구', lat: 37.6396, lng: 127.0257 },
+      { label: '서울 도봉구', lat: 37.6688, lng: 127.0471 },
+      { label: '서울 노원구', lat: 37.6542, lng: 127.0568 },
+      { label: '서울 은평구', lat: 37.6027, lng: 126.9291 },
+      { label: '서울 서대문구', lat: 37.5791, lng: 126.9368 },
+      { label: '서울 마포구', lat: 37.5663, lng: 126.9019 },
+      { label: '서울 양천구', lat: 37.5169, lng: 126.8664 },
+      { label: '서울 강서구', lat: 37.5509, lng: 126.8495 },
+      { label: '서울 구로구', lat: 37.4954, lng: 126.8874 },
+      { label: '서울 금천구', lat: 37.4569, lng: 126.8956 },
+      { label: '서울 영등포구', lat: 37.5264, lng: 126.8963 },
+      { label: '서울 동작구', lat: 37.5124, lng: 126.9393 },
+      { label: '서울 관악구', lat: 37.4784, lng: 126.9516 },
+      { label: '서울 서초구', lat: 37.4837, lng: 127.0324 },
+      { label: '서울 강남구', lat: 37.5172, lng: 127.0473 },
+      { label: '서울 송파구', lat: 37.5145, lng: 127.1059 },
+      { label: '서울 강동구', lat: 37.5301, lng: 127.1238 }
+    ];
+
+    const REGION_CITIES = [
+      { label: '수원', lat: 37.2636, lng: 127.0286, r: 9 },
+      { label: '성남', lat: 37.4200, lng: 127.1267, r: 9 },
+      { label: '고양', lat: 37.6584, lng: 126.8320, r: 12 },
+      { label: '용인', lat: 37.2411, lng: 127.1776, r: 12 },
+      { label: '부천', lat: 37.5034, lng: 126.7660, r: 8 },
+      { label: '안산', lat: 37.3219, lng: 126.8309, r: 9 },
+      { label: '안양', lat: 37.3943, lng: 126.9568, r: 8 },
+      { label: '남양주', lat: 37.6360, lng: 127.2165, r: 12 },
+      { label: '화성', lat: 37.1995, lng: 126.8312, r: 12 },
+      { label: '평택', lat: 36.9921, lng: 127.1129, r: 12 },
+      { label: '오산', lat: 37.1499, lng: 127.0772, r: 8 },
+      { label: '시흥', lat: 37.3800, lng: 126.8030, r: 9 },
+      { label: '김포', lat: 37.6153, lng: 126.7156, r: 10 },
+      { label: '광주(경기)', lat: 37.4294, lng: 127.2550, r: 11 },
+      { label: '이천', lat: 37.2723, lng: 127.4350, r: 10 },
+      { label: '여주', lat: 37.2984, lng: 127.6370, r: 12 },
+      { label: '양평', lat: 37.4917, lng: 127.4876, r: 12 },
+      { label: '가평', lat: 37.8315, lng: 127.5100, r: 14 },
+      { label: '포천', lat: 37.8949, lng: 127.2003, r: 14 },
+      { label: '의정부', lat: 37.7381, lng: 127.0337, r: 8 },
+      { label: '구리', lat: 37.5943, lng: 127.1296, r: 6 },
+      { label: '하남', lat: 37.5393, lng: 127.2148, r: 8 },
+      { label: '파주', lat: 37.7600, lng: 126.7800, r: 14 },
+      { label: '안성', lat: 37.0079, lng: 127.2797, r: 14 },
+      { label: '양주', lat: 37.7853, lng: 127.0457, r: 10 },
+      { label: '동두천', lat: 37.9035, lng: 127.0607, r: 7 },
+      { label: '과천', lat: 37.4292, lng: 126.9876, r: 5 },
+      { label: '군포', lat: 37.3616, lng: 126.9351, r: 6 },
+      { label: '의왕', lat: 37.3447, lng: 126.9684, r: 6 },
+      { label: '연천', lat: 38.0966, lng: 127.0750, r: 18 },
+      { label: '인천', lat: 37.4563, lng: 126.7052, r: 10 },
+      { label: '인천 부평', lat: 37.5070, lng: 126.7219, r: 5 },
+      { label: '인천 연수', lat: 37.4100, lng: 126.6780, r: 5 },
+      { label: '인천 남동', lat: 37.4470, lng: 126.7310, r: 5 },
+      { label: '인천 계양', lat: 37.5370, lng: 126.7370, r: 5 },
+      { label: '인천 서구', lat: 37.5450, lng: 126.6760, r: 7 },
+      { label: '인천 미추홀', lat: 37.4630, lng: 126.6500, r: 5 },
+      { label: '강화', lat: 37.7470, lng: 126.4870, r: 15 },
+      { label: '부산', lat: 35.1796, lng: 129.0756, r: 12 },
+      { label: '부산 해운대', lat: 35.1631, lng: 129.1635, r: 6 },
+      { label: '부산 부산진', lat: 35.1628, lng: 129.0532, r: 6 },
+      { label: '대구', lat: 35.8714, lng: 128.6014, r: 12 },
+      { label: '대전', lat: 36.3504, lng: 127.3845, r: 12 },
+      { label: '광주', lat: 35.1595, lng: 126.8526, r: 12 },
+      { label: '울산', lat: 35.5384, lng: 129.3114, r: 14 },
+      { label: '세종', lat: 36.4800, lng: 127.2890, r: 12 },
+      { label: '춘천', lat: 37.8813, lng: 127.7298, r: 14 },
+      { label: '원주', lat: 37.3422, lng: 127.9202, r: 14 },
+      { label: '강릉', lat: 37.7519, lng: 128.8760, r: 14 },
+      { label: '속초', lat: 38.2070, lng: 128.5918, r: 12 },
+      { label: '청주', lat: 36.6424, lng: 127.4890, r: 14 },
+      { label: '충주', lat: 36.9910, lng: 127.9259, r: 14 },
+      { label: '제천', lat: 37.1326, lng: 128.1910, r: 12 },
+      { label: '천안', lat: 36.8151, lng: 127.1139, r: 10 },
+      { label: '아산', lat: 36.7898, lng: 127.0019, r: 10 },
+      { label: '서산', lat: 36.7849, lng: 126.4503, r: 14 },
+      { label: '공주', lat: 36.4465, lng: 127.1190, r: 14 },
+      { label: '논산', lat: 36.1872, lng: 127.0987, r: 12 },
+      { label: '당진', lat: 36.8930, lng: 126.6280, r: 14 },
+      { label: '보령', lat: 36.3334, lng: 126.6127, r: 14 },
+      { label: '전주', lat: 35.8242, lng: 127.1480, r: 12 },
+      { label: '익산', lat: 35.9483, lng: 126.9576, r: 12 },
+      { label: '군산', lat: 35.9676, lng: 126.7369, r: 12 },
+      { label: '목포', lat: 34.8118, lng: 126.3922, r: 12 },
+      { label: '여수', lat: 34.7604, lng: 127.6622, r: 12 },
+      { label: '순천', lat: 34.9506, lng: 127.4872, r: 12 },
+      { label: '포항', lat: 36.0190, lng: 129.3435, r: 14 },
+      { label: '경주', lat: 35.8562, lng: 129.2247, r: 14 },
+      { label: '구미', lat: 36.1195, lng: 128.3446, r: 12 },
+      { label: '안동', lat: 36.5684, lng: 128.7294, r: 14 },
+      { label: '김천', lat: 36.1398, lng: 128.1136, r: 12 },
+      { label: '창원', lat: 35.2280, lng: 128.6811, r: 12 },
+      { label: '김해', lat: 35.2342, lng: 128.8895, r: 10 },
+      { label: '진주', lat: 35.1800, lng: 128.1076, r: 12 },
+      { label: '양산', lat: 35.3350, lng: 129.0370, r: 10 },
+      { label: '거제', lat: 34.8806, lng: 128.6211, r: 14 },
+      { label: '통영', lat: 34.8544, lng: 128.4330, r: 12 },
+      { label: '제주', lat: 33.4996, lng: 126.5312, r: 14 },
+      { label: '서귀포', lat: 33.2541, lng: 126.5600, r: 14 }
     ];
     const SEOUL_BOX = { minLat: 37.42, maxLat: 37.71, minLng: 126.74, maxLng: 127.19 };
 
-    function resolveRegionLabel(lat, lng) {
+    function nearestArea(table, lat, lng, fallbackR) {
       let best = null;
-      REGION_HUBS.forEach((hub) => {
-        const d = distKm(lat, lng, hub.lat, hub.lng);
-        if (d <= hub.r && (!best || d < best.d)) best = { label: hub.label, d };
-      });
-      if (best) return best.label;
-      if (lat >= SEOUL_BOX.minLat && lat <= SEOUL_BOX.maxLat && lng >= SEOUL_BOX.minLng && lng <= SEOUL_BOX.maxLng) return '서울';
+      for (let i = 0; i < table.length; i++) {
+        const item = table[i];
+        const r = item.r || fallbackR || 4;
+        const d = distKm(lat, lng, item.lat, item.lng);
+        if (d <= r && (!best || d < best.d)) best = { label: item.label, d };
+      }
+      return best ? best.label : '';
+    }
+
+    function inSeoulBox(lat, lng) {
+      return lat >= SEOUL_BOX.minLat && lat <= SEOUL_BOX.maxLat && lng >= SEOUL_BOX.minLng && lng <= SEOUL_BOX.maxLng;
+    }
+
+    function resolveRegionLabel(lat, lng) {
+      if (inSeoulBox(lat, lng)) {
+        const gu = nearestArea(SEOUL_GU, lat, lng, 4.4);
+        if (gu) return gu;
+        return '서울';
+      }
+      const hub = nearestArea(REGION_HUBS, lat, lng);
+      if (hub) return hub;
+      const city = nearestArea(REGION_CITIES, lat, lng);
+      if (city) return city;
       return '내 현재 위치';
+    }
+
+    /* ── 무료 역지오코딩(OpenStreetMap Nominatim)으로 실제 시·구·동 이름 보강 ──
+       - 타임아웃 2초, 실패하면 위 로컬 좌표 테이블 이름을 그대로 씁니다.
+       - 같은 좌표(소수 2자리)는 메모리에 캐시해 반복 요청하지 않습니다. */
+    const GEO_LABEL_CACHE = new Map();
+    const GEO_LABEL_STORE_KEY = 'geo_label_cache';
+    function geoLabelCacheKey(lat, lng) { return `${lat.toFixed(2)},${lng.toFixed(2)}`; }
+
+    function geoLabelCacheGet(key) {
+      try {
+        const raw = localStorage.getItem(GEO_LABEL_STORE_KEY);
+        if (!raw) return '';
+        const obj = JSON.parse(raw);
+        return (obj && obj[key]) || '';
+      } catch (e) { return ''; }
+    }
+
+    function geoLabelCacheSet(key, label) {
+      try {
+        const raw = localStorage.getItem(GEO_LABEL_STORE_KEY);
+        const obj = raw ? (JSON.parse(raw) || {}) : {};
+        obj[key] = label;
+        const keys = Object.keys(obj);
+        if (keys.length > 40) delete obj[keys[0]];
+        localStorage.setItem(GEO_LABEL_STORE_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function geoLabelFromNominatim(data) {
+      const a = (data && data.address) || {};
+      const pick = (...keys) => {
+        for (let i = 0; i < keys.length; i++) {
+          const v = a[keys[i]];
+          if (v) return String(v).trim();
+        }
+        return '';
+      };
+      const cityRaw = pick('city', 'municipality', 'county', 'province', 'state');
+      const districtRaw = pick('borough', 'city_district', 'district', 'suburb', 'quarter', 'neighbourhood', 'village', 'hamlet');
+      const townRaw = pick('town');
+      const city = cityRaw.replace(/(특별자치시|특별자치도|특별시|광역시|도|시|군)$/, '').trim() || cityRaw;
+      let district = districtRaw;
+      if (!district && /(읍|면)$/.test(townRaw)) district = townRaw;
+      district = district.replace(/(읍|면|동|구)$/, '').trim();
+      if (city && district && city !== district) return `${city} · ${district}`;
+      if (city) return city;
+      return district;
+    }
+
+    async function bunnyReverseGeocode(lat, lng) {
+      const key = geoLabelCacheKey(lat, lng);
+      if (GEO_LABEL_CACHE.has(key)) return GEO_LABEL_CACHE.get(key);
+      const stored = geoLabelCacheGet(key);
+      if (stored) { GEO_LABEL_CACHE.set(key, stored); return stored; }
+      if (typeof fetch !== 'function' || typeof AbortController !== 'function') return '';
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 2000);
+      try {
+        const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=ko'
+          + '&lat=' + encodeURIComponent(lat.toFixed(6)) + '&lon=' + encodeURIComponent(lng.toFixed(6));
+        const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' }, cache: 'no-store' });
+        if (!res || !res.ok) return '';
+        const data = await res.json();
+        const label = geoLabelFromNominatim(data);
+        if (label) { GEO_LABEL_CACHE.set(key, label); geoLabelCacheSet(key, label); }
+        return label;
+      } catch (e) {
+        return '';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    /* 좌표는 그대로 두고 표시 이름만 실제 시·구·동으로 바꿉니다. */
+    async function refreshGeoLabel(lat, lng) {
+      const label = await bunnyReverseGeocode(lat, lng);
+      if (!label || !hasGeo()) return;
+      if (Math.abs(state.userGeo.lat - lat) > 0.0015 || Math.abs(state.userGeo.lng - lng) > 0.0015) return;
+      if (state.userGeo.label === label) return;
+      state.userGeo.label = label;
+      try { localStorage.setItem('saved_geo', JSON.stringify(state.userGeo)); } catch (e) {}
+      updateGeoBtn();
+      if (state.region === 'near' && String($('replyText').textContent || '').indexOf('기준 가까운 매장') >= 0) {
+        const widenNote = state.nearWidened ? ' · 20km 안에 등록 매장이 없어 전국 거리순으로 넓혔어요' : '';
+        $('replyText').innerHTML = `📍 <strong>${bunnyEsc(label)}</strong> 기준 가까운 매장 ${state.visible.length}곳을 거리순으로 띄웠어요${widenNote}.`;
+      }
+      if (bunnyState === 'result' && bunnyBarLine && String(bunnyBarLine.textContent || '').indexOf('내 주변') >= 0) {
+        bunnySetBarLine(String(bunnyBarLine.textContent).replace('내 주변', label));
+      }
+    }
+
+    /* '근처·주변' 검색 때마다 최신 GPS로 거리순을 다시 맞춥니다(저장된 옛 좌표로 정렬되는 문제 방지). */
+    let geoNearBusy = false;
+    function refreshGeoForNear() {
+      if (!navigator.geolocation || geoNearBusy) return;
+      geoNearBusy = true;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          geoNearBusy = false;
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const moved = !hasGeo() || distKm(state.userGeo.lat, state.userGeo.lng, lat, lng) > 0.3;
+          if (!moved) { refreshGeoLabel(lat, lng); return; }
+          state.userGeo = { lat, lng, label: resolveRegionLabel(lat, lng), source: 'gps', ts: Date.now() };
+          try { localStorage.setItem('saved_geo', JSON.stringify(state.userGeo)); } catch (e) {}
+          if (state.region === 'near') filterShops();
+          updateGeoBtn();
+          refreshGeoLabel(lat, lng);
+        },
+        () => { geoNearBusy = false; },
+        { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+      );
     }
 
     /* 기준 위치를 잡으면 '📍 내 주변 거리순' 모드로 들어갑니다 — 전국 카탈로그에서 지역 하나를 고른 것과 같습니다.
@@ -5835,6 +6158,8 @@
       try {
         localStorage.setItem('saved_geo', JSON.stringify(state.userGeo));
       } catch (e) {}
+      /* GPS 좌표면 실제 시·구·동 이름을 비동기로 보강합니다(실패해도 위 label 그대로). */
+      if (geoSource === 'gps') refreshGeoLabel(lat, lng);
       $('geoModal').classList.remove('open');
       if (opts.keepRegion) {
         filterShops();
@@ -6004,6 +6329,9 @@
     });
 
     updateGeoBtn();
+
+    /* 저장된 좌표가 있으면 앱을 열 때 바로 실제 동네 이름으로 보강합니다. */
+    if (hasGeo()) refreshGeoLabel(state.userGeo.lat, state.userGeo.lng);
 
     /* 앱을 열면(로드·진입) 자동으로 현재 위치를 동기화합니다.
        - 이미 허용(granted) 상태면 백그라운드에서 즉시 좌표를 받아 📍 내 주변 거리순으로 맞춥니다.
@@ -6520,6 +6848,17 @@
       return i < 0 ? 999 : i;
     }
 
+    /* '근처·주변·가까운' 같은 말은 지역명보다 먼저 — 이름 붙은 동네가 없으면 무조건 현재 GPS 기준 */
+    const BUNNY_NEAR_RE = /(내\s*주변|내주변|주변|근처|가까운|가까이|현재\s*위치|현재위치|내\s*위치|내위치|여기|이\s*근처)/;
+    /* 검색어를 망가뜨리는 일반명사·군말은 검색 토큰에서 뺍니다(예: “근처 모텔 숙박 시설”의 “시설”) */
+    const BUNNY_STOPWORD_RE = /^(시설|업소|업체|매장|가게|곳|군데|데|거|것|좀|있는|있어|해줘|해|주세요|부탁해|추천|추천해|알려줘|알려|보여줘|보여|찾아줘|찾아|검색|검색해|같은|중에|혹시|그냥|여기|근처|주변|가까운|가까이|현재|위치|내|나|우리|어디|아무|으로|에서|부터|까지|이랑|하고|랑|좀)$/;
+    function bunnyDropStopwords(tokens) {
+      return (tokens || []).filter(t => {
+        const w = String(t == null ? '' : t).trim();
+        return Boolean(w) && !BUNNY_STOPWORD_RE.test(w);
+      });
+    }
+
     function bunnyParseCommand(raw) {
       const norm = bunnyNormalize(raw);
       const out = {
@@ -6531,14 +6870,21 @@
       const numMatch = norm.match(/^(?:([1-9])\s*번|첫\s*번째|첫번째)/);
 
       const ar = bunnyDetectArea(norm);
-      if (ar) {
+      const nearWord = BUNNY_NEAR_RE.test(norm);
+      if (nearWord && (!ar || !ar.area)) {
+        /* “근처·주변·여기·가까운”이 들어오면 동네를 콕 집지 않은 한 현재 GPS 기준 거리순을 우선 적용합니다.
+           (“강남역 근처”처럼 동네를 이름으로 집었을 때만 그 동네 중심 기준) */
+        out.near = true;
+        out.region = 'near';
+        out.regionLabel = '내 주변';
+      } else if (ar) {
         out.region = ar.region;
         out.regionLabel = ar.label;
         out.area = ar.area;
         out.areaLabel = ar.label;
         out.refine = ar.refine;
         if (ar.refine) out.tokens.push(ar.refine);
-      } else if (/(내\s*주변|내주변|주변|근처|가까운|가까이|현재\s*위치|현재위치|내\s*위치|내위치|여기)/.test(norm)) {
+      } else if (nearWord) {
         out.near = true;
         out.region = 'near';
         out.regionLabel = '내 주변';
@@ -6557,6 +6903,7 @@
 
       if (/(할인|특가|세일|싼|싸게|가성비|저렴|핫딜|쿠폰|이벤트|최저가)/.test(norm)) out.discountOnly = true;
 
+      out.tokens = bunnyDropStopwords(out.tokens);
       out.tokens = out.tokens.filter((t, i, arr) => arr.indexOf(t) === i);
       out.tokens.sort((a, b) => bunnyTokenPos(norm, a) - bunnyTokenPos(norm, b));
 
@@ -6567,7 +6914,8 @@
           return out;
         }
         const fallback = norm.replace(/^(찾아\s*줘|검색해\s*줘|보여\s*줘|추천해\s*줘)\s*/, '').trim();
-        if (fallback) out.tokens = [fallback];
+        const cleaned = bunnyDropStopwords(fallback.split(/\s+/)).join(' ');
+        if (cleaned) out.tokens = [cleaned];
       }
       return out;
     }
@@ -6641,23 +6989,39 @@
       return summary;
     }
 
-    /* ── TTS (window.speechSynthesis, ko-KR) ───────────────────────────── */
+    /* ── TTS (window.speechSynthesis, ko-KR) ─────────────────────────────
+       TTS가 말하는 동안에는 마이크를 절대 켜지 않습니다(bunnyTtsSpeaking 잠금).
+       취소·새 낭독이 겹치면 이전 낭독의 콜백이 뒤늦게 도착해 상태를 되돌리지 않도록
+       토큰(bunnyTtsToken)으로 최신 낭독만 유효하게 합니다. */
+    let bunnyTtsToken = 0;
+    let bunnyTtsSpeaking = false;
+
+    function bunnySleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
     function bunnySpeak(text) {
       return new Promise((resolve) => {
         const synth = window.speechSynthesis;
         const Utter = window.SpeechSynthesisUtterance;
         if (!synth || typeof Utter !== 'function' || typeof synth.speak !== 'function') { resolve(false); return; }
+        const token = ++bunnyTtsToken;
+        bunnyTtsSpeaking = true;
         let finished = false;
+        let started = false;
         let timer = null;
+        let startTimer = null;
         const done = (ok) => {
           if (finished) return;
           finished = true;
           if (timer) clearTimeout(timer);
+          if (startTimer) clearTimeout(startTimer);
+          if (token === bunnyTtsToken) bunnyTtsSpeaking = false;
           resolve(ok);
         };
         try {
           if (typeof synth.cancel === 'function') synth.cancel();
-          const utter = new Utter(text);
+          const utter = new Utter(String(text));
           utter.lang = 'ko-KR';
           utter.rate = 1.02;
           utter.pitch = 1.08;
@@ -6666,16 +7030,28 @@
             const ko = voices.find(v => /^ko([-_]|$)/i.test(v.lang || ''));
             if (ko) utter.voice = ko;
           } catch (e) {}
+          utter.onstart = () => { started = true; if (startTimer) { clearTimeout(startTimer); startTimer = null; } };
           utter.onend = () => done(true);
           utter.onerror = () => done(false);
           synth.speak(utter);
-          /* 무음·차단·헤드리스처럼 onend가 오지 않으면 마이크 시작이 영영 막히지 않게 안전 해제 */
-          timer = setTimeout(() => done(false), Math.min(9000, 2200 + String(text).length * 110));
+          /* 자동재생 차단·무음이면 onstart가 오지 않습니다 — 마이크가 영영 막히지 않게 바로 해제 */
+          startTimer = setTimeout(() => { if (!started) done(false); }, 900);
+          /* onend가 오지 않는 환경을 위한 안전 해제 */
+          timer = setTimeout(() => done(false), Math.min(12000, 2500 + String(text).length * 120));
         } catch (e) {
           done(false);
         }
       });
     }
+
+    /* TTS가 완전히 끝날 때까지(최대 maxMs) 기다린 뒤, 스피커 잔향이 마이크에 잡히지 않도록
+       짧은 텀을 두고 인식을 시작합니다. */
+    async function bunnyWaitTtsQuiet(maxMs) {
+      const limit = Date.now() + (maxMs || 4000);
+      while (bunnyTtsSpeaking && Date.now() < limit) await bunnySleep(80);
+      await bunnySleep(200);
+    }
+
 
     const bunnyEl = $('bunnyAssistant');
     const bunnyPanel = $('bunnyPanel');
@@ -6684,6 +7060,10 @@
     const bunnyHeard = $('bunnyHeard');
     const bunnyNote = $('bunnyNote');
     const bunnyMode = $('bunnyMode');
+    const bunnyBarLine = $('bunnyBarLine');
+    const bunnyBarToggle = $('bunnyBarToggle');
+    const bunnyBarRetry = $('bunnyBarRetry');
+    const bunnyBarClose = $('bunnyBarClose');
     const bunnyLive = $('bunnyLive');
     const bunnyLiveText = $('bunnyLiveText');
     const bunnyInput = $('bunnyInput');
@@ -6706,16 +7086,29 @@
     let bunnyAutoPending = false;     // 모달이 닫히면 자동으로 열어야 하는지
     let bunnyAutoLast = 0;
 
+    const BUNNY_BAR_IDLE = '톡! 말로 찾기 · “내 주변 모텔”처럼 말해 보세요';
+
+    function bunnySetBarLine(text) {
+      if (!bunnyBarLine) return;
+      bunnyBarLine.textContent = text;
+      bunnyBarLine.title = text;
+    }
+
     function bunnySetState(next) {
       bunnyState = next;
       bunnyEl.dataset.state = next;
-      const open = !bunnyPanel.hidden;
+      const expanded = !bunnyPanel.hidden;
       const listening = next === 'greeting' || next === 'listening';
-      bunnyEl.classList.toggle('is-open', open);
+      bunnyEl.classList.toggle('is-open', expanded);
       bunnyEl.classList.toggle('is-listening', listening);
       bunnyEl.classList.toggle('is-speaking', next === 'greeting');
       bunnyEl.classList.toggle('is-result', next === 'result');
-      bunnyFab.setAttribute('aria-expanded', String(open));
+      bunnyFab.setAttribute('aria-expanded', String(expanded));
+      if (bunnyBarToggle) {
+        bunnyBarToggle.textContent = expanded ? '접기' : '펼치기';
+        bunnyBarToggle.setAttribute('aria-expanded', String(expanded));
+      }
+      if (bunnyBarRetry) bunnyBarRetry.hidden = listening;
       if (bunnyTalk) {
         bunnyTalk.hidden = listening;   // 이미 듣는 중이면 버튼은 숨깁니다
         bunnyTalkLabel.textContent = next === 'result' ? BUNNY_CTA_AGAIN : BUNNY_CTA_READY;
@@ -6727,9 +7120,14 @@
       bunnySetState(bunnyState);
     }
 
-    function bunnyClosePanel() {
+    /* 결과 뒤에는 상단 한 줄 바만 남깁니다 — 아래 매장 리스트를 가리지 않게. */
+    function bunnyCollapsePanel() {
       bunnyPanel.hidden = true;
       bunnySetState(bunnyState);
+    }
+
+    function bunnyClosePanel() {
+      bunnyCollapsePanel();
     }
 
     function bunnyAbortRec() {
@@ -6748,10 +7146,13 @@
       } catch (e) {}
     }
 
+    /* TTS를 즉시 끄고 잠금도 바로 해제합니다(다시 말하기를 눌렀을 때 마이크가 바로 켜지도록). */
     function bunnyStopSpeech() {
+      bunnyTtsToken += 1;
+      bunnyTtsSpeaking = false;
       try {
         const synth = window.speechSynthesis;
-        if (synth && typeof synth.cancel === 'function' && (synth.speaking || synth.pending)) synth.cancel();
+        if (synth && typeof synth.cancel === 'function') synth.cancel();
       } catch (e) {}
     }
 
@@ -6768,6 +7169,7 @@
       }
       bunnyMode.textContent = '한 번만 눌러 주세요';
       bunnySetState('prompt');
+      bunnySetBarLine('🎙 한 번만 누르면 바로 듣기 시작해요');
       bunnyOpenPanel();
     }
 
@@ -6790,11 +7192,17 @@
       bunnyNote.textContent = message;
       bunnyMode.textContent = '직접 입력';
       bunnySetState('unsupported');
+      bunnySetBarLine('아래 입력창에 적어 주시면 바로 찾아드려요');
       try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); }
     }
 
+    /* 단일 인스턴스 규칙:
+       - 새 인식 전에 남아 있는 인식 인스턴스를 반드시 abort() (중복 start() → InvalidStateError 방지)
+       - TTS가 말하는 중에는 절대 마이크를 켜지 않습니다 */
     function bunnySpawnRec(session) {
       if (session !== bunnySession) return;
+      if (bunnyTtsSpeaking) return;
+      if (bunnyRec) bunnyAbortRec();
       let rec;
       try {
         rec = new BUNNY_SR();
@@ -6812,6 +7220,7 @@
         if (session !== bunnySession) return;
         bunnyAutoListening = false;
         bunnyLiveText.textContent = '듣고 있어요... 말씀해 주세요';
+        bunnySetBarLine('듣고 있어요... 말씀해 주세요');
       };
       rec.onresult = (event) => {
         if (session !== bunnySession) return;
@@ -6824,7 +7233,10 @@
             if (res.isFinal) finalText += txt; else interim += txt;
           }
         } catch (e) {}
-        if (interim.trim()) bunnyLiveText.textContent = `“${interim.trim()}”`;
+        if (interim.trim()) {
+          bunnyLiveText.textContent = `“${interim.trim()}”`;
+          bunnySetBarLine(`“${interim.trim()}”`);
+        }
         if (finalText.trim()) {
           sawResult = true;
           const heard = finalText.trim();
@@ -6838,6 +7250,7 @@
         if (err === 'aborted') return;
         if (err === 'no-speech') {
           bunnyLiveText.textContent = '말씀이 안 들렸어요. 다시 말씀해 주세요...';
+          bunnySetBarLine('말씀이 안 들렸어요. 다시 말씀해 주세요...');
           return;
         }
         if (err === 'not-allowed' || err === 'service-not-allowed') {
@@ -6864,25 +7277,37 @@
         }
         bunnyLive.hidden = true;
         bunnyMode.textContent = '다시 말해 주세요';
+        bunnySetBarLine('말씀이 안 들렸어요 · 🎙 다시를 눌러 주세요');
         bunnySetState('idle');
       };
       try {
         rec.start();
       } catch (e) {
+        /* 이미 다른 인식이 돌고 있던 경우(InvalidStateError) — 잠깐 기다렸다 한 번만 다시 시도 */
+        if (e && (e.name === 'InvalidStateError' || /invalid\s*state/i.test(String(e.message || '')))) {
+          bunnyAbortRec();
+          bunnyRecTimer = setTimeout(() => {
+            if (session === bunnySession && bunnyState === 'listening') bunnySpawnRec(session);
+          }, 320);
+          return;
+        }
         bunnyFallback('음성 인식을 시작하지 못했어요. 아래 입력창에 적어 주시면 바로 찾아드릴게요.');
       }
     }
 
-    function bunnyStartRec(session) {
+    async function bunnyStartRec(session) {
       if (session !== bunnySession) return;
-      bunnyEl.classList.add('is-open');
       bunnyNote.hidden = true;
       bunnyLive.hidden = false;
       bunnyRetries = 0;
       bunnyMode.textContent = '듣는 중...';
       bunnySetState('listening');
       bunnyLiveText.textContent = '듣고 있어요... 말씀해 주세요';
-      bunnyEl.classList.add('is-listening');
+      bunnySetBarLine('듣고 있어요... 말씀해 주세요');
+      /* 인사·안내 TTS가 아직 말하는 중이면 그 소리를 마이크가 다시 먹지 않도록 끝날 때까지 기다립니다. */
+      await bunnyWaitTtsQuiet(4000);
+      if (session !== bunnySession || bunnyState !== 'listening') return;
+      if (bunnyTtsSpeaking) return;
       bunnySpawnRec(session);
     }
 
@@ -6899,6 +7324,7 @@
       const greeting = o.retry ? BUNNY_RETRY_GREETING : BUNNY_GREETING;
       bunnySay.textContent = greeting;
       bunnyMode.textContent = '인사 중...';
+      bunnySetBarLine('인사 중...');
       bunnySetState('greeting');
 
       if (!BUNNY_SR) {
@@ -6906,6 +7332,7 @@
         bunnyMode.textContent = '직접 입력';
         bunnyNote.hidden = false;
         bunnyNote.textContent = '이 환경에서는 마이크 대신 아래 입력창에 적어 주시면 바로 찾아드릴게요.';
+        bunnySetBarLine('아래 입력창에 적어 주시면 바로 찾아드려요');
         bunnySpeak(greeting);
         try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); }
         return;
@@ -6917,7 +7344,7 @@
       });
     }
 
-    /* 버튼 한 번으로 바로 듣기: 인사 TTS를 기다리지 않고 즉시 SpeechRecognition 시작 */
+    /* 버튼 한 번으로 바로 듣기: 인사 TTS를 기다리지 않고 TTS를 끊은 뒤 마이크만 바로 켜기 */
     function bunnyListenNow() {
       bunnyOpenPanel();
       if (!BUNNY_SR) {
@@ -6925,6 +7352,7 @@
         bunnyMode.textContent = '직접 입력';
         bunnyNote.hidden = false;
         bunnyNote.textContent = '이 환경에서는 마이크 대신 아래 입력창에 적어 주시면 바로 찾아드릴게요.';
+        bunnySetBarLine('아래 입력창에 적어 주시면 바로 찾아드려요');
         try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); }
         return;
       }
@@ -6973,6 +7401,7 @@
       bunnyLive.hidden = true;
       bunnyNote.hidden = true;
       bunnyMode.textContent = '인사 중...';
+      bunnySetBarLine('인사 중...');
       bunnySetState('greeting');
 
       const mic = await bunnyMicPermission();
@@ -6985,7 +7414,8 @@
       }
 
       bunnyAutoListening = true;
-      await Promise.race([spoken, new Promise((resolve) => setTimeout(resolve, 2600))]);
+      /* 인사가 끝난 뒤에 마이크를 켭니다(예전에는 2.6초 뒤에 켜서 TTS 소리를 마이크가 다시 먹었습니다). */
+      await spoken;
       if (session !== bunnySession || bunnyUserTouched) return;
       bunnyStartRec(session);
     }
@@ -7042,6 +7472,7 @@
       bunnySay.textContent = '알겠습니다. 다시 말하고 싶으면 저를 누르거나 “다시 말하기”를 눌러 주세요.';
       bunnyHeard.hidden = true;
       bunnyNote.hidden = true;
+      bunnySetBarLine('귀 내렸어요 · 톡 누르면 다시 듣기');
       bunnySetState('idle');
     }
 
@@ -7056,18 +7487,21 @@
       bunnyNote.hidden = true;
       bunnyMode.textContent = '대기 중';
       bunnySay.textContent = BUNNY_IDLE_HINT;
+      bunnySetBarLine(BUNNY_BAR_IDLE);
       if (o.closePanel !== false) bunnyClosePanel();
       bunnySetState('idle');
     }
 
+    /* 결과 뒤에는 패널을 접고 상단 한 줄 바만 남깁니다 — 아래 매장 리스트를 바로 보고 터치할 수 있게. */
     function bunnyShowResult(heard, summary, source) {
-      bunnyOpenPanel();
       bunnyLive.hidden = true;
       bunnyNote.hidden = true;
       bunnyMode.textContent = '찾았어요';
       bunnyHeard.hidden = false;
       bunnyHeard.textContent = `${source === 'voice' ? '🎙' : '⌨️'} “${heard}”`;
       bunnySay.textContent = summary;
+      bunnySetBarLine(summary);
+      bunnyPanel.hidden = true;
       bunnySetState('result');
       bunnySpeak(summary);
     }
@@ -7111,12 +7545,18 @@
         requestLiveGeoAndSearch({ forNear: true });
       } else {
         bunnyShowResult(heard, summary, source);
+        /* 좌표가 이미 있어도 최신 GPS로 거리순과 지역명을 다시 맞춥니다(저장된 옛 좌표로 정렬되는 문제 방지). */
+        if (parsed.near) refreshGeoForNear();
       }
 
-      const voicePanel = document.querySelector('.voice-panel');
-      if (voicePanel && typeof voicePanel.scrollIntoView === 'function') {
-        try { voicePanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-        catch (e) { voicePanel.scrollIntoView(); }
+      /* 결과는 상단 한 줄 바에 이미 떠 있고 패널은 접혔습니다.
+         화면 맨 위에 있을 때만 매장 리스트로 살짝 내려 바로 터치할 수 있게 합니다. */
+      if (window.scrollY < 160) {
+        const cards = $('cards');
+        if (cards && typeof cards.scrollIntoView === 'function') {
+          try { cards.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          catch (e) {}
+        }
       }
     }
 
@@ -7124,7 +7564,7 @@
       bunnyFab.addEventListener('click', () => {
         bunnyUserTouched = true;
         if (bunnyState === 'greeting' || bunnyState === 'listening') { bunnyPauseListening(); return; }
-        if (!bunnyPanel.hidden && (bunnyState === 'prompt' || bunnyState === 'unsupported')) { bunnyListenNow(); return; }
+        if (!bunnyPanel.hidden) { bunnyListenNow(); return; }
         bunnyActivate();
       });
       if (bunnyTalk) {
@@ -7133,7 +7573,21 @@
           bunnyListenNow();
         });
       }
-      $('bunnyRetry').addEventListener('click', () => { bunnyUserTouched = true; bunnyActivate({ retry: true }); });
+      if (bunnyBarToggle) {
+        bunnyBarToggle.addEventListener('click', () => {
+          bunnyUserTouched = true;
+          if (bunnyPanel.hidden) bunnyOpenPanel();
+          else { bunnyPanel.hidden = true; bunnySetState(bunnyState); }
+        });
+      }
+      if (bunnyBarRetry) {
+        bunnyBarRetry.addEventListener('click', () => { bunnyUserTouched = true; bunnyListenNow(); });
+      }
+      if (bunnyBarClose) {
+        bunnyBarClose.addEventListener('click', () => { bunnyUserTouched = true; bunnyStop({ closePanel: true }); });
+      }
+      /* 다시 말하기 = TTS를 즉시 끊고 마이크만 바로 켜기 */
+      $('bunnyRetry').addEventListener('click', () => { bunnyUserTouched = true; bunnyListenNow(); });
       $('bunnyStop').addEventListener('click', () => { bunnyUserTouched = true; bunnyStop({ closePanel: true }); });
       $('bunnyClose').addEventListener('click', () => { bunnyUserTouched = true; bunnyStop({ closePanel: true }); });
       bunnyForm.addEventListener('submit', (event) => {
