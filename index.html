@@ -1145,11 +1145,14 @@
   <div class="modal-backdrop" id="geoModal">
     <div class="modal-sheet">
       <div class="detail-head">
-        <div class="detail-title">📍 기준 위치 바로 선택</div>
+        <div class="detail-title" id="geoModalTitle">📍 위치 권한을 허용해 주세요</div>
         <button class="close-btn" id="closeGeoModal" type="button">닫기</button>
       </div>
-      <p class="shop-meta">앱을 열면 실제 GPS 위치로 자동 정렬됩니다. GPS가 막혀 있거나 다른 동네를 보고 싶을 때만 아래에서 골라 주세요.</p>
-      <button class="btn btn-call" id="geoRetry" type="button" style="width:100%;margin-top:10px;">📍 내 현재 GPS 다시 잡기</button>
+      <p class="shop-meta" id="geoModalLead">위치를 허용하면 지금 계신 곳 기준으로 가까운 매장을 바로 보여드려요.</p>
+      <p class="shop-meta" id="geoPermitGuide">브라우저 주소창의 자물쇠(앱으로 설치한 경우 Chrome &gt; 설정 &gt; 사이트 설정) &gt; 위치 &gt; <strong>허용</strong>으로 바꾸면 바로 잡혀요.</p>
+      <button class="btn btn-call" id="geoRetry" type="button" style="width:100%;margin-top:10px;">📍 위치 허용하고 내 주변 보기</button>
+      <button class="btn btn-direct" id="geoNationBtn" type="button" style="width:100%;margin-top:8px;">🌐 전국 전체로 보기</button>
+      <p class="shop-meta" style="margin-top:14px;">또는 기준 동네를 바로 골라도 돼요.</p>
       <div class="pay-grid" style="grid-template-columns:1fr 1fr;margin-top:10px;">
         <button class="pay-opt geo-pick" type="button" data-lat="37.0908" data-lng="127.4793" data-label="안성 일죽면">📍 안성 일죽면</button>
         <button class="pay-opt geo-pick" type="button" data-lat="37.0755" data-lng="127.4252" data-label="안성 죽산면">📍 안성 죽산면</button>
@@ -4657,7 +4660,8 @@
       /* 저장된 GPS가 있을 때만 거리 표시에 조용히 사용합니다.
          없으면 '안성 일죽면' 같은 임시 위치로 잠그지 않고 전국 카탈로그로 시작합니다. */
       userGeo: (savedGeo && typeof savedGeo.lat === 'number' && typeof savedGeo.lng === 'number') ? savedGeo : null,
-      region: 'all',        // 기본값 = 🌐 전국 카탈로그 (지역 필터 all)
+      region: 'all',        // 기본값 = 🌐 전국 카탈로그 (지역 필터 all) — 앱 진입 시 자동 GPS로 'near' 동기화
+      regionManual: false,  // 사용자가 직접 전국/지역을 고른 경우 자동 GPS 결과로 덮어쓰지 않음
       sector: 'all',
       query: '',
       discountOnly: false,
@@ -5055,6 +5059,8 @@
     }
 
     function chooseRegion(key) {
+      /* 사용자가 지역 칩을 직접 누른 선택은 자동 GPS 결과보다 우선합니다. */
+      state.regionManual = true;
       if (key === 'near') { enterNearMode(); return; }
       state.region = key || 'all';
       filterShops();
@@ -5063,11 +5069,14 @@
     }
 
     function enterNearMode() {
+      state.regionManual = false;
       if (hasGeo()) {
+        /* 저장된 위치로 먼저 보여주고, 최신 GPS 위치로 다시 맞춥니다. */
         state.region = 'near';
         filterShops();
         updateGeoBtn();
         announceRegion();
+        requestLiveGeoAndSearch({ forNear: true });
         return;
       }
       requestLiveGeoAndSearch({ forNear: true });
@@ -5076,6 +5085,7 @@
     /* 0곳에서 막히지 않게: 지역·업종을 전국으로 넓히고, 그래도 없으면 검색어까지 풉니다. */
     function widenToNation() {
       const q = state.query.trim();
+      state.regionManual = true;
       state.region = 'all';
       state.sector = 'all';
       clearChipSelection();
@@ -5100,6 +5110,7 @@
       clearQuery();
       state.discountOnly = false;
       $('discountCheck').checked = false;
+      state.regionManual = true;
       state.region = 'all';
       state.sector = 'all';
       setSector('all');
@@ -5340,87 +5351,227 @@
       return '내 현재 위치';
     }
 
-    /* 기준 위치를 잡으면 '📍 내 주변 거리순' 모드로 들어갑니다 — 전국 카탈로그에서 지역 하나를 고른 것과 같습니다. */
-    function applyCustomGeo(lat, lng, label, source) {
+    /* 기준 위치를 잡으면 '📍 내 주변 거리순' 모드로 들어갑니다 — 전국 카탈로그에서 지역 하나를 고른 것과 같습니다.
+       opts.keepRegion=true 이면 좌표·거리만 갱신하고 사용자가 고른 지역 선택은 그대로 둡니다. */
+    function applyCustomGeo(lat, lng, label, source, options) {
+      const opts = options || {};
       const geoSource = source === 'gps' ? 'gps' : 'manual';
       state.userGeo = { lat, lng, label, source: geoSource, ts: Date.now() };
       try {
         localStorage.setItem('saved_geo', JSON.stringify(state.userGeo));
       } catch (e) {}
-      state.region = 'near';
       $('geoModal').classList.remove('open');
+      if (opts.keepRegion) {
+        filterShops();
+        updateGeoBtn();
+        return;
+      }
+      state.region = 'near';
+      state.regionManual = geoSource === 'manual';
       filterShops();
       updateGeoBtn();
       const widenNote = state.nearWidened ? ' · 20km 안에 등록 매장이 없어 전국 거리순으로 넓혔어요' : '';
       $('replyText').innerHTML = `📍 <strong>${label}</strong> 기준 가까운 매장 ${state.visible.length}곳을 거리순으로 띄웠어요${widenNote}.`;
     }
 
-    /* GPS는 사용자가 '📍 내 주변'을 누를 때만 잡습니다. 거부되어도 전국/지역 카탈로그는 그대로 유지됩니다. */
+    function geoErrorKind(err) {
+      if (err && err.code === 1) return 'denied';
+      if (err && err.code === 3) return 'timeout';
+      return 'unavailable';
+    }
+
+    /* 자동 위치 동기화가 실패했을 때만 기존 🌐 전국 전체로 안전하게 폴백합니다. */
+    function fallbackNationAfterGeoFail(kind) {
+      if (state.regionManual) { updateGeoBtn(); return; }
+      state.region = 'all';
+      filterShops();
+      updateGeoBtn();
+      const reason = kind === 'denied'
+        ? '위치 권한이 꺼져 있어'
+        : (kind === 'unsupported' ? '이 환경에서는 GPS를 쓸 수 없어' : '현재 위치를 확인하지 못해');
+      $('replyText').innerHTML = `📍 ${reason} <strong>🌐 전국 전체</strong>로 보여드려요. 아래 위치 허용 버튼을 누르면 권한을 다시 요청하고 내 주변으로 맞춰 드려요.`;
+    }
+
+    /* 브라우저 위치 팝업이 자동으로 뜨지 않거나 이미 차단(denied)된 경우,
+       앱 안에서 위치 허용 안내 모달을 띄워 버튼 한 번으로 재요청·재동기화할 수 있게 합니다. */
+    function openGeoPermissionModal(kind) {
+      const title = $('geoModalTitle');
+      const lead = $('geoModalLead');
+      const guide = $('geoPermitGuide');
+      if (title) title.textContent = '📍 위치 권한을 허용해 주세요';
+      if (lead) {
+        if (kind === 'denied') {
+          lead.innerHTML = '위치 권한이 차단되어 있어 <strong>현재 위치</strong>를 가져올 수 없어요. 아래 버튼으로 다시 요청하거나, 브라우저에서 위치 권한을 <strong>허용</strong>으로 바꿔 주세요.';
+        } else if (kind === 'unsupported') {
+          lead.innerHTML = '이 환경에서는 브라우저 GPS를 쓸 수 없어요. 아래에서 동네를 고르면 그 동네 기준 거리순으로 바로 맞춰 드려요.';
+        } else {
+          lead.innerHTML = '위치 허용 팝업이 뜨지 않았거나 위치를 확인하지 못했어요. 아래 버튼을 누르면 위치 권한을 다시 요청하고 <strong>지금 계신 곳</strong> 기준으로 바로 맞춰 드려요.';
+        }
+      }
+      if (guide) guide.hidden = kind === 'unsupported';
+      const retry = $('geoRetry');
+      if (retry) {
+        retry.disabled = false;
+        retry.textContent = kind === 'unsupported' ? '📍 위치 다시 확인하기' : '📍 위치 허용하고 내 주변 보기';
+      }
+      $('geoModal').classList.add('open');
+    }
+
+    function handleAutoGeoFail(kind) {
+      if (state.regionManual) { updateGeoBtn(); return; }
+      fallbackNationAfterGeoFail(kind);
+      openGeoPermissionModal(kind);
+    }
+
+    let geoRequestSeq = 0;
+
+    /* 앱 진입 시 자동 동기화(auto)와 사용자가 직접 누른 재요청(forNear)을 모두 처리합니다.
+       - 이미 위치 권한이 있으면 getCurrentPosition이 즉시 좌표를 돌려줍니다.
+       - 처음이면 브라우저의 위치 권한 요청이 뜹니다.
+       - auto 실패 시에는 🌐 전국 전체로 폴백하되, 앱 내 위치 허용 안내 모달을 함께 띄웁니다. */
     function requestLiveGeoAndSearch(options) {
       const opts = options || {};
       const forNear = Boolean(opts.forNear);
+      const auto = Boolean(opts.auto);
+      const silentOnFail = Boolean(opts.silentOnFail) || auto;
+      const seq = ++geoRequestSeq;
+      const retryBtn = $('geoRetry');
 
       if (!navigator.geolocation) {
-        updateGeoBtn();
-        $('geoModal').classList.add('open');
-        $('replyText').textContent = '이 브라우저에서는 GPS를 쓸 수 없어요. 아래에서 기준 동네를 고르면 그 동네 기준 거리순으로 맞춰 드릴게요.';
+        if (auto) handleAutoGeoFail('unsupported');
+        else {
+          updateGeoBtn();
+          openGeoPermissionModal('unsupported');
+          $('replyText').textContent = '이 브라우저에서는 GPS를 쓸 수 없어요. 아래에서 기준 동네를 고르면 그 동네 기준 거리순으로 맞춰 드릴게요.';
+        }
         return;
       }
 
       const btn = $('geoBtn');
       if (btn) btn.textContent = '📍 위치 확인 중...';
-      if (forNear) $('replyText').textContent = '현재 GPS 위치를 잡고 있어요. 전국 카탈로그는 잠기지 않으니 잠시만 기다려 주세요...';
+      if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = '📍 위치 확인 중...'; }
+      if (!auto && forNear && !hasGeo()) {
+        $('replyText').textContent = '현재 GPS 위치를 잡고 있어요. 전국 카탈로그는 잠기지 않으니 잠시만 기다려 주세요...';
+      }
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          if (seq !== geoRequestSeq) return;
+          if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = '📍 위치 허용하고 내 주변 보기'; }
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
-          applyCustomGeo(lat, lng, resolveRegionLabel(lat, lng), 'gps');
+          const label = resolveRegionLabel(lat, lng);
+          /* 자동 요청이 응답하기 전에 사용자가 전국/특정 지역을 직접 골랐다면 그 선택을 존중합니다. */
+          if (auto && state.regionManual) {
+            applyCustomGeo(lat, lng, label, 'gps', { keepRegion: true });
+            return;
+          }
+          applyCustomGeo(lat, lng, label, 'gps');
         },
-        () => {
+        (err) => {
+          if (seq !== geoRequestSeq) return;
+          if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = '📍 위치 허용하고 내 주변 보기'; }
+          const kind = geoErrorKind(err);
+          if (auto) {
+            handleAutoGeoFail(kind);
+            return;
+          }
           updateGeoBtn();
-          $('geoModal').classList.add('open');
-          $('replyText').textContent = 'GPS 권한이 막혀 있어요. 전국 카탈로그는 그대로 보이니, 아래에서 동네를 고르면 그 동네 기준으로 바로 맞춰 드릴게요.';
+          if (silentOnFail) {
+            if (hasGeo()) {
+              state.region = 'near';
+              filterShops();
+              updateGeoBtn();
+              $('replyText').innerHTML = `📍 <strong>${state.userGeo.label || '저장된 위치'}</strong> 기준으로 보여드려요. GPS 권한을 허용하면 최신 위치로 다시 맞춰 드려요.`;
+            }
+            state.regionManual = true; // 실패 직후 자동 재요청으로 팝업이 반복되지 않게
+            return;
+          }
+          state.regionManual = true; // 이번 세션에서는 수동 재요청 전까지 자동 요청을 멈춤
+          openGeoPermissionModal(kind);
+          $('replyText').textContent = (kind === 'denied'
+            ? 'GPS 권한이 막혀 있어요. 아래 위치 허용 버튼으로 다시 요청하거나, 동네를 고르면 그 동네 기준으로 바로 맞춰 드릴게요.'
+            : '위치를 확인하지 못했어요. 아래 위치 허용 버튼으로 다시 요청하거나, 동네를 고르면 그 동네 기준으로 바로 맞춰 드릴게요.');
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 }
       );
     }
 
-    /* 상단 우측 버튼: 🌐 전국 전체 ↔ 📍 내 주변(거리순) 전환 */
+    /* 상단 우측 버튼: 🌐 전국 전체 ↔ 📍 내 주변(거리순) 전환.
+       전국 상태에서 누르면 위치 권한을 다시 요청하고, 내 주변/지역 상태에서 누르면 사용자가 고른 전국 보기로 전환합니다. */
     $('geoBtn').addEventListener('click', () => {
       if (state.region === 'all') { enterNearMode(); return; }
+      state.regionManual = true;
       state.region = 'all';
       filterShops();
       updateGeoBtn();
       announceRegion();
     });
     $('geoRetry').addEventListener('click', () => requestLiveGeoAndSearch({ forNear: true }));
+    $('geoNationBtn').addEventListener('click', () => {
+      state.regionManual = true;
+      state.region = 'all';
+      $('geoModal').classList.remove('open');
+      filterShops();
+      updateGeoBtn();
+      announceRegion();
+    });
     $('closeGeoModal').addEventListener('click', () => {
+      state.regionManual = true;
       $('geoModal').classList.remove('open');
     });
     document.querySelectorAll('.geo-pick').forEach(btn => {
       btn.addEventListener('click', () => {
-        applyCustomGeo(Number(btn.dataset.lat), Number(btn.dataset.lng), btn.dataset.label);
+        applyCustomGeo(Number(btn.dataset.lat), Number(btn.dataset.lng), btn.dataset.label, 'manual');
       });
     });
 
     updateGeoBtn();
 
-    /* 앱을 열 때 GPS를 자동 요청하지 않습니다 — 기본은 🌐 전국 카탈로그.
-       저장된 위치가 있으면 거리 표시에만 조용히 쓰고, '내 주변'을 누를 때만 새로 잡습니다. */
+    /* 앱을 열면(로드·진입) 자동으로 현재 위치를 동기화합니다.
+       - 이미 허용(granted) 상태면 백그라운드에서 즉시 좌표를 받아 📍 내 주변 거리순으로 맞춥니다.
+       - 아직 미설정(prompt) 상태면 getCurrentPosition 호출로 브라우저 위치 허용 팝업을 바로 띄웁니다.
+       - 차단(denied)·팝업 차단·미지원이면 🌐 전국 전체로 폴백하고 앱 내 위치 허용 안내 모달을 띄웁니다. */
+    let autoGeoDone = false;
     function autoLocateOnStartup() {
-      if (state.region === 'near' && !hasGeo()) requestLiveGeoAndSearch({ forNear: true });
-      else updateGeoBtn();
+      if (autoGeoDone) return;
+      autoGeoDone = true;
+      if (!navigator.geolocation) { handleAutoGeoFail('unsupported'); return; }
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+            if (status && status.state === 'denied') {
+              handleAutoGeoFail('denied');
+              return;
+            }
+            requestLiveGeoAndSearch({ auto: true, forNear: true });
+          }).catch(() => {
+            requestLiveGeoAndSearch({ auto: true, forNear: true });
+          });
+        } catch (e) {
+          requestLiveGeoAndSearch({ auto: true, forNear: true });
+        }
+      } else {
+        requestLiveGeoAndSearch({ auto: true, forNear: true });
+      }
     }
 
-    /* '내 주변'을 보고 있을 때만, 위치가 10분 이상 지났으면 조용히 새로 잡습니다. */
+    /* 앱으로 다시 돌아왔을 때, 사용자가 직접 고른 지역이 아니고 '내 주변'을 보고 있으면
+       위치가 10분 이상 지났을 때만 조용히 새로 잡습니다. */
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
+      if (state.regionManual) return;
       if (state.region !== 'near') return;
       const ts = state.userGeo && state.userGeo.ts;
       if (!ts || (Date.now() - ts) > 10 * 60 * 1000) {
-        requestLiveGeoAndSearch({ forNear: true });
+        requestLiveGeoAndSearch({ forNear: true, silentOnFail: true });
       }
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      autoGeoDone = false;
+      autoLocateOnStartup();
     });
 
     $('closeDetail').addEventListener('click', () => {
@@ -5558,6 +5709,7 @@
     syncFaceBar();
     filterShops();
     updateGeoBtn();
+    autoLocateOnStartup();
 
     /* ── PWA: 홈 화면 앱 설치 ─────────────────────────────────────────── */
     const installBar = $('installBar');
