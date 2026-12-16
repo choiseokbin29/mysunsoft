@@ -1,10 +1,10 @@
-/* mysunspa · 마이썬스파 — Service Worker
+/* mysunspa · 마이선스파 — Service Worker
  * - HTML · 화면(navigation): 네트워크 우선(network-first)
  *   → 배포 직후 앱을 열어도 항상 새 index.html 을 먼저 받아 옵니다. (오프라인일 때만 캐시)
  * - 이미지 · 아이콘 · 매니페스트 등 정적 자원: 캐시 우선(cache-first)
  *   → 두 번째 방문부터는 즉시 뜨고, 백그라운드에서 새 파일로 갱신합니다.
  */
-const CACHE = 'mysunspa-v8';
+const CACHE = 'mysunspa-v9';
 const CORE = [
   '/',
   '/index.html',

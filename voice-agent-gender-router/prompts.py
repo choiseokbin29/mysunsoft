@@ -18,7 +18,7 @@ from gender_analyzer import VoiceProfile
 
 # ── 첫마디 어투 3종 ──────────────────────────────────────────────
 # A: 밝은 매장 직원 / B: 자연스러운 반문 / C: 전문 비서.
-# {store} 자리에는 "마이썬스파예요" 처럼 받침에 맞춘 호칭이 들어간다(_store_ieyo 참고).
+# {store} 자리에는 "마이선스파예요" 처럼 받침에 맞춘 호칭이 들어간다(_store_ieyo 참고).
 GREETING_STYLES: dict[str, str] = {
     "A": "여보세요? 네~ {store}. 말씀하세요~",
     "B": "여보세요? 네~ {store}. 어디세요?",
@@ -90,7 +90,7 @@ def _josa_ro(word: str) -> str:
 
 
 def _josa_ieyo(word: str) -> str:
-    """받침에 따라 '이에요' / '예요' 를 고른다. '마이썬스파예요' / '미용실이에요'."""
+    """받침에 따라 '이에요' / '예요' 를 고른다. '마이선스파예요' / '미용실이에요'."""
     if not word:
         return "예요"
     code = ord(word.strip()[-1]) - 0xAC00

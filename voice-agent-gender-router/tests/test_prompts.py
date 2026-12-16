@@ -54,7 +54,7 @@ class GreetingTests(unittest.TestCase):
     def test_greeting_never_says_ai(self) -> None:
         for gender in ("male", "female", "unknown"):
             for tone in ("calm", "urgent", "unknown"):
-                text = prompts.greeting_for(VoiceProfile(gender=gender, tone=tone), "마이썬스파")
+                text = prompts.greeting_for(VoiceProfile(gender=gender, tone=tone), "마이선스파")
                 for banned in ("AI", "인공지능", "봇", "비서입니다"):
                     self.assertNotIn(banned, text, f"{gender}/{tone}: {text}")
 
@@ -72,12 +72,12 @@ class GreetingTests(unittest.TestCase):
 
     def test_josa_follows_final_consonant(self) -> None:
         female_calm = VoiceProfile(gender="female", tone="calm")  # A 어투
-        self.assertIn("마이썬스파예요", prompts.greeting_for(female_calm, "마이썬스파"))
+        self.assertIn("마이선스파예요", prompts.greeting_for(female_calm, "마이선스파"))
         self.assertIn("미용실이에요", prompts.greeting_for(female_calm, "일죽 미용실"))
 
     def test_closing_line_uses_store_name(self) -> None:
-        line = prompts.closing_line("마이썬스파")
-        self.assertEqual(line, "마이썬스파 AI 비서가 바로 전달해 드릴게요. 감사합니다~")
+        line = prompts.closing_line("마이선스파")
+        self.assertEqual(line, "마이선스파 AI 비서가 바로 전달해 드릴게요. 감사합니다~")
         self.assertTrue(line.endswith("감사합니다~"))
 
 

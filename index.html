@@ -1068,7 +1068,7 @@
     <section class="owner-banner">
       <div>
         <div class="owner-title">🏪 사장님이신가요?</div>
-        <p class="owner-sub">매장 정보 등록·검색 노출·예약 연결 <b>0원</b>. 1분이면 신청 끝납니다.</p>
+        <p class="owner-sub">매장 정보 등록·검색 노출·예약 문의 접수 <b>0원</b>. 1분이면 신청 끝납니다.</p>
       </div>
       <a class="owner-btn" href="/claim">무료 입점 신청 →</a>
     </section>
@@ -1095,7 +1095,7 @@
         <a class="btn btn-claim" id="claimBtn" href="/claim">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
       </div>
       <div class="voice-notice">
-        * 보이스 AI·손금 패스·알림톡 후불은 마이썬 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
+        * 보이스 AI·손금 패스·알림톡 후불은 마이선 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
       </div>
       <div class="hold-note" id="holdNote"></div>
       <div class="face-result" id="checkoutReceipt" style="margin-top:10px;"></div>
@@ -1444,7 +1444,7 @@
         area: 'anseong',
         regionLabel: '안성·수도권',
         transit: '일죽·죽산 시연 배차 구역',
-        name: '마이썬 070 안심대리',
+        name: '마이선 070 안심대리',
         addr: '시연: 제휴 식당·스파 앞 5분 도착',
         lat: 37.0890, lng: 127.4790,
         ad: true,
@@ -5552,7 +5552,7 @@
       $('holdNote').innerHTML = `✅ <strong>손금 패스(${faceState.id}) 1초 체크인 완료!</strong> (${faceState.visits}회차)`;
       const rec = $('checkoutReceipt');
       rec.classList.add('show');
-      rec.innerHTML = `<strong>📩 다음 단계: 이용 완료 → 알림톡 1터치 후불결제</strong><br>· 매장/방: ${roomLabel}<br>· 결제 예정: ${faceState.payMethod} (재방문 수수료 0원)<br>· 🎁 <strong>릴레이 쿠폰(시연):</strong> 옆 동네 제휴 매장 2,000원 할인권이 적립된 것으로 표시됩니다.<br>· 📊 사장님 <strong>마이썬 초간편 ERP</strong> 장부에 자동 기장 대기 중`;
+      rec.innerHTML = `<strong>📩 다음 단계: 이용 완료 → 알림톡 1터치 후불결제</strong><br>· 매장/방: ${roomLabel}<br>· 결제 예정: ${faceState.payMethod} (재방문 수수료 0원)<br>· 🎁 <strong>릴레이 쿠폰(시연):</strong> 옆 동네 제휴 매장 2,000원 할인권이 적립된 것으로 표시됩니다.<br>· 📊 사장님 <strong>마이선 초간편 ERP</strong> 장부에 자동 기장 대기 중`;
     });
 
     syncFaceBar();

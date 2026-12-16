@@ -1,4 +1,4 @@
-# mysunspa · 마이썬스파 — Cloudflare Pages 헤더 설정
+# mysunspa · 마이선스파 — Cloudflare Pages 헤더 설정
 # vercel.json 의 PWA 헤더를 Cloudflare Pages(_headers) 형식으로 옮긴 것.
 # 배포 직후 설치된 PWA가 바로 갱신되도록 서비스 워커와 매니페스트는 캐시하지 않는다.
 
