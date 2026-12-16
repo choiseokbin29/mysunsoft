@@ -804,7 +804,8 @@
 
     /* ── 지번·도로명 주소 검색 (다음 우편번호 서비스 · 키 없이 무료) ── */
     const DAUM_POSTCODE_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
-    const addrMeta = { zipcode: '', jibun: '', road: '', searched: false };
+    const addrMeta = { zipcode: '', jibun: '', road: '', searched: false, text: '' };
+    const ADDR_HINT_DEFAULT = '동네 이름만 적어 주셔도 등록할 수 있어요. 🔍 버튼을 누르면 도로명·지번 주소를 찾아 바로 채워 드려요.';
 
     function loadDaumPostcode() {
       if (window.daum && window.daum.Postcode) return Promise.resolve();
@@ -846,6 +847,7 @@
       addrMeta.jibun = jibun;
       addrMeta.road = road;
       addrMeta.searched = true;
+      addrMeta.text = base.slice(0, 120);
 
       const hint = $('addrHint');
       hint.classList.remove('warn');
@@ -899,7 +901,9 @@
 
     $('addr').addEventListener('input', () => {
       addrMeta.searched = false;
-      $('addrHint').classList.remove('warn');
+      const hint = $('addrHint');
+      hint.classList.remove('warn');
+      if ($('addr').value.trim() !== addrMeta.text) hint.textContent = ADDR_HINT_DEFAULT;
       hideError();
     });
 
