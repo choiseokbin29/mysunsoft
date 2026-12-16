@@ -7077,6 +7077,7 @@
       if (!heard) return;
       bunnySession += 1;
       bunnyAutoListening = false;
+      bunnyUserTouched = true;   // 음성·입력으로 이미 썼다면 모달이 떠도 패널을 접지 않습니다
       bunnyAbortRec();
       bunnyStopSpeech();
       bunnyLive.hidden = true;
