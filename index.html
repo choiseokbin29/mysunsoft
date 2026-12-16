@@ -7111,6 +7111,15 @@
       try { new ResizeObserver(bunnySyncSpacer).observe(bunnyBar); } catch (e) {}
     }
 
+    /* 결과 문장을 상단 한 줄 바에 맞게 짧게 — 전체 문장은 펼치면 그대로 보입니다. */
+    function bunnyBarSummary(text) {
+      return String(text == null ? '' : text)
+        .replace(/\s*찾았어요!?$/, '')
+        .replace(/\s*띄웠어요\.?$/, '')
+        .replace(/\s*정렬했어요!?$/, ' 정렬')
+        .trim();
+    }
+
     function bunnySetBarLine(text) {
       if (!bunnyBarLine) return;
       bunnyBarLine.textContent = text;
@@ -7523,7 +7532,7 @@
       bunnyHeard.hidden = false;
       bunnyHeard.textContent = `${source === 'voice' ? '🎙' : '⌨️'} “${heard}”`;
       bunnySay.textContent = summary;
-      bunnySetBarLine(summary);
+      bunnySetBarLine(bunnyBarSummary(summary));
       bunnyPanel.hidden = true;
       bunnySetState('result');
       bunnySpeak(summary);
