@@ -1,4 +1,4 @@
-/* 마이썬소프트 · mysunspa — 사장님 무료 입점 신청 접수 API
+/* 마이선소프트 · mysunspa — 사장님 무료 입점 신청 접수 API
  *
  * POST /api/claim   신청 접수
  * GET  /api/claim   어떤 저장 경로가 연결돼 있는지(비밀값 없이 연결 여부만) 확인

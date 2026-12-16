@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>사장님 무료 입점 신청 · mysunspa</title>
-  <meta name="description" content="매장 정보 등록·검색 노출·예약 연결까지 0원. 1분이면 끝나는 사장님 무료 입점 신청.">
+  <meta name="description" content="매장 정보 등록·검색 노출·예약 연결까지 0원. 놓치는 전화는 24시간 감성 AI가 대신 받습니다. 1분이면 끝나는 사장님 무료 입점 신청.">
   <meta name="theme-color" content="#1a1815">
   <meta name="robots" content="index,follow">
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -136,6 +136,88 @@
       background: var(--surface-2);
       border-radius: 999px;
       padding: 5px 10px;
+    }
+
+    /* ── 070 AI 바로 테스트 ── */
+    .calltest {
+      background: radial-gradient(125% 125% at 10% 0%, #24554A 0%, #17362E 46%, #142C25 100%);
+      border: 1px solid rgba(232, 196, 122, 0.45);
+      border-radius: 20px;
+      padding: 17px 16px 16px;
+      box-shadow: 0 10px 26px rgba(20, 40, 34, 0.22);
+      margin-bottom: 14px;
+      color: #F4EFE4;
+    }
+    .ct-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #F7E4B4;
+      background: rgba(232, 196, 122, 0.16);
+      border: 1px solid rgba(232, 196, 122, 0.55);
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+    }
+    .calltest h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.34;
+    }
+    .calltest h2 b { color: #F2D79A; }
+    .ct-lead {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #CFE0D4;
+    }
+    .ct-list {
+      list-style: none;
+      margin: 12px 0 14px;
+      padding: 0;
+    }
+    .ct-list li {
+      display: flex;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #E7EFE7;
+      padding: 8px 0;
+      border-top: 1px dashed rgba(244, 239, 228, 0.2);
+    }
+    .ct-list li:first-child { border-top: 0; padding-top: 2px; }
+    .ct-list .i { flex: 0 0 auto; font-size: 13px; line-height: 1.45; }
+    .ct-list b { color: #FFF8E7; font-weight: 800; }
+    .ct-call {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      background: linear-gradient(135deg, #F0D295 0%, #DDB86E 55%, #CBA457 100%);
+      color: #1B2A22;
+      border-radius: 15px;
+      padding: 13px 12px 14px;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .ct-call:active { transform: translateY(1px); }
+    .ct-num {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+    .ct-go { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .ct-note {
+      margin: 9px 0 0;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #BFD3C1;
+      text-align: center;
     }
 
     .prefill {
@@ -490,8 +572,24 @@
       <div class="mini-chips">
         <span>💸 입점 0원</span>
         <span>💳 카드 등록 없음</span>
+        <span>📞 AI 24시간 응대</span>
         <span>⏱ 1분</span>
       </div>
+    </section>
+
+    <section class="calltest" id="aiCall">
+      <span class="ct-tag">📞 지금 바로 통화로 확인</span>
+      <h2>사장님 대신 <b>AI가 24시간</b><br>전화를 받습니다</h2>
+      <p class="ct-lead">아래 번호로 지금 걸어 보시면 실제 응대를 그대로 들어 보실 수 있습니다.</p>
+      <ul class="ct-list">
+        <li><span class="i">🌙</span><span>사장님·직원분이 <b>24시간 전화 대기</b>하지 않아도, 에이전트 AI가 <b>훨씬 부드럽고 감성적인 말투</b>로 24시간 응대합니다.</span></li>
+        <li><span class="i">🎙️</span><span><b>상대방 목소리를 자동 분별</b>해 남성 고객에겐 여성 목소리, 여성 고객에겐 남성 목소리로 <b>맞춤형 감성 대응</b>합니다.</span></li>
+      </ul>
+      <a class="ct-call" href="tel:070-5237-0744" aria-label="070-5237-0744 지금 바로 AI 응대 테스트하기">
+        <span class="ct-num">📞 070-5237-0744</span>
+        <span class="ct-go">지금 바로 AI 응대 테스트하기 →</span>
+      </a>
+      <p class="ct-note">통화료는 일반 통화와 같습니다 · 체험 기간·조건은 담당자가 안내드려요</p>
     </section>
 
     <p class="prefill" id="prefillNote" hidden></p>
@@ -548,7 +646,7 @@
           <input type="radio" name="plan" value="ai">
           <span>
             <span class="plan-title">070 AI 전화응대 무료 체험 포함</span>
-            <span class="plan-desc">바쁠 때 놓치는 전화를 AI가 먼저 받아 예약으로 이어 줍니다. 체험 기간·조건은 담당자가 안내드려요.</span>
+            <span class="plan-desc">바쁠 때 놓치는 전화를 AI가 24시간 부드럽고 감성적인 말투로 먼저 받아 예약으로 이어 줍니다. 체험 기간·조건은 담당자가 안내드려요.</span>
           </span>
         </label>
       </section>
@@ -571,7 +669,7 @@
 
       <div class="error" id="formError" hidden></div>
       <button class="submit" id="submitBtn" type="submit">무료 입점 신청하기</button>
-      <p class="submit-note">문의 <a href="tel:07052370744">070-5237-0744</a></p>
+      <p class="submit-note">AI 응대가 궁금하면 <a href="#aiCall">070-5237-0744로 먼저 걸어 보기</a> · 문의 <a href="tel:07052370744">070-5237-0744</a></p>
     </form>
 
     <section class="done" id="donePanel" hidden>
@@ -594,7 +692,7 @@
     </section>
 
     <p class="foot">
-      <b>마이썬소프트 · mysunspa</b><br>
+      <b>마이선소프트 · mysunspa</b><br>
       매장 정보는 등록 후 담당자 확인을 거쳐 검색에 노출됩니다. 가격·빈 방은 매장에서 직접 확인합니다.<br>
       문의 <a href="tel:07052370744">070-5237-0744</a> · <a href="/">매장 찾기로 돌아가기</a>
     </p>
@@ -727,7 +825,7 @@
 
     function summaryText(entry) {
       return [
-        '[마이썬소프트 · mysunspa 무료 입점 신청]',
+        '[마이선소프트 · mysunspa 무료 입점 신청]',
         '접수번호: ' + entry.receipt,
         '상호명: ' + entry.name,
         '업종: ' + (SECTOR_LABEL[entry.sector] || entry.sector || '미입력'),
