@@ -952,27 +952,30 @@
     .wrap { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
 
     .bunny-assistant {
-      position: sticky;
-      top: env(safe-area-inset-top, 0px);
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: calc(env(safe-area-inset-top, 0px) + 6px);
       z-index: 65;
       display: flex;
       justify-content: center;
-      margin: 0 0 10px;
-      padding-top: 4px;
+      padding: 0 12px;
       pointer-events: none;
       font-family: inherit;
     }
     .bunny-assistant::before {
       content: '';
       position: absolute;
-      left: -16px;
-      right: -16px;
-      top: -14px;
+      left: 0;
+      right: 0;
+      top: -12px;
       bottom: -10px;
       background: var(--bg);
       z-index: -1;
       pointer-events: none;
     }
+    /* 상단 바가 차지하는 만큼 페이지 내용을 아래로 밀어 주는 여백 */
+    .bunny-spacer { height: 64px; }
     .bunny-dock {
       width: min(560px, 100%);
       display: flex;
@@ -1389,6 +1392,7 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="bunny-spacer" id="bunnySpacer" aria-hidden="true"></div>
     <header class="topbar">
       <div class="brand">
         <img src="icons/icon-192.png" alt="mysunspa" width="34" height="34" decoding="async">
@@ -5570,7 +5574,7 @@
       if (!btn) return;
       if (state.region === 'near') {
         const label = hasGeo() && state.userGeo.label ? state.userGeo.label : '내 주변';
-        btn.textContent = `📍 ${label} (거리순)`;
+        btn.textContent = (label && label !== '내 주변') ? `📍 ${label}` : '📍 내 주변 (거리순)';
         btn.classList.add('active');
       } else if (state.region === 'all') {
         btn.textContent = '🌐 전국 전체';
@@ -6077,7 +6081,7 @@
       const city = cityRaw.replace(/(특별자치시|특별자치도|특별시|광역시|도|시|군)$/, '').trim() || cityRaw;
       let district = districtRaw;
       if (!district && /(읍|면)$/.test(townRaw)) district = townRaw;
-      district = district.replace(/(읍|면|동|구)$/, '').trim();
+      district = district.replace(/구$/, '').trim();
       if (city && district && city !== district) return `${city} · ${district}`;
       if (city) return city;
       return district;
@@ -6921,7 +6925,10 @@
     }
 
     function bunnyWhereLabel(p) {
-      if (p.near) return '내 주변';
+      if (p.near) {
+        const lbl = hasGeo() ? String(state.userGeo.label || '') : '';
+        return (lbl && lbl !== '내 현재 위치') ? lbl : '내 주변';
+      }
       if (p.areaLabel) return p.areaLabel;
       if (p.region && p.region !== 'all' && p.region !== 'near') {
         const found = CATALOG.find(c => c.key === p.region);
@@ -7064,6 +7071,8 @@
     const bunnyBarToggle = $('bunnyBarToggle');
     const bunnyBarRetry = $('bunnyBarRetry');
     const bunnyBarClose = $('bunnyBarClose');
+    const bunnyBar = document.querySelector('.bunny-bar');
+    const bunnySpacer = $('bunnySpacer');
     const bunnyLive = $('bunnyLive');
     const bunnyLiveText = $('bunnyLiveText');
     const bunnyInput = $('bunnyInput');
@@ -7087,6 +7096,20 @@
     let bunnyAutoLast = 0;
 
     const BUNNY_BAR_IDLE = '톡! 말로 찾기 · “내 주변 모텔”처럼 말해 보세요';
+
+    /* 상단 바는 화면에 고정(fixed)되어 있어, 상단 바 높이만큼 페이지 여백을 확보해
+       헤더·매장 리스트가 바 밑에 가리지 않게 합니다. */
+    function bunnySyncSpacer() {
+      if (!bunnyBar || !bunnySpacer) return;
+      const h = bunnyBar.getBoundingClientRect().height;
+      if (h > 0) bunnySpacer.style.height = Math.ceil(h + 14) + 'px';
+    }
+    bunnySyncSpacer();
+    window.addEventListener('resize', bunnySyncSpacer);
+    window.addEventListener('load', bunnySyncSpacer);
+    if (typeof ResizeObserver === 'function' && bunnyBar) {
+      try { new ResizeObserver(bunnySyncSpacer).observe(bunnyBar); } catch (e) {}
+    }
 
     function bunnySetBarLine(text) {
       if (!bunnyBarLine) return;
