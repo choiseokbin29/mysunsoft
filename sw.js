@@ -4,7 +4,7 @@
  * - 이미지 · 아이콘 · 매니페스트 등 정적 자원: 캐시 우선(cache-first)
  *   → 두 번째 방문부터는 즉시 뜨고, 백그라운드에서 새 파일로 갱신합니다.
  */
-const CACHE = 'mysunspa-v14';
+const CACHE = 'mysunspa-v15';
 const CORE = [
   '/',
   '/index.html',

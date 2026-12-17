@@ -1373,6 +1373,113 @@
       border-color: var(--sage);
       color: var(--text);
     }
+    .bunny-ctl.active {
+      background: var(--sage);
+      border-color: transparent;
+      color: #fff;
+    }
+    .bunny-controls { flex-wrap: wrap; }
+    .bunny-ctl { flex: 1 1 44%; }
+
+    /* ── 대화형 온보딩 (이름 → 동네 → 관심 업종) ───────────────── */
+    .bunny-panel.is-onb .bunny-talk,
+    .bunny-panel.is-onb .bunny-form,
+    .bunny-panel.is-onb .bunny-examples,
+    .bunny-panel.is-onb .bunny-controls { display: none !important; }
+    .bunny-onb[hidden] { display: none; }
+    .bunny-onb-steps {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .bunny-onb-steps span {
+      flex: 1;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 2px;
+    }
+    .bunny-onb-steps span.on {
+      color: #fff;
+      background: var(--sage);
+      border-color: transparent;
+    }
+    .bunny-onb-form { display: flex; gap: 6px; align-items: center; }
+    .bunny-onb-form[hidden] { display: none; }
+    .bunny-onb-mic {
+      flex: 0 0 auto;
+      border: 1px solid var(--sage);
+      background: var(--sage-soft);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bunny-onb-mic:active { transform: scale(0.97); }
+    .bunny-onb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bunny-onb-chips[hidden] { display: none; }
+    .bunny-onb-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.25;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bunny-onb-chip.selected {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+      box-shadow: 0 0 0 2px rgba(110, 130, 112, 0.14) inset;
+    }
+    .bunny-onb-chip:active { transform: scale(0.98); }
+    .bunny-onb-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .bunny-onb-back {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .bunny-onb-back[hidden] { display: none; }
+    .bunny-onb-skip {
+      margin-left: auto;
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 6px 2px;
+      font-family: inherit;
+      cursor: pointer;
+    }
 
     @media (max-width: 360px) {
       .bunny-bar-line { font-size: 12px; }
@@ -1402,6 +1509,7 @@
       <div class="loc-controls">
         <a class="loc-btn claim-top" id="claimTop" href="/claim">🏪 사장님 입점</a>
         <button id="geoBtn" class="loc-btn" type="button">🌐 전국 전체</button>
+        <button id="profileBtn" class="loc-btn" type="button" aria-label="내 프로필 다시 설정">🙋 내 프로필</button>
       </div>
     </header>
 
@@ -1469,6 +1577,24 @@
               <span id="bunnyLiveText">듣고 있어요... 말씀해 주세요</span>
             </div>
           </div>
+          <!-- 대화형 온보딩: 이름 → 동네 → 관심 업종 (localStorage 저장, 가짜 회원가입 없음) -->
+          <div class="bunny-onb" id="bunnyOnb" hidden>
+            <div class="bunny-onb-steps" id="bunnyOnbSteps" aria-hidden="true">
+              <span data-step="1">1 이름</span>
+              <span data-step="2">2 동네</span>
+              <span data-step="3">3 관심 업종</span>
+            </div>
+            <form class="bunny-onb-form" id="bunnyOnbForm" autocomplete="off">
+              <input class="bunny-input" id="bunnyOnbInput" type="text" maxlength="12" placeholder="예: 석빈" aria-label="부를 이름(닉네임)">
+              <button class="bunny-send" id="bunnyOnbGo" type="submit">시작</button>
+              <button class="bunny-onb-mic" id="bunnyOnbMic" type="button" aria-label="이름을 말로 하기">🎙</button>
+            </form>
+            <div class="bunny-onb-chips" id="bunnyOnbChips" hidden></div>
+            <div class="bunny-onb-foot">
+              <button class="bunny-onb-back" id="bunnyOnbBack" type="button" hidden>← 이전</button>
+              <button class="bunny-onb-skip" id="bunnyOnbSkip" type="button">건너뛰고 바로 둘러보기</button>
+            </div>
+          </div>
           <button class="bunny-talk" id="bunnyTalk" type="button" aria-label="지금 바로 말로 찾기">
             <span aria-hidden="true" style="font-size:15px;">🎙</span>
             <span id="bunnyTalkLabel">지금 바로 말로 찾기</span>
@@ -1478,15 +1604,17 @@
             <button class="bunny-send" type="submit">찾기</button>
           </form>
           <div class="bunny-examples" aria-label="예시 명령">
-            <button class="bunny-example" type="button" data-text="강남역 24시간 사우나">강남역 24시간 사우나</button>
-            <button class="bunny-example" type="button" data-text="내 주변 아로마">내 주변 아로마</button>
-            <button class="bunny-example" type="button" data-text="대구 동성로 스파">대구 동성로 스파</button>
-            <button class="bunny-example" type="button" data-text="근처 모텔 숙박 시설">근처 모텔 숙박 시설</button>
-            <button class="bunny-example" type="button" data-text="특가 할인">특가 할인</button>
+            <button class="bunny-example" type="button" data-text="근처 마사지">근처 마사지</button>
+            <button class="bunny-example" type="button" data-text="강남 스파">강남 스파</button>
+            <button class="bunny-example" type="button" data-text="수원 대실">수원 대실</button>
+            <button class="bunny-example" type="button" data-text="이발·미용">이발·미용</button>
+            <button class="bunny-example" type="button" data-text="주차 되는 곳">주차 되는 곳</button>
           </div>
           <div class="bunny-controls">
             <button class="bunny-ctl primary" id="bunnyRetry" type="button">🎙 다시 말하기</button>
             <button class="bunny-ctl" id="bunnyStop" type="button">🌙 그만하기 (귀 내리기)</button>
+            <button class="bunny-ctl active" id="bunnyLoopToggle" type="button" aria-pressed="true">🔁 연속 대화 ON</button>
+            <button class="bunny-ctl" id="bunnyProfile" type="button">🙋 내 프로필</button>
           </div>
         </section>
       </div>
@@ -6696,6 +6824,325 @@
     const BUNNY_RETRY_GREETING = '네, 다시 말씀해 주세요. 어디, 뭘 원하시나요?';
     const BUNNY_IDLE_HINT = '톡! 말로 찾고 싶으면 저를 눌러 주세요. “강남역 24시간 사우나”처럼 말하면 돼요.';
     const BUNNY_SECTOR_SHORT = { spa: '스파', beauty: '네일·뷰티', barber: '이발·미용', stay: '숙박', driver: '안심대리' };
+
+    /* ── v15: 대화형 온보딩 프로필 · 연속 대화 · 후속 맥락 ─────────────
+       아직 회원 DB가 없으므로 가짜 회원가입을 만들지 않고, 이름·동네·관심 업종만
+       이 기기의 localStorage에 저장해 인사와 첫 화면에만 씁니다. */
+    const BUNNY_PROFILE_KEY = 'mysunspa_profile_v15';
+    const BUNNY_LOOP_KEY = 'mysunspa_loop_v15';
+    const BUNNY_ONB_GREETING = '반가워요! 마이선스파 비서 홍길동이에요. 편하게 부를 이름(닉네임)을 알려주시면 바로 시작할게요.';
+    const BUNNY_HOODS = [
+      { key: 'near', label: '📍 지금 내 위치', sub: 'GPS 자동', region: 'near' },
+      { key: 'anseong', label: '안성 일죽·죽산·공도', area: 'anseong', region: 'gyeonggi' },
+      { key: 'suwon', label: '수원 인계·영통', area: 'suwon', region: 'gyeonggi' },
+      { key: 'gangnam', label: '서울 강남·서초', area: 'gangnam', region: 'seoul' },
+      { key: 'daegu', label: '대구 동성로', area: 'daegu', region: 'busan-daegu' },
+      { key: 'busan', label: '부산 서면', area: 'busan', region: 'busan-daegu' }
+    ];
+    const BUNNY_HOOD_WORDS = [
+      { key: 'near', re: /(지금|현재|여기|내\s*주변|내주변|근처|가까운|가까이|gps|자동|이\s*근처)/ },
+      { key: 'anseong', re: /(안성|일죽|죽산|공도)/ },
+      { key: 'suwon', re: /(수원|인계|영통)/ },
+      { key: 'gangnam', re: /(강남|서초|역삼|선릉)/ },
+      { key: 'daegu', re: /(대구|동성로|반월당)/ },
+      { key: 'busan', re: /(부산|서면|해운대|광안리)/ }
+    ];
+    const BUNNY_SECTORS = [
+      { key: 'spa', label: '💆 스파·마사지', words: /(스파|마사지|사우나|찜질|아로마|타이|스웨디시|테라피|발마사지|족욕)/ },
+      { key: 'stay', label: '🏨 숙박·대실', words: /(숙박|모텔|호텔|대실|펜션|여관|잠자리|수면)/ },
+      { key: 'beauty', label: '💅 네일·뷰티', words: /(네일|뷰티|피부|왁싱|속눈썹|에스테틱)/ },
+      { key: 'barber', label: '💈 이발·미용', words: /(이발|미용|헤어|바버|이용원)/ }
+    ];
+
+    /* 프로필은 localStorage에만 저장합니다(서버 전송 없음). */
+    let bunnyProfile = (function loadBunnyProfile() {
+      try {
+        const raw = localStorage.getItem(BUNNY_PROFILE_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (!obj || typeof obj !== 'object') return null;
+        return {
+          nick: typeof obj.nick === 'string' ? obj.nick.slice(0, 12) : '',
+          hoodKey: typeof obj.hoodKey === 'string' ? obj.hoodKey : 'near',
+          sector: BUNNY_SECTORS.some(s => s.key === obj.sector) ? obj.sector : null,
+          skipped: Boolean(obj.skipped),
+          savedAt: obj.savedAt || ''
+        };
+      } catch (e) { return null; }
+    })();
+    function bunnyNick() {
+      return bunnyProfile && bunnyProfile.nick ? bunnyProfile.nick : '';
+    }
+    function bunnySaveProfile(next) {
+      bunnyProfile = next;
+      try { localStorage.setItem(BUNNY_PROFILE_KEY, JSON.stringify(next)); } catch (e) {}
+      bunnySyncProfileUI();
+    }
+    function bunnyGreetingText() {
+      const nick = bunnyNick();
+      if (nick) return `${nick}님 반가워요! 어디 가시려는지 말씀해 주시면 바로 찾아드릴게요.`;
+      return BUNNY_GREETING;
+    }
+    function bunnySyncProfileUI() {
+      const nick = bunnyNick();
+      const nameEl = document.querySelector('.bunny-bar-name');
+      if (nameEl) nameEl.textContent = nick ? `🐰 비서 홍길동 · ${nick}님` : '🐰 비서 홍길동';
+      const btn = $('profileBtn');
+      if (btn) btn.textContent = nick ? `🙋 ${nick}님` : '🙋 내 프로필';
+      const pbtn = $('bunnyProfile');
+      if (pbtn) pbtn.textContent = nick ? `🙋 ${nick}님 프로필` : '🙋 내 프로필';
+    }
+
+    /* ── 대화형 온보딩 상태 ─────────────────────────────────────── */
+    let bunnyOnbActive = false;
+    let bunnyOnbStep = 1;
+    let bunnyOnbEditing = false;
+    let bunnyOnbNick = '';
+    let bunnyOnbHood = 'near';
+    let bunnyOnbSector = null;
+    const BUNNY_ONB_MAX_STEP = 3;
+
+    function bunnyHoodByKey(key) {
+      return BUNNY_HOODS.find(h => h.key === key) || BUNNY_HOODS[0];
+    }
+    function bunnySectorLabel(key) {
+      const found = BUNNY_SECTORS.find(s => s.key === key);
+      return found ? found.label.replace(/^\S+\s*/, '') : '';
+    }
+    function bunnyHoodLabel(key) {
+      return bunnyHoodByKey(key).label.replace(/^📍\s*/, '');
+    }
+    function bunnyOnbStepName(step) {
+      return step === 1 ? '이름' : step === 2 ? '동네' : '관심 업종';
+    }
+
+    function bunnyOnbBarText() {
+      if (bunnyOnbStep === 1) return '1/3 · 부를 이름을 알려 주세요';
+      if (bunnyOnbStep === 2) return '2/3 · 동네를 골라 주세요';
+      return '3/3 · 관심 업종을 골라 주세요';
+    }
+
+    function bunnyOnbRender() {
+      if (!bunnyOnbActive) return;
+      const steps = $('bunnyOnbSteps');
+      const form = $('bunnyOnbForm');
+      const input = $('bunnyOnbInput');
+      const go = $('bunnyOnbGo');
+      const chips = $('bunnyOnbChips');
+      const back = $('bunnyOnbBack');
+      const skip = $('bunnyOnbSkip');
+      const nick = bunnyOnbNick.trim();
+
+      if (steps) {
+        Array.prototype.forEach.call(steps.children, (el) => {
+          el.classList.toggle('on', Number(el.dataset.step) === bunnyOnbStep);
+        });
+      }
+      bunnyHeard.hidden = true;
+      bunnyLive.hidden = true;
+      bunnyNote.hidden = true;
+
+      if (bunnyOnbStep === 1) {
+        bunnySay.textContent = BUNNY_ONB_GREETING;
+        if (form) form.hidden = false;
+        if (chips) chips.hidden = true;
+        if (input) { input.value = nick; input.placeholder = '예: 석빈'; }
+        if (go) go.textContent = bunnyOnbEditing ? '저장' : '시작';
+        if (skip) skip.textContent = '건너뛰고 바로 둘러보기';
+        bunnyMode.textContent = '이름 정하기 1/3';
+      } else if (bunnyOnbStep === 2) {
+        bunnySay.textContent = nick
+          ? `${nick}님, 동네는 어디로 찾아드릴까요? 지금 계신 곳을 그대로 쓰셔도 되고, 아래에서 골라 주세요.`
+          : '동네는 어디로 찾아드릴까요? 지금 계신 곳을 그대로 쓰셔도 되고, 아래에서 골라 주세요.';
+        if (form) form.hidden = true;
+        if (chips) {
+          chips.hidden = false;
+          chips.innerHTML = BUNNY_HOODS.map(h =>
+            `<button class="bunny-onb-chip${h.key === bunnyOnbHood ? ' selected' : ''}" type="button" data-hood="${h.key}">${bunnyEsc(h.label)}${h.sub ? `<br><small style="font-weight:600;color:var(--muted);">${bunnyEsc(h.sub)}</small>` : ''}</button>`
+          ).join('');
+        }
+        bunnyMode.textContent = '동네 고르기 2/3';
+      } else {
+        bunnySay.textContent = nick
+          ? `${nick}님은 주로 어떤 곳을 찾으세요? 하나만 골라 주세요. 나중에 바꿀 수 있어요.`
+          : '주로 어떤 곳을 찾으세요? 하나만 골라 주세요. 나중에 바꿀 수 있어요.';
+        if (form) form.hidden = true;
+        if (chips) {
+          chips.hidden = false;
+          chips.innerHTML = BUNNY_SECTORS.map(s =>
+            `<button class="bunny-onb-chip${s.key === bunnyOnbSector ? ' selected' : ''}" type="button" data-sector="${s.key}">${bunnyEsc(s.label)}</button>`
+          ).join('');
+        }
+        bunnyMode.textContent = '관심 업종 3/3';
+      }
+      if (back) back.hidden = bunnyOnbStep <= 1;
+      bunnyPanel.classList.add('is-onb');
+      bunnyOpenPanel();
+      bunnySetState('onboarding');
+      bunnySetBarLine(bunnyOnbBarText());
+    }
+
+    function bunnyOnbStart(editing) {
+      if (!bunnyEl || !bunnyPanel) return;
+      bunnyOnbActive = true;
+      bunnyOnbEditing = Boolean(editing);
+      bunnyOnbStep = 1;
+      const p = bunnyProfile || {};
+      bunnyOnbNick = p.nick || '';
+      bunnyOnbHood = p.hoodKey || '';
+      bunnyOnbSector = p.sector || null;
+      bunnySession += 1;
+      bunnyAutoListening = false;
+      bunnyAbortRec();
+      bunnyStopSpeech();
+      clearTimeout(bunnyLoopTimer);
+      clearTimeout(bunnySilenceTimer);
+      $('bunnyOnb').hidden = false;
+      bunnyOnbRender();
+      bunnySpeak(BUNNY_ONB_GREETING);
+    }
+
+    function bunnyOnbNext() {
+      if (bunnyOnbStep >= BUNNY_ONB_MAX_STEP) { bunnyOnbFinish(false); return; }
+      bunnyOnbStep += 1;
+      bunnyOnbRender();
+      bunnySpeak(bunnySay.textContent);
+    }
+
+    function bunnyOnbBack() {
+      if (bunnyOnbStep <= 1) return;
+      bunnyOnbStep -= 1;
+      bunnyOnbRender();
+    }
+
+    /* 1단계: 이름 — "저는 석빈이에요" 같은 말에서 이름만 남깁니다. */
+    function bunnyOnbCleanNick(text) {
+      let t = String(text == null ? '' : text).trim();
+      if (!t) return '';
+      t = t.replace(/^(저는|나는|내\s*이름은|제\s*이름은|이름은|내가|제가)\s*/, '');
+      t = t.replace(/(이에요|예요|이야|입니다|이요|요|이라고\s*해|라고\s*해|이라고|라고|야)\s*[.!?~]*$/, '');
+      t = t.replace(/[.!?~,]+$/g, '').replace(/\s+/g, ' ').trim();
+      if (t.length > 12) t = t.slice(0, 12).trim();
+      return t;
+    }
+
+    function bunnyOnbApplyProfile() {
+      const hood = bunnyHoodByKey(bunnyOnbHood);
+      clearChipSelection();
+      if (hood.region === 'near') {
+        state.region = 'near';
+        state.regionManual = false;
+        state.areaFocus = null;
+        if (!hasGeo()) requestLiveGeoAndSearch({ forNear: true, silentOnFail: true });
+      } else {
+        state.region = hood.region;
+        state.regionManual = true;
+        state.areaFocus = hood.area || null;
+      }
+      setSector(bunnyOnbSector || 'all');
+      state.query = '';
+      $('voiceInput').value = '';
+      filterShops();
+      updateGeoBtn();
+    }
+
+    function bunnyOnbFinish(skipped) {
+      const nick = bunnyOnbNick.trim();
+      bunnySaveProfile({
+        nick: nick,
+        hoodKey: bunnyOnbHood,
+        sector: bunnyOnbSector,
+        skipped: Boolean(skipped) && !nick,
+        savedAt: new Date().toISOString()
+      });
+      bunnyOnbActive = false;
+      bunnyPanel.classList.remove('is-onb');
+      $('bunnyOnb').hidden = true;
+
+      let greet;
+      if (skipped) {
+        greet = '네, 편하게 둘러보세요! 어디 가시려는지 말씀해 주시면 바로 찾아드릴게요.';
+      } else if (nick) {
+        const hoodLabel = bunnyHoodLabel(bunnyOnbHood);
+        const sectorLabel = bunnySectorLabel(bunnyOnbSector);
+        const prep = hoodLabel.indexOf('지금 내 위치') >= 0 ? '지금 계신 곳 근처' : hoodLabel + ' 쪽';
+        greet = `${nick}님 반가워요! ${prep}${sectorLabel ? ` ${sectorLabel}` : ''} 위주로 먼저 보여드릴게요. 어디 가시려는지 말씀해 주시면 바로 찾아드릴게요.`;
+      } else {
+        greet = '반가워요! 어디 가시려는지 말씀해 주시면 바로 찾아드릴게요.';
+      }
+
+      if (!skipped) bunnyOnbApplyProfile();
+      bunnyHeard.hidden = true;
+      bunnyNote.hidden = true;
+      bunnyLive.hidden = true;
+      bunnySay.textContent = greet;
+      bunnyMode.textContent = '대기 중';
+      bunnyOpenPanel();
+      bunnySetState('idle');
+      bunnySetBarLine('🎙 이어서 말씀해 주세요');
+      const session = bunnySession;
+      bunnySpeak(greet).then(async () => {
+        if (session !== bunnySession) return;
+        if (!bunnyLoopOn) return;
+        const mic = await bunnyMicPermission();
+        if (session !== bunnySession) return;
+        if (mic === 'granted') bunnyContinueListening();
+        else bunnyShowPrompt(BUNNY_AUTO_NOTE);
+      });
+    }
+
+    /* 온보딩 1단계 이름은 마이크로도 받습니다. */
+    function bunnyOnbMicAction() {
+      if (!bunnyOnbActive) return;
+      if (!BUNNY_SR) {
+        bunnyNote.hidden = false;
+        bunnyNote.textContent = '이 환경에서는 마이크 대신 아래에 직접 적어 주세요.';
+        const el = $('bunnyOnbInput');
+        if (el && bunnyOnbStep === 1) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+        return;
+      }
+      bunnyListenNow();
+    }
+
+    /* 온보딩 중 음성·입력은 이름/동네/업종 선택으로 흘립니다. */
+    function bunnyOnbInput(text, source) {
+      const heard = String(text == null ? '' : text).trim();
+      if (!heard) return;
+      bunnyHeard.hidden = false;
+      bunnyHeard.textContent = `${source === 'voice' ? '🎙' : '⌨️'} “${heard}”`;
+      if (bunnyOnbStep === 1) {
+        const nick = bunnyOnbCleanNick(heard);
+        if (!nick) {
+          bunnySay.textContent = '이름을 다시 한 번만 말씀해 주시거나 아래에 적어 주세요.';
+          return;
+        }
+        bunnyOnbNick = nick;
+        bunnyOnbNext();
+        return;
+      }
+      if (bunnyOnbStep === 2) {
+        const norm = bunnyNormalize(heard);
+        const hit = BUNNY_HOOD_WORDS.find(h => h.re.test(norm));
+        if (!hit) {
+          bunnySay.textContent = '잘 못 알아들었어요. “지금 내 위치”, “안성”, “수원”, “강남”처럼 다시 말씀해 주세요.';
+          return;
+        }
+        bunnyOnbHood = hit.key;
+        bunnyOnbNext();
+        return;
+      }
+      const norm = bunnyNormalize(heard);
+      const sec = bunnyDetectSector(norm);
+      const byWord = BUNNY_SECTORS.find(s => s.words.test(norm));
+      const key = (sec && sec.sector) || (byWord && byWord.key) || null;
+      if (!key || key === 'driver') {
+        bunnySay.textContent = '스파·마사지, 숙박·대실, 네일·뷰티, 이발·미용 중에서 하나만 말씀해 주세요.';
+        return;
+      }
+      bunnyOnbSector = key;
+      bunnyOnbFinish(false);
+    }
+
     const BUNNY_AREA_INFO = {
       gangnam: { label: '강남', region: 'seoul' },
       hongdae: { label: '홍대', region: 'seoul' },
@@ -6856,7 +7303,7 @@
     /* '근처·주변·가까운' 같은 말은 지역명보다 먼저 — 이름 붙은 동네가 없으면 무조건 현재 GPS 기준 */
     const BUNNY_NEAR_RE = /(내\s*주변|내주변|주변|근처|가까운|가까이|현재\s*위치|현재위치|내\s*위치|내위치|여기|이\s*근처)/;
     /* 검색어를 망가뜨리는 일반명사·군말은 검색 토큰에서 뺍니다(예: “근처 모텔 숙박 시설”의 “시설”) */
-    const BUNNY_STOPWORD_RE = /^(시설|업소|업체|매장|가게|곳|군데|데|거|것|좀|있는|있어|해줘|해|주세요|부탁해|추천|추천해|알려줘|알려|보여줘|보여|찾아줘|찾아|검색|검색해|같은|중에|혹시|그냥|여기|근처|주변|가까운|가까이|현재|위치|내|나|우리|어디|아무|으로|에서|부터|까지|이랑|하고|랑|좀)$/;
+    const BUNNY_STOPWORD_RE = /^(시설|업소|업체|매장|가게|곳|군데|데|거|것|것들|좀|있는|있어|있는지|되는|되는데|되|된|가능|가능한|원하는|좋은|괜찮은|해줘|해|주세요|부탁해|추천|추천해|알려줘|알려|보여줘|보여|찾아줘|찾아|검색|검색해|같은|중에|중에서|혹시|그냥|여기|근처|주변|가까운|가까이|현재|위치|내|나|우리|어디|아무|으로|에서|부터|까지|이랑|하고|랑|열어|열|줘|줘요|줄래|볼래|골라|골라줘|말해|말해줘|해봐|보자|이|그|저|만|더|좀더)$/;
     function bunnyDropStopwords(tokens) {
       return (tokens || []).filter(t => {
         const w = String(t == null ? '' : t).trim();
@@ -6997,6 +7444,78 @@
       return summary;
     }
 
+    /* ── 후속 맥락(직전 결과 이어 말기) ─────────────────────────────
+       - "이 중에서 대실 되는 곳만" → 직전 검색 결과 안에서만 좁힙니다.
+       - "첫 번째 열어 줘", "두 번째 매장" → 직전 목록의 그 순번 상세를 엽니다.
+       - "강남역 마사지"처럼 새 지역·업종이 나오면 새 검색으로 전환합니다. */
+    const BUNNY_FOLLOW_MARK_RE = /(이\s*중|이중|그\s*중|여기\s*중|여기서|방금|이\s*결과|위에서|중에서|곳만|데만|만\s*(?:보여|열어|찾아|골라|주세요|줘|볼래))/;
+    const BUNNY_ORD_WORDS = { '첫': 1, '한': 1, '두': 2, '둘': 2, '세': 3, '셋': 3, '네': 4, '넷': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10 };
+
+    function bunnyParseOrdinal(norm) {
+      let m = norm.match(/(?:^|\s)(첫|한|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)\s*(?:번째|번\s*째|째)/);
+      if (m) return BUNNY_ORD_WORDS[m[1]] || null;
+      m = norm.match(/(?:^|\s)([1-9])\s*(?:번째|째)/);
+      if (m) return Number(m[1]);
+      m = norm.match(/(?:^|\s)([1-9])\s*번/);
+      if (m) return Number(m[1]);
+      return null;
+    }
+
+    function bunnyRememberResults(label) {
+      bunnyLast = {
+        items: state.visible.slice(),
+        label: String(label == null ? '' : label),
+        region: state.region,
+        sector: state.sector,
+        areaFocus: state.areaFocus,
+        at: Date.now()
+      };
+    }
+
+    /* 직전 결과 안에서 조건·업종만 다시 걸러 냅니다. */
+    function bunnyNarrowLast(parsed, heard, source) {
+      if (!bunnyLast || !bunnyLast.items || !bunnyLast.items.length) return false;
+      const toks = (parsed.tokens || []).slice();
+      let list = bunnyLast.items.slice();
+      if (toks.length) {
+        list = list.filter(s => toks.every(t => matchesToken(s, t)));
+      } else if (parsed.sector) {
+        list = list.filter(s => (s.sector || 'spa') === parsed.sector);
+      } else if (parsed.discountOnly) {
+        list = list.filter(s => (s.discountPct || 0) >= 20 || Boolean(s.ad));
+      } else {
+        return false;
+      }
+      if (parsed.discountOnly && toks.length) {
+        list = list.filter(s => (s.discountPct || 0) >= 20 || Boolean(s.ad));
+      }
+
+      state.visible = list;
+      state.query = toks.join(' ');
+      if (bunnyLast.region) state.region = bunnyLast.region;
+      if (bunnyLast.sector) state.sector = bunnyLast.sector;
+      state.areaFocus = bunnyLast.areaFocus || null;
+      $('voiceInput').value = state.query;
+      renderCards();
+
+      const what = toks.length ? toks.join(' ') : (BUNNY_SECTOR_SHORT[parsed.sector] || '그 조건');
+      let summary;
+      if (list.length) {
+        summary = `이 중에서 ${what} ${list.length}곳이에요!`;
+        $('replyText').innerHTML = `직전 결과 ${bunnyLast.items.length}곳 중 <strong>${bunnyEsc(what)}</strong> ${list.length}곳만 남겼어요. “첫 번째 열어 줘”처럼 이어서 말해도 돼요.`;
+      } else {
+        summary = `이 중에는 ${what} 매장이 없어요.`;
+        $('replyText').innerHTML = `직전 결과 ${bunnyLast.items.length}곳에는 <strong>${bunnyEsc(what)}</strong> 매장이 없어요. 조건을 바꿔 말씀해 주세요.`;
+      }
+      bunnyLast = {
+        items: list.slice(), label: summary,
+        region: state.region, sector: state.sector, areaFocus: state.areaFocus,
+        at: Date.now()
+      };
+      bunnyShowResult(heard, summary, source);
+      return true;
+    }
+
     /* ── TTS (window.speechSynthesis, ko-KR) ─────────────────────────────
        TTS가 말하는 동안에는 마이크를 절대 켜지 않습니다(bunnyTtsSpeaking 잠금).
        취소·새 낭독이 겹치면 이전 낭독의 콜백이 뒤늦게 도착해 상태를 되돌리지 않도록
@@ -7096,6 +7615,33 @@
     let bunnyAutoPending = false;     // 모달이 닫히면 자동으로 열어야 하는지
     let bunnyAutoLast = 0;
 
+    /* 연속 대화 루프 · 직전 맥락 (v15) */
+    let bunnyLoopOn = true;
+    try { if (localStorage.getItem(BUNNY_LOOP_KEY) === '0') bunnyLoopOn = false; } catch (e) {}
+    let bunnyLoopTimer = null;
+    let bunnySilenceTimer = null;
+    let bunnyLast = null;             // 직전 검색 결과 목록(후속 말 필터·순번 열기)
+    const BUNNY_LOOP_DELAY_MS = 950;  // 결과 안내 TTS 뒤 다시 듣기까지
+    const BUNNY_SILENCE_MS = 7000;    // 무응답이면 조용히 대기
+
+    function bunnySyncLoopUI() {
+      const b = $('bunnyLoopToggle');
+      if (!b) return;
+      b.textContent = bunnyLoopOn ? '🔁 연속 대화 ON' : '🔁 연속 대화 OFF';
+      b.setAttribute('aria-pressed', String(bunnyLoopOn));
+      b.classList.toggle('active', bunnyLoopOn);
+    }
+
+    function bunnySetLoop(on) {
+      bunnyLoopOn = Boolean(on);
+      try { localStorage.setItem(BUNNY_LOOP_KEY, bunnyLoopOn ? '1' : '0'); } catch (e) {}
+      bunnySyncLoopUI();
+      if (!bunnyLoopOn) {
+        clearTimeout(bunnyLoopTimer);
+        bunnyLoopTimer = null;
+      }
+    }
+
     const BUNNY_BAR_IDLE = '톡! 말로 찾기 · “내 주변 모텔”처럼 말해 보세요';
 
     /* 상단 바는 화면에 고정(fixed)되어 있어, 상단 바 높이만큼 페이지 여백을 확보해
@@ -7164,6 +7710,7 @@
     }
 
     function bunnyAbortRec() {
+      bunnyClearSilence();
       clearTimeout(bunnyRecTimer);
       bunnyRecTimer = null;
       const rec = bunnyRec;
@@ -7315,6 +7862,7 @@
       };
       try {
         rec.start();
+        bunnyArmSilence(session);
       } catch (e) {
         /* 이미 다른 인식이 돌고 있던 경우(InvalidStateError) — 잠깐 기다렸다 한 번만 다시 시도 */
         if (e && (e.name === 'InvalidStateError' || /invalid\s*state/i.test(String(e.message || '')))) {
@@ -7328,20 +7876,86 @@
       }
     }
 
-    async function bunnyStartRec(session) {
+    async function bunnyStartRec(session, opts) {
       if (session !== bunnySession) return;
+      const o = opts || {};
       bunnyNote.hidden = true;
       bunnyLive.hidden = false;
       bunnyRetries = 0;
       bunnyMode.textContent = '듣는 중...';
       bunnySetState('listening');
-      bunnyLiveText.textContent = '듣고 있어요... 말씀해 주세요';
-      bunnySetBarLine('듣고 있어요... 말씀해 주세요');
+      bunnyLiveText.textContent = o.loop ? '이어서 말씀하세요...' : '듣고 있어요... 말씀해 주세요';
+      bunnySetBarLine(o.loop ? '🎙 이어서 말씀하세요 · “이 중에서 주차 되는 곳만”' : '듣고 있어요... 말씀해 주세요');
       /* 인사·안내 TTS가 아직 말하는 중이면 그 소리를 마이크가 다시 먹지 않도록 끝날 때까지 기다립니다. */
       await bunnyWaitTtsQuiet(4000);
       if (session !== bunnySession || bunnyState !== 'listening') return;
       if (bunnyTtsSpeaking) return;
       bunnySpawnRec(session);
+      bunnyArmSilence(session);
+    }
+    function bunnyClearSilence() {
+      clearTimeout(bunnySilenceTimer);
+      bunnySilenceTimer = null;
+    }
+
+    /* 무응답 7초 → TTS 없이 조용히 대기 상태로 내려갑니다. */
+    function bunnyArmSilence(session) {
+      bunnyClearSilence();
+      bunnySilenceTimer = setTimeout(() => {
+        bunnySilenceTimer = null;
+        if (session !== bunnySession) return;
+        if (bunnyState !== 'listening' && bunnyState !== 'greeting') return;
+        if (bunnyTtsSpeaking) return;
+        bunnyQuietStandby();
+      }, BUNNY_SILENCE_MS);
+    }
+
+    function bunnyQuietStandby() {
+      bunnySession += 1;
+      bunnyAutoListening = false;
+      bunnyAbortRec();
+      bunnyStopSpeech();
+      bunnyClearSilence();
+      clearTimeout(bunnyLoopTimer);
+      bunnyLoopTimer = null;
+      bunnyLive.hidden = true;
+      bunnyHeard.hidden = true;
+      bunnyNote.hidden = true;
+      bunnyMode.textContent = '조용히 대기';
+      bunnySay.textContent = '조용히 기다리고 있을게요. 필요하시면 저를 톡 누르시거나 말씀해 주세요.';
+      bunnySetBarLine('조용히 대기 중 · 🎙 톡 누르면 다시 듣기');
+      bunnySetState('idle');
+      /* 온보딩 중이었다면 단계 화면과 안내를 그대로 되돌립니다. */
+      if (bunnyOnbActive) bunnyOnbRender();
+    }
+
+    /* 결과 안내(TTS)가 끝난 뒤 0.8~1.2초 후 다시 듣기 — 연속 대화 루프 */
+    function bunnyContinueListening() {
+      if (!bunnyLoopOn) return;
+      if (bunnyOnbActive) return;
+      if (!BUNNY_SR) return;
+      if (bunnyAnyModalOpen()) return;
+      const dp = $('detailPanel');
+      if (dp && dp.classList.contains('open')) return;   // 상세를 읽는 중에는 마이크를 켜지 않습니다
+      const session = ++bunnySession;
+      bunnyAutoListening = false;
+      bunnyAbortRec();
+      bunnyStopSpeech();
+      bunnyHeard.hidden = true;
+      bunnyNote.hidden = true;
+      bunnyStartRec(session, { loop: true });
+    }
+
+    function bunnyScheduleLoop(session) {
+      if (!bunnyLoopOn) return;
+      clearTimeout(bunnyLoopTimer);
+      bunnyLoopTimer = setTimeout(() => {
+        bunnyLoopTimer = null;
+        if (session !== bunnySession) return;
+        if (!bunnyLoopOn) return;
+        if (bunnyState !== 'result') return;
+        bunnyContinueListening();
+      }, BUNNY_LOOP_DELAY_MS);
     }
 
     function bunnyActivate(opts) {
@@ -7354,7 +7968,7 @@
       bunnyHeard.hidden = true;
       bunnyNote.hidden = true;
       bunnyLive.hidden = true;
-      const greeting = o.retry ? BUNNY_RETRY_GREETING : BUNNY_GREETING;
+      const greeting = o.retry ? BUNNY_RETRY_GREETING : bunnyGreetingText();
       bunnySay.textContent = greeting;
       bunnyMode.textContent = '인사 중...';
       bunnySetBarLine('인사 중...');
@@ -7386,7 +8000,8 @@
         bunnyNote.hidden = false;
         bunnyNote.textContent = '이 환경에서는 마이크 대신 아래 입력창에 적어 주시면 바로 찾아드릴게요.';
         bunnySetBarLine('아래 입력창에 적어 주시면 바로 찾아드려요');
-        try { bunnyInput.focus({ preventScroll: true }); } catch (e) { bunnyInput.focus(); }
+        const inputEl = bunnyOnbActive ? $('bunnyOnbInput') : bunnyInput;
+        try { inputEl.focus({ preventScroll: true }); } catch (e) { inputEl.focus(); }
         return;
       }
       const session = ++bunnySession;
@@ -7395,7 +8010,7 @@
       bunnyStopSpeech();
       bunnyHeard.hidden = true;
       bunnyNote.hidden = true;
-      if (!bunnySay.textContent.trim()) bunnySay.textContent = BUNNY_GREETING;
+      if (!bunnySay.textContent.trim()) bunnySay.textContent = bunnyGreetingText();
       bunnyStartRec(session);
     }
 
@@ -7423,13 +8038,17 @@
       const now = Date.now();
       if (now - bunnyAutoLast < 400) return;
       bunnyAutoLast = now;
+      const greetText = bunnyGreetingText();
+
+      /* 처음 진입(프로필 미설정)이면 인사 대신 대화형 온보딩을 먼저 띄웁니다. */
+      if (!bunnyProfile) { bunnyOnbStart(false); return; }
 
       const session = ++bunnySession;
       bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
       bunnyOpenPanel();
-      bunnySay.textContent = BUNNY_GREETING;
+      bunnySay.textContent = greetText;
       bunnyHeard.hidden = true;
       bunnyLive.hidden = true;
       bunnyNote.hidden = true;
@@ -7440,7 +8059,7 @@
       const mic = await bunnyMicPermission();
       if (session !== bunnySession || bunnyUserTouched) return;
 
-      const spoken = bunnySpeak(BUNNY_GREETING);
+      const spoken = bunnySpeak(greetText);
       if (mic !== 'granted') {
         bunnyShowPrompt(BUNNY_AUTO_NOTE);
         return;
@@ -7450,7 +8069,7 @@
       /* 인사가 끝난 뒤에 마이크를 켭니다(예전에는 2.6초 뒤에 켜서 TTS 소리를 마이크가 다시 먹었습니다). */
       await spoken;
       if (session !== bunnySession || bunnyUserTouched) return;
-      bunnyStartRec(session);
+      bunnyStartRec(session, { loop: bunnyLoopOn });
     }
 
     function bunnyAnyModalOpen() {
@@ -7500,6 +8119,9 @@
       bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
+      bunnyClearSilence();
+      clearTimeout(bunnyLoopTimer);
+      bunnyLoopTimer = null;
       bunnyLive.hidden = true;
       bunnyMode.textContent = '대기 중';
       bunnySay.textContent = '알겠습니다. 다시 말하고 싶으면 저를 누르거나 “다시 말하기”를 눌러 주세요.';
@@ -7515,6 +8137,15 @@
       bunnyAutoListening = false;
       bunnyAbortRec();
       bunnyStopSpeech();
+      bunnyClearSilence();
+      clearTimeout(bunnyLoopTimer);
+      bunnyLoopTimer = null;
+      if (bunnyOnbActive) {
+        bunnyOnbActive = false;
+        bunnyPanel.classList.remove('is-onb');
+        const onb = $('bunnyOnb');
+        if (onb) onb.hidden = true;
+      }
       bunnyLive.hidden = true;
       bunnyHeard.hidden = true;
       bunnyNote.hidden = true;
@@ -7536,45 +8167,68 @@
       bunnySetBarLine(bunnyBarSummary(summary));
       bunnyPanel.hidden = true;
       bunnySetState('result');
-      bunnySpeak(summary);
+      /* 연속 대화: 안내가 끝난 뒤 약 1초 후 다시 듣기 */
+      const session = bunnySession;
+      bunnySpeak(summary).then(() => {
+        if (session !== bunnySession) return;
+        if (!bunnyLoopOn) {
+          bunnySetBarLine(bunnyBarSummary(summary) + ' · 🎙 다시');
+          return;
+        }
+        bunnySetBarLine(bunnyBarSummary(summary) + ' · 🎙 이어 말하기');
+        bunnyScheduleLoop(session);
+      });
     }
 
     function bunnyHandleUtterance(raw, source) {
       const heard = String(raw == null ? '' : raw).trim();
       if (!heard) return;
+      /* 온보딩 중에는 이름·동네·업종 답으로 흘려보냅니다. */
+      if (bunnyOnbActive) { bunnyOnbInput(heard, source); return; }
       bunnySession += 1;
       bunnyAutoListening = false;
       bunnyUserTouched = true;   // 음성·입력으로 이미 썼다면 모달이 떠도 패널을 접지 않습니다
       bunnyAbortRec();
       bunnyStopSpeech();
+      bunnyClearSilence();
+      clearTimeout(bunnyLoopTimer);
+      bunnyLoopTimer = null;
       bunnyLive.hidden = true;
       bunnyNote.hidden = true;
 
+      const norm = bunnyNormalize(heard);
       const parsed = bunnyParseCommand(heard);
-      let summary = '';
+      const ord = bunnyParseOrdinal(norm);
+      const openWord = /(열어|상세|보여|볼래|어땜)/.test(norm);
 
-      if (parsed.number) {
-        const idx = parsed.number - 1;
+      /* 1) 순번으로 열기: “첫 번째 열어 줘”, “두 번째 매장” — 직전 목록(state.visible) 기준 */
+      if (ord != null && !parsed.area && (openWord || !parsed.sector)) {
+        const idx = ord - 1;
         const target = state.visible[idx];
-        $('voiceInput').value = `${parsed.number}번`;
+        $('voiceInput').value = `${ord}번`;
         if (target) {
-          $('replyText').innerHTML = `<strong>${parsed.number}번 ${bunnyEsc(target.name)}</strong>의 상세를 열었어요.`;
-          openDetail(target, parsed.number);
-          summary = `${parsed.number}번 ${target.name} 상세를 열어드렸어요.`;
+          $('replyText').innerHTML = `<strong>${ord}번 ${bunnyEsc(target.name)}</strong>의 상세를 열었어요.`;
+          openDetail(target, ord);
+          bunnyShowResult(heard, `${ord}번 ${target.name} 상세를 열어드렸어요.`, source);
         } else {
-          $('replyText').innerHTML = `지금 목록에 ${parsed.number}번에 해당하는 매장이 없어요.`;
-          summary = `지금 목록에 ${parsed.number}번 매장이 없어요.`;
+          $('replyText').innerHTML = `지금 목록에 ${ord}번에 해당하는 매장이 없어요.`;
+          bunnyShowResult(heard, `지금 목록에는 ${ord}번 매장이 없어요. ${state.visible.length}곳뿐이에요.`, source);
         }
-        bunnyShowResult(heard, summary, source);
         return;
       }
 
+      /* 2) 후속 맥락: “이 중에서 대실 되는 곳만” → 직전 결과 안에서만 좁힙니다. */
+      if (bunnyLast && bunnyLast.items.length && !parsed.area && BUNNY_FOLLOW_MARK_RE.test(norm)) {
+        if (bunnyNarrowLast(parsed, heard, source)) return;
+      }
+
+      /* 3) 새 지역·업종이 나오면 새 검색 */
       bunnyApplyParsed(parsed);
-      summary = bunnyBuildSummary(parsed);
+      const summary = bunnyBuildSummary(parsed);
+      bunnyRememberResults(summary);
 
       if (parsed.near && !hasGeo()) {
-        summary = '현재 위치를 확인한 뒤 내 주변에서 찾아드릴게요. 위치 권한을 허용해 주세요.';
-        bunnyShowResult(heard, summary, source);
+        bunnyShowResult(heard, '현재 위치를 확인한 뒤 내 주변에서 찾아드릴게요. 위치 권한을 허용해 주세요.', source);
         requestLiveGeoAndSearch({ forNear: true });
       } else {
         bunnyShowResult(heard, summary, source);
@@ -7594,8 +8248,12 @@
     }
 
     if (bunnyEl && bunnyFab && bunnyPanel) {
+      bunnySyncLoopUI();
+      bunnySyncProfileUI();
+
       bunnyFab.addEventListener('click', () => {
         bunnyUserTouched = true;
+        if (bunnyOnbActive) { bunnyOnbMicAction(); return; }
         if (bunnyState === 'greeting' || bunnyState === 'listening') { bunnyPauseListening(); return; }
         if (!bunnyPanel.hidden) { bunnyListenNow(); return; }
         bunnyActivate();
@@ -7638,6 +8296,57 @@
           bunnyInput.value = text;
           bunnyHandleUtterance(text, 'text');
         });
+      });
+
+      /* 대화형 온보딩: 이름 → 동네 → 관심 업종 */
+      const onbForm = $('bunnyOnbForm');
+      if (onbForm) {
+        onbForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const el = $('bunnyOnbInput');
+          const val = (el && el.value ? el.value : '').trim();
+          if (!val) {
+            bunnySay.textContent = '이름을 적어 주시거나 🎙를 눌러 말씀해 주세요.';
+            if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+            return;
+          }
+          bunnyUserTouched = true;
+          bunnyOnbInput(val, 'text');
+        });
+      }
+      const onbChips = $('bunnyOnbChips');
+      if (onbChips) {
+        onbChips.addEventListener('click', (event) => {
+          const btn = event.target && event.target.closest ? event.target.closest('.bunny-onb-chip') : null;
+          if (!btn || !bunnyOnbActive) return;
+          bunnyUserTouched = true;
+          if (btn.dataset.hood) {
+            bunnyOnbHood = btn.dataset.hood;
+            bunnyOnbNext();
+          } else if (btn.dataset.sector) {
+            bunnyOnbSector = btn.dataset.sector;
+            bunnyOnbFinish(false);
+          }
+        });
+      }
+      const onbMic = $('bunnyOnbMic');
+      if (onbMic) onbMic.addEventListener('click', () => { bunnyUserTouched = true; bunnyOnbMicAction(); });
+      const onbSkip = $('bunnyOnbSkip');
+      if (onbSkip) onbSkip.addEventListener('click', () => {
+        bunnyUserTouched = true;
+        bunnyStopSpeech();
+        bunnyOnbFinish(true);
+      });
+      const onbBack = $('bunnyOnbBack');
+      if (onbBack) onbBack.addEventListener('click', () => bunnyOnbBack());
+      const bunnyProfileBtn = $('bunnyProfile');
+      if (bunnyProfileBtn) bunnyProfileBtn.addEventListener('click', () => { bunnyUserTouched = true; bunnyOnbStart(true); });
+      const headProfileBtn = $('profileBtn');
+      if (headProfileBtn) headProfileBtn.addEventListener('click', () => { bunnyUserTouched = true; bunnyOnbStart(true); });
+      const loopBtn = $('bunnyLoopToggle');
+      if (loopBtn) loopBtn.addEventListener('click', () => {
+        bunnySetLoop(!bunnyLoopOn);
+        if (bunnyLoopOn && bunnyState === 'result') bunnyScheduleLoop(bunnySession);
       });
 
       bunnyStartAutoEntry();
