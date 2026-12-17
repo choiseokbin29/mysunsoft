@@ -1,0 +1,51 @@
+{
+  "packageId": "com.mysunsoft.mysunspa",
+  "host": "mysunsoft-q58z.vercel.app",
+  "name": "마이선스파",
+  "launcherName": "마이선스파",
+  "display": "standalone",
+  "themeColor": "#1A1815",
+  "themeColorDark": "#1A1815",
+  "navigationColor": "#F6F2EA",
+  "navigationColorDark": "#1B1A17",
+  "navigationDividerColor": "#F6F2EA",
+  "navigationDividerColorDark": "#1B1A17",
+  "backgroundColor": "#1A1815",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://mysunsoft-q58z.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://mysunsoft-q58z.vercel.app/icons/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://mysunsoft-q58z.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://mysunsoft-q58z.vercel.app/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

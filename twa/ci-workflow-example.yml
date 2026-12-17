@@ -1,0 +1,158 @@
+# 이 파일은 예시(템플릿)입니다. GitHub Actions가 실제로 실행되려면
+# .github/workflows/build-twa-aab.yml 로 복사해야 합니다.
+# Pickle의 GitHub App에는 'workflows' 권한이 없어 .github/workflows/ 아래 파일은 푸시할 수 없습니다.
+# 석빈님이 GitHub 웹에서 직접 복사해 올리면 그때부터 Actions 탭에서 수동 실행(workflow_dispatch)할 수 있습니다.
+# 로컬 JDK 17 + Android SDK 36 빌드는 .aab/.apk를 직접 만들어 두었으니 CI는 선택 사항입니다.
+
+name: Build TWA AAB (mysunspa)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-twa-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-twa:
+    name: Build Android App Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK (platform 36)
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "ANDROID_HOME is not set on this runner." >&2
+            exit 1
+          fi
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "sdkmanager not found at $SDKMANAGER" >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0" "platform-tools"
+
+      - name: Prepare optional upload keystore
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/upload-keystore.jks"
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "keystore_path=" >> "$GITHUB_OUTPUT"
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=검증 빌드::KEYSTORE_BASE64 시크릿이 없어 unsigned .aab + debug .apk로 빌드합니다."
+            exit 0
+          fi
+          if [ -z "${KEYSTORE_PASS:-}" ]; then
+            echo "::error title=키스토어 비밀번호 누락::KEYSTORE_BASE64는 설정됐지만 KEYSTORE_PASS 시크릿이 없습니다."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          if [ ! -s "$KEYSTORE_PATH" ]; then
+            echo "::error title=키스토어 디코딩 실패::KEYSTORE_BASE64에서 키스토어 파일을 만들지 못했습니다."
+            exit 1
+          fi
+          echo "keystore_path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+          echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          echo "업로드 키스토어 시크릿을 감지했습니다: 서명된 릴리스 빌드를 생성합니다."
+
+      - name: Grant Gradle wrapper permission
+        run: chmod +x twa/gradlew
+
+      - name: Build AAB and APK
+        working-directory: twa
+        env:
+          TWA_KEYSTORE_FILE: ${{ steps.signing.outputs.keystore_path }}
+          TWA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
+          TWA_KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'android' }}
+          TWA_KEY_PASSWORD: ${{ secrets.KEY_PASS || secrets.KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -n "${TWA_KEYSTORE_FILE:-}" ]; then
+            keytool -list -keystore "$TWA_KEYSTORE_FILE" -storepass "$TWA_KEYSTORE_PASSWORD" -alias "$TWA_KEY_ALIAS" >/dev/null
+            echo "Upload key certificate:"
+            keytool -list -v -keystore "$TWA_KEYSTORE_FILE" -storepass "$TWA_KEYSTORE_PASSWORD" -alias "$TWA_KEY_ALIAS" | grep -E 'Alias name:|Owner:|SHA256:' || true
+          fi
+          ./gradlew --no-daemon clean bundleRelease assembleRelease assembleDebug
+
+      - name: Package and verify outputs
+        id: package
+        working-directory: twa
+        env:
+          HAS_KEYSTORE: ${{ steps.signing.outputs.has_keystore }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(python3 -c "import json; m=json.load(open('twa-manifest.json')); print(m.get('appVersion') or m.get('appVersionName') or '1.0.0')")
+          VERSION_CODE=$(python3 -c "import json; m=json.load(open('twa-manifest.json')); print(m.get('appVersionCode') or 1)")
+          mkdir -p dist
+          rm -f dist/*
+
+          AAB_SRC="app/build/outputs/bundle/release/app-release.aab"
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            APK_SRC="app/build/outputs/apk/release/app-release.apk"
+            AAB_OUT="dist/mysunspa-${VERSION_NAME}-${VERSION_CODE}-signed.aab"
+            APK_OUT="dist/mysunspa-${VERSION_NAME}-${VERSION_CODE}-signed.apk"
+            SIGNED="true"
+          else
+            APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+            AAB_OUT="dist/mysunspa-${VERSION_NAME}-${VERSION_CODE}-unsigned.aab"
+            APK_OUT="dist/mysunspa-${VERSION_NAME}-${VERSION_CODE}-debug.apk"
+            SIGNED="false"
+          fi
+
+          test -f "$AAB_SRC"
+          test -f "$APK_SRC"
+          cp "$AAB_SRC" "$AAB_OUT"
+          cp "$APK_SRC" "$APK_OUT"
+
+          python3 - "$AAB_OUT" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert 'base/manifest/AndroidManifest.xml' in z.namelist()
+          PY
+          echo "[OK] AAB contains base/manifest/AndroidManifest.xml"
+
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$APKSIGNER" verify "$APK_OUT"
+          echo "[OK] APK signature verified"
+
+          if [ "$SIGNED" = "true" ]; then
+            jarsigner -verify "$AAB_OUT" >/dev/null
+            echo "[OK] signed AAB signature verified"
+          fi
+
+          sha256sum "$AAB_OUT" "$APK_OUT" > dist/SHA256SUMS.txt
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          ls -lh dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload AAB and APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mysunspa-twa-${{ github.run_number }}
+          path: twa/dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
