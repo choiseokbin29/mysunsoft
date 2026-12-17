@@ -8,9 +8,24 @@
 - compileSdk / targetSdk: `36` / `36` (minSdk `24`)
 - 생성: Bubblewrap CLI `1.28.1` 템플릿
 
+## 로컬 빌드 (JDK 17 + Android SDK 36)
+
+```bash
+export JAVA_HOME=<JDK 17>
+export ANDROID_HOME=<Android SDK: platform 36, build-tools 36.0.0>
+printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+cd twa && ./gradlew --no-daemon clean bundleRelease assembleDebug
+```
+
+- `twa/app/build/outputs/bundle/release/app-release.aab` — 미서명 AAB (TWA_KEYSTORE_FILE 등 서명 환경변수가 없을 때)
+- `twa/app/build/outputs/apk/debug/app-debug.apk` — debug 키로 서명된 설치용 APK
+
 ## GitHub Actions 자동 빌드
 
-워크플로: `.github/workflows/build-twa-aab.yml` (`Build TWA AAB (mysunspa)`)
+워크플로 예시: **`twa/ci-workflow-example.yml`** (`Build TWA AAB (mysunspa)`)
+
+> Pickle의 GitHub App에는 `workflows` 권한이 없어 `.github/workflows/` 아래 파일을 푸시할 수 없습니다.
+> 이 파일을 쓰려면 GitHub 웹에서 `.github/workflows/build-twa-aab.yml`로 복사해 올린 뒤 실행하세요 (복사한 뒤에는 이 예시를 지워도 됩니다).
 
 1. GitHub 저장소 → **Actions** 탭 → **Build TWA AAB (mysunspa)** 선택
 2. **Run workflow** → `main` 브랜치로 실행
