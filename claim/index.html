@@ -488,6 +488,18 @@
       text-align: left;
     }
     .done-sub a { color: var(--text); font-weight: 800; }
+    .done-sla {
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--sage-soft, rgba(110, 130, 112, 0.14));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 0 0 14px;
+    }
+    .done-sla b { font-weight: 800; }
     .summary {
       text-align: left;
       background: var(--bg);
@@ -713,6 +725,7 @@
       <h2 id="doneTitle">접수번호가 발급되었습니다</h2>
       <div class="receipt" id="doneReceipt">MS-000000-0000</div>
       <p class="done-sub" id="doneSub"></p>
+      <p class="done-sla" id="doneSla">📞 접수 후 <b>영업일 기준 24시간 이내</b>에 담당자가 <b>적어 주신 번호</b>로 연락드립니다. 주말·공휴일에 접수하시면 다음 영업일에 연락드리고, 급하시면 <a href="tel:07052370744">070-5237-0744</a>로 바로 전화 주세요.</p>
       <div class="summary" id="doneSummary"></div>
       <div class="done-actions">
         <button class="btn-ghost" id="copyBtn" type="button">📋 내용 복사</button>
@@ -750,35 +763,31 @@
     const PLAN_LABEL = { free: '무료 기본 입점 (0원)', ai: '070 AI 전화응대 무료 체험 포함' };
     const SECTOR_FROM_SHOP = { spa: 'spa', sauna: 'sauna', beauty: 'beauty', barber: 'beauty', stay: 'stay', driver: 'etc' };
 
-    /* ── 매장 상세에서 넘어온 값 자동 채움 ── */
+    /* ── 매장 상세에서 넘어온 값 자동 채움 ──
+       · 전화번호는 URL로 넘기지 않습니다(주소창·공유 링크·로그에 평문으로 남지 않게).
+       · 지역(region)은 주소가 비어 있을 때만 채우고, 안내로 확인을 돕습니다. */
     (function prefill() {
       const name = (params.get('name') || '').trim();
       const addr = (params.get('addr') || '').trim();
-      const phone = (params.get('phone') || '').trim();
-      const sector = SECTOR_FROM_SHOP[params.get('sector') || '']; 
+      const region = (params.get('region') || '').trim();
+      const sector = SECTOR_FROM_SHOP[params.get('sector') || ''];
       let filled = false;
 
       if (name) { $('name').value = name.slice(0, 60); filled = true; }
       if (addr) { $('addr').value = addr.slice(0, 120); filled = true; }
+      else if (region) { $('addr').value = region.slice(0, 120); filled = true; }
       if (sector) { $('sector').value = sector; filled = true; }
-
-      if (phone) {
-        const digits = phone.replace(/\D/g, '');
-        if (digits.length >= 8) {
-          $('phone').value = formatPhone(digits);
-          filled = true;
-          if (!/^01/.test(digits)) {
-            $('phoneHint').textContent = '등록된 매장 번호를 채워 뒀어요. 연락받으실 휴대폰 번호로 바꿔 주세요.';
-            $('phoneHint').classList.add('warn');
-          }
-        }
-      }
 
       if (filled) {
         const note = $('prefillNote');
         note.hidden = false;
         note.innerHTML = '<span>🏪</span><span>' + (name ? escapeHtml(name) : '이 매장') +
-          ' 정보를 채워 뒀어요. 틀린 부분만 고쳐 주세요.</span>';
+          ' 정보를 채워 뒀어요.' + (region ? ' (앱에서 넘어온 지역: ' + escapeHtml(region) + ')' : '') +
+          ' 틀린 부분만 고쳐 주세요.</span>';
+        const hint = $('phoneHint');
+        if (hint) {
+          hint.textContent = '연락받으실 사장님 휴대폰 번호를 직접 적어 주세요. 앱에 표시된 매장 대표번호는 쓰지 않습니다.';
+        }
         if (!name) $('name').focus();
       }
     })();
@@ -946,8 +955,12 @@
       const now = new Date();
       const pad = (n) => String(n).padStart(2, '0');
       const stamp = String(now.getFullYear()).slice(2) + pad(now.getMonth() + 1) + pad(now.getDate());
-      const rand = Math.floor(Math.random() * 9000 + 1000);
-      return 'MS-' + stamp + '-' + rand;
+      /* 4자리 난수 대신 시각(36진수)+영숫자 2자리로 충돌 가능성을 낮춥니다(서버 접수번호와 같은 규칙). */
+      const timePart = now.getTime().toString(36).toUpperCase().slice(-4);
+      const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let tail = '';
+      for (let i = 0; i < 2; i += 1) tail += ALPHA.charAt(Math.floor(Math.random() * ALPHA.length));
+      return 'MS-' + stamp + '-' + timePart + tail;
     }
 
     function loadHistory() {
@@ -1127,14 +1140,18 @@
 
       const title = $('doneTitle');
       const sub = $('doneSub');
+      const sla = $('doneSla');
       if (entry.remoteSaved) {
         title.textContent = '접수 완료';
         sub.innerHTML = '신청 내용이 담당자에게 전달되었습니다. 확인 후 <b>' + escapeHtml(entry.phone) +
-          '</b>로 연락드립니다. 급하시면 <a href="tel:07052370744">070-5237-0744</a>로 전화 주세요.';
+          '</b>로 연락드립니다.';
+        if (sla) sla.innerHTML = '📞 접수 후 <b>영업일 기준 24시간 이내</b>에 담당자가 <b>' + escapeHtml(entry.phone) +
+          '</b>로 연락드립니다. 주말·공휴일에 접수하시면 다음 영업일에 연락드리고, 급하시면 <a href="tel:07052370744">070-5237-0744</a>로 바로 전화 주세요.';
       } else {
         title.textContent = '접수번호가 발급되었습니다';
         sub.innerHTML = '신청 내역을 이 기기(브라우저)에 보관했습니다. 앱 서버 자동 접수는 아직 연결 전이라, ' +
           '담당자에게 바로 전달하시려면 <b>내용 복사</b>를 눌러 문자·카톡으로 <a href="tel:07052370744">070-5237-0744</a>에 보내 주세요.';
+        if (sla) sla.innerHTML = '⚠️ 지금은 자동 접수가 연결되지 않은 상태입니다. <b>내용 복사</b>로 문자·카톡에 보내 주셔야 담당자가 확인합니다. 보내신 뒤에는 <b>영업일 기준 24시간 이내</b>에 적어 주신 번호로 연락드립니다.';
       }
 
       renderHistory();

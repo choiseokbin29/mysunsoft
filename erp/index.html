@@ -268,6 +268,18 @@
       gap: 8px;
       margin-top: 6px;
     }
+    .demo-note {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--gold);
+      background: var(--gold-soft, rgba(184, 147, 82, 0.18));
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .demo-note b { font-weight: 800; }
   </style>
 </head>
 <body>
@@ -284,6 +296,8 @@
         <option value="대리·로컬">🚕 대리·로컬</option>
       </select>
     </header>
+
+    <div class="demo-note">🧪 <b>시연 화면입니다.</b> 장부는 이 기기 브라우저(localStorage)에만 저장되고, 070 AI·카카오 결제·홈택스 같은 외부 연동은 아직 실제로 연결되지 않았습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 <b>JSON 백업</b>을 받아 두세요.</div>
 
     <section class="kpi-grid">
       <div class="kpi">
@@ -376,19 +390,22 @@
       <div class="api-grid">
         <div class="api-card">
           <strong>070 AI 전화·예약 연동</strong>
-          <div class="api-status">● 자동 기장 연결됨</div>
+          <div class="api-status wait">○ 연동 예정 (시연)</div>
         </div>
         <div class="api-card">
           <strong>손금·카카오 결제 API</strong>
-          <div class="api-status">● 완료 시 매출 자동 반영</div>
+          <div class="api-status wait">○ 연동 예정 (시연)</div>
         </div>
         <div class="api-card">
           <strong>홈택스·카드매입 (팝빌/코드에프)</strong>
-          <div class="api-status wait">○ API 키 연결 대기</div>
+          <div class="api-status wait">○ 연동 예정 (시연)</div>
         </div>
       </div>
       <div class="export-row">
         <a id="csvDownload" class="btn btn-sage" href="#" download="mysun_erp_ledger.csv">📤 세무사용 CSV 내보내기</a>
+        <button id="jsonBackupBtn" class="btn btn-soft" type="button">💾 JSON 백업 저장</button>
+        <button id="jsonRestoreBtn" class="btn btn-soft" type="button">📥 JSON 복원</button>
+        <input id="jsonFile" type="file" accept="application/json,.json" hidden>
         <button id="resetDemoBtn" class="btn btn-soft" type="button">↺ 시연 데이터 초기화</button>
       </div>
     </section>
@@ -486,6 +503,8 @@
       const sales = entries.filter(e => e.type === 'in').reduce((a, b) => a + b.amount, 0);
       const exp = entries.filter(e => e.type === 'out').reduce((a, b) => a + b.amount, 0);
       const salesCount = entries.filter(e => e.type === 'in').length;
+      /* '자동 기장'은 손으로 적은 직접입력이 아닌 건만 세어야 합니다(건수 오표기 방지). */
+      const autoSalesCount = entries.filter(e => e.type === 'in' && e.source !== '직접입력').length;
 
       const staffStats = {};
       Object.keys(STAFF_RATES).forEach(s => staffStats[s] = { count: 0, sales: 0, pay: 0 });
@@ -497,7 +516,7 @@
       const totalStaffPay = Object.values(staffStats).reduce((a, b) => a + b.pay, 0);
 
       $('kpiSales').textContent = sales.toLocaleString() + '원';
-      $('kpiCount').textContent = `${salesCount}건 자동 기장`;
+      $('kpiCount').textContent = `${salesCount}건 매출 · 자동 기장 ${autoSalesCount}건`;
       $('kpiExp').textContent = exp.toLocaleString() + '원';
       $('kpiNet').textContent = (sales - exp).toLocaleString() + '원';
       $('kpiStaff').textContent = totalStaffPay.toLocaleString() + '원';
@@ -592,6 +611,82 @@
       localStorage.removeItem('mysun_erp_entries');
       showFeedback('시연용 기본 장부 데이터로 초기화했어요.');
       render();
+    });
+
+    /* ── JSON 백업 · 복원 (기기를 바꾸거나 브라우저 데이터를 지워도 장부를 되살리게) ── */
+    function backupJson() {
+      const entries = loadEntries();
+      const payload = {
+        app: 'mysunspa-erp',
+        version: 16,
+        exportedAt: new Date().toISOString(),
+        count: entries.length,
+        entries: entries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mysun_erp_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showFeedback(`💾 장부 ${entries.length}건을 JSON 파일로 백업했어요. 다운로드 폴더의 mysun_erp_backup_*.json 을 보관해 주세요.`);
+    }
+
+    function restoreJson(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        let data = null;
+        try { data = JSON.parse(String(reader.result)); } catch (err) {
+          showFeedback('⚠️ JSON 파일을 읽지 못했어요. 이 화면의 "JSON 백업 저장"으로 만든 파일인지 확인해 주세요.');
+          return;
+        }
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.entries) ? data.entries : null);
+        if (!list) {
+          showFeedback('⚠️ 백업 파일 형식이 아니에요(entries 목록이 없음).');
+          return;
+        }
+        const valid = list.filter(e => e && typeof e === 'object' && e.title && (e.type === 'in' || e.type === 'out') && Number.isFinite(Number(e.amount)))
+          .map((e, i) => ({
+            id: (typeof e.id === 'string' && e.id) ? e.id : 'r_' + Date.now() + '_' + i,
+            type: e.type,
+            title: String(e.title).slice(0, 80),
+            amount: Math.abs(Math.round(Number(e.amount))),
+            method: typeof e.method === 'string' ? e.method : '카드',
+            staff: typeof e.staff === 'string' ? e.staff : '',
+            time: typeof e.time === 'string' ? e.time : '',
+            source: typeof e.source === 'string' ? e.source : '복원'
+          }));
+        if (!valid.length) {
+          showFeedback('⚠️ 복원할 장부 항목을 찾지 못했어요.');
+          return;
+        }
+        const current = loadEntries();
+        const seen = {};
+        current.forEach(e => { seen[e.id] = true; });
+        const added = valid.filter(e => {
+          if (seen[e.id]) return false;
+          seen[e.id] = true;
+          return true;
+        });
+        const merged = current.concat(added);
+        saveEntries(merged);
+        render();
+        const dup = valid.length - added.length;
+        showFeedback(`📥 복원 완료: 백업 ${valid.length}건 중 새로 ${added.length}건을 더했어요${dup ? ` (이미 있던 ${dup}건은 그대로)` : ''}. 지금 장부 ${merged.length}건.`);
+      };
+      reader.onerror = () => showFeedback('⚠️ 파일을 읽지 못했어요. 다시 시도해 주세요.');
+      reader.readAsText(file);
+    }
+
+    $('jsonBackupBtn').addEventListener('click', backupJson);
+    $('jsonRestoreBtn').addEventListener('click', () => $('jsonFile').click());
+    $('jsonFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) restoreJson(file);
+      e.target.value = '';
     });
 
     render();

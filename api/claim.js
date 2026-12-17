@@ -45,8 +45,13 @@ function pad(n) {
 
 function makeReceipt(now) {
   const stamp = String(now.getFullYear()).slice(2) + pad(now.getMonth() + 1) + pad(now.getDate());
-  const rand = Math.floor(Math.random() * 9000 + 1000);
-  return 'MS-' + stamp + '-' + rand;
+  /* MS-YYMMDD-XXXX 에서 4자리 난수(9000가지) 대신
+     같은 밀리초에 동시에 들어와도 거의 겹치지 않도록 시각(36진수) 4자 + 영숫자 2자(혼동되는 0·O·1·I 제외)를 씁니다. */
+  const timePart = now.getTime().toString(36).toUpperCase().slice(-4);
+  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let tail = '';
+  for (let i = 0; i < 2; i += 1) tail += ALPHABET.charAt(Math.floor(Math.random() * ALPHABET.length));
+  return 'MS-' + stamp + '-' + timePart + tail;
 }
 
 function readBody(req) {

@@ -98,6 +98,11 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
+    /* 좁은 폰 화면: 로고 줄과 버튼 줄을 나눠 겹치지 않게 */
+    @media (max-width: 430px) {
+      .topbar { flex-wrap: wrap; row-gap: 8px; }
+      .topbar .loc-controls { width: 100%; justify-content: flex-start; }
+    }
     .loc-btn, .area-select {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -267,9 +272,15 @@
       display: flex;
       gap: 7px;
       overflow-x: auto;
-      padding-top: 10px;
+      /* 위아래 여백을 충분히 줘서 칩 테두리·글자 아래쪽이 잘리지 않게 */
+      padding: 10px 2px 8px;
+      margin: 0 -2px;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .chips > * { flex: 0 0 auto; }
+    /* 좌우로 넘기는 칩 줄은 세로로 늘어나지 않게 고정 */
+    .chip { align-self: center; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       flex: 0 0 auto;
@@ -631,7 +642,13 @@
       border: none;
       cursor: pointer;
       font-family: inherit;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
     }
+    /* 손금 패스 모달 버튼: 좁은 화면에서도 글자가 어색하게 끊기지 않게 */
+    #faceModal .btn { padding: 12px 10px; font-size: 13px; }
     .btn-call { background: var(--sage); color: #fff; }
     .btn-direct { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-proxy { background: var(--gold-soft); color: var(--text); border: 1px solid var(--gold); grid-column: 1 / -1; }
@@ -687,6 +704,85 @@
       padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
+
+    /* 즐겨찾기(♥) · 최근 본 매장 — 회원 DB 없이 이 기기에만 저장 */
+    .fav-toggle {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(247, 239, 225, 0.55);
+      background: rgba(27, 26, 23, 0.55);
+      color: #F7EFE1;
+      font-size: 17px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+    }
+    .fav-toggle.on {
+      background: #FFFDF9;
+      color: var(--discount);
+      border-color: var(--discount);
+    }
+    .revisit {
+      margin: 12px 0 4px;
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .revisit[hidden] { display: none; }
+    .revisit-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+    .revisit-row[hidden] { display: none; }
+    .revisit-label {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .revisit-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+    .revisit-chips::-webkit-scrollbar { display: none; }
+    .rv-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rv-chip:active { transform: scale(0.97); }
+
+    /* 시연(데모) 버튼 안내 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      max-width: min(440px, calc(100vw - 32px));
+      background: rgba(27, 26, 23, 0.94);
+      color: #F7EFE1;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      padding: 11px 15px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      z-index: 200;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .toast[hidden] { display: none; }
     .modal-sheet {
       width: 100%;
       max-width: 480px;
@@ -1139,7 +1235,8 @@
 
     .bunny-panel {
       width: 100%;
-      max-height: min(46vh, 430px);
+      /* 탭·매장 카드를 덜 가리도록 높이를 줄이고, 펼친 만큼 본문도 아래로 밀어 줍니다 */
+      max-height: min(38vh, 380px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       margin: 0;
@@ -1614,8 +1711,8 @@
             <button class="bunny-example" type="button" data-text="근처 마사지">근처 마사지</button>
             <button class="bunny-example" type="button" data-text="강남 스파">강남 스파</button>
             <button class="bunny-example" type="button" data-text="수원 대실">수원 대실</button>
+            <button class="bunny-example" type="button" data-text="24시간 사우나">24시간 사우나</button>
             <button class="bunny-example" type="button" data-text="이발·미용">이발·미용</button>
-            <button class="bunny-example" type="button" data-text="주차 되는 곳">주차 되는 곳</button>
           </div>
           <div class="bunny-controls">
             <button class="bunny-ctl primary" id="bunnyRetry" type="button">🎙 다시 말하기</button>
@@ -1657,7 +1754,7 @@
     </section>
 
     <section class="voice-panel">
-      <div class="chips" id="sectorTabs" style="padding-bottom:8px; margin-bottom:2px; border-bottom:1px dashed var(--border);">
+      <div class="chips" id="sectorTabs" style="padding-bottom:12px; margin-bottom:6px; border-bottom:1px dashed var(--border);">
         <button class="chip selected" type="button" data-sec="all">🌐 전체 상생</button>
         <button class="chip" type="button" data-sec="spa">💆 스파·마사지</button>
         <button class="chip" type="button" data-sec="beauty">💅 네일·뷰티</button>
@@ -1728,6 +1825,17 @@
       </div>
     </section>
 
+    <section class="revisit" id="revisitBar" hidden aria-label="최근 본 매장과 즐겨찾기">
+      <div class="revisit-row" id="favRow" hidden>
+        <span class="revisit-label">♥ 즐겨찾기</span>
+        <div class="revisit-chips" id="favChips"></div>
+      </div>
+      <div class="revisit-row" id="recentRow" hidden>
+        <span class="revisit-label">🕘 최근 본</span>
+        <div class="revisit-chips" id="recentChips"></div>
+      </div>
+    </section>
+
     <div class="sec-head">
       <h2 id="secTitle">실제 영업 매장 리스트</h2>
       <span class="sec-sub" id="countLabel">총 0곳</span>
@@ -1747,7 +1855,7 @@
       상호·주소·전화·좌표는 2026-12-15 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v3.2 · 숙박·대실 카탈로그</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v16 · 숙박·대실 카탈로그</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1761,7 +1869,7 @@
         <button class="btn btn-face-pay" id="faceCheckinBtn" type="button">🖐️ 손금 1초 체크인 · 알림톡 후불</button>
         <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시연 070-5237-0744)</a>
         <a class="btn btn-direct" id="directBtn" href="tel:07052370744">📞 매장 직접 통화</a>
-        <a class="btn btn-proxy" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기</a>
+        <a class="btn btn-proxy" id="aiProxyBtn" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기 (시연)</a>
         <a class="btn btn-claim" id="claimBtn" href="/claim">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
       </div>
       <div class="voice-notice">
@@ -1780,10 +1888,10 @@
   <div class="modal-backdrop" id="faceModal">
     <div class="modal-sheet">
       <div class="detail-head">
-        <div class="detail-title">🖐️ MySun 손금 패스 · 오늘의 손금</div>
+        <div class="detail-title">🖐️ MySun 손금 패스 (시연) · 오늘의 손금</div>
         <button class="close-btn" id="closeFaceModal" type="button">닫기</button>
       </div>
-      <p class="shop-meta">왼손으로 폰을 잡고 오른손 손바닥을 찍으면 오늘의 손금(재미)과 단골 ID가 함께 발급됩니다. 결제는 알림톡 1터치 후불 또는 원터치로 안전하게 처리돼요.</p>
+      <p class="shop-meta">왼손으로 폰을 잡고 오른손 손바닥을 찍으면 오늘의 손금(재미)과 단골 ID가 함께 발급됩니다. <strong>이 화면은 시연입니다</strong> — 실제 생체인증·결제 연동은 아직 없고, 발급되는 ID는 이 기기(브라우저)에만 저장됩니다.</p>
 
       <div class="scan-box" id="scanBox">
         <img id="palmPreview" alt="손바닥 미리보기" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;">
@@ -1792,7 +1900,7 @@
       <input type="file" id="palmFile" accept="image/*" capture="environment" style="display:none;">
 
       <label class="consent-row">
-        <input type="checkbox" id="faceConsent" checked>
+        <input type="checkbox" id="faceConsent" aria-required="true">
         <span><strong>[필수] 생체인식정보(손바닥 특징값) 별도 동의</strong> · 원본 사진은 저장하지 않으며 암호화된 특징값(Palm ID)만 보관·탈퇴 시 즉시 파기합니다.</span>
       </label>
 
@@ -1812,6 +1920,8 @@
       </div>
     </div>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div class="modal-backdrop" id="geoModal">
     <div class="modal-sheet">
@@ -3459,7 +3569,7 @@
         regionLabel: '분당',
         transit: '',
         name: '퓨어스파풋앤바디 분당마사지 판교점',
-        addr: '경기 성남시 분당구 판교로 375 에메트빌딩타운 3층 (301호',
+        addr: '경기 성남시 분당구 판교로 375 에메트빌딩타운 3층 (301호)',
         lat: 37.404159, lng: 127.115343,
         ad: false,
         verified: true,
@@ -4381,7 +4491,7 @@
         regionLabel: '서면·부산진',
         transit: '',
         name: '더아로마',
-        addr: '부산진구 부산',
+        addr: '부산 부산진구 서면 일대 (상세주소는 매장 문의)',
         lat: 35.154547, lng: 129.057245,
         ad: false,
         verified: true,
@@ -4403,7 +4513,7 @@
         regionLabel: '해운대',
         transit: '',
         name: '몽아로마마사지 해운대',
-        addr: '대구 구남로 46 선셋호텔(웨이브타운 4층',
+        addr: '부산 해운대구 구남로 46 선셋호텔 (웨이브타운 4층)',
         lat: 35.160143, lng: 129.161443,
         ad: false,
         verified: true,
@@ -4491,7 +4601,7 @@
         regionLabel: '해운대',
         transit: '',
         name: '스파랜드 센텀',
-        addr: '대구 센텀남대로 35',
+        addr: '부산 해운대구 센텀남대로 35',
         lat: 35.168818, lng: 129.129523,
         ad: false,
         verified: true,
@@ -4579,7 +4689,7 @@
         regionLabel: '해운대',
         transit: '',
         name: '텐타이마사지 부산해운대점',
-        addr: '대구 해운대로570번길 25-1',
+        addr: '부산 해운대구 해운대로570번길 25-1',
         lat: 35.160578, lng: 129.156955,
         ad: false,
         verified: true,
@@ -4601,7 +4711,7 @@
         regionLabel: '해운대',
         transit: '',
         name: '힐스파',
-        addr: '대구 달맞이길117번길 11',
+        addr: '부산 해운대구 달맞이길117번길 11',
         lat: 35.15846, lng: 129.175259,
         ad: false,
         verified: true,
@@ -5283,8 +5393,8 @@
       ["stay-daejeon-03", "daejeon", "대전 유성", "스파타워모텔", "대전 유성구 온천로107번길 40", 36.35584, 127.35088, "010-3133-8300", "모텔", "유성온천역 도보 13분(0.9km)", ""],
       ["stay-daejeon-04", "daejeon", "대전 유성", "자우리호텔 유성점", "대전 유성구 대학로 47-18", 36.35834, 127.34202, "042-822-1278", "모텔", "유성온천역 도보 8분(0.5km)", ""],
       ["stay-daejeon-05", "daejeon", "대전 중구", "만월호텔 대흥점", "대전 중구 대흥로165번길 35", 36.32646, 127.42914, "042-223-6778", "모텔", "대전역 도보 12분(0.8km)", ""],
-      ["stay-gwangju-01", "gwangju", "광주 동구", "L7 충장 바이 롯데호텔", "전남광주통합특별시 동구 천변우로 369", 35.14777, 126.91177, "062-717-1000", "호텔", "충장로 도보 5분(0.3km)", ""],
-      ["stay-gwangju-02", "gwangju", "광주 동구", "티파니무인텔", "전남광주통합특별시 동구 천변우로 401-5", 35.14585, 126.91362, "062-225-0097", "무인텔", "충장로 도보 7분(0.5km)", ""],
+      ["stay-gwangju-01", "gwangju", "광주 동구", "L7 충장 바이 롯데호텔", "광주 동구 천변우로 369", 35.14777, 126.91177, "062-717-1000", "호텔", "충장로 도보 5분(0.3km)", ""],
+      ["stay-gwangju-02", "gwangju", "광주 동구", "티파니무인텔", "광주 동구 천변우로 401-5", 35.14585, 126.91362, "062-225-0097", "무인텔", "충장로 도보 7분(0.5km)", ""],
       ["stay-gwangju-03", "gwangju", "광주 서구", "더블유라운지호텔", "광주 서구 상무중앙로38번길 20", 35.14995, 126.85076, "062-384-7766", "모텔", "상무역 도보 6분(0.4km)", ""],
       ["stay-gwangju-04", "gwangju", "광주 서구", "호텔더아라보다 화정점", "광주 서구 내방로343번길 7", 35.15809, 126.87799, "062-351-9000", "모텔", "광주종합버스터미널 도보 6분(0.4km)", ""],
     ];
@@ -5450,6 +5560,12 @@
 
     const PARTICLES = ['에서', '에게', '에는', '으로', '로', '에', '의', '은', '는', '만', '좀', '추천', '보여줘', '찾아줘'];
 
+    /* ── 검색어 해석 규칙: 본문 검색창 · 조건 칩 · 비서가 같은 규칙을 씁니다 ──
+       일반명사·군말(곳, 되는, 시설 등)은 검색 조건이 아니므로 버리고,
+       '근처·주변'은 거리 기준으로 해석합니다. */
+    const SEARCH_STOPWORD_RE = /^(시설|업소|업체|매장|가게|곳|군데|데|거|것|것들|좀|있는|있어|있는지|되는|되는데|되|된|가능|가능한|원하는|좋은|괜찮은|해줘|해|주세요|부탁해|추천|추천해|알려줘|알려|보여줘|보여|찾아줘|찾아|검색|검색해|같은|중에|중에서|혹시|그냥|여기|근처|주변|가까운|가까이|현재|위치|내|나|우리|어디|아무|으로|에서|부터|까지|이랑|하고|랑|열어|열|줘|줘요|줄래|볼래|골라|골라줘|말해|말해줘|해봐|보자|이|그|저|만|더|좀더)$/;
+    const SEARCH_NEAR_RE = /(내\s*주변|내주변|주변|근처|가까운|가까이|현재\s*위치|현재위치|내\s*위치|내위치|여기|이\s*근처)/;
+
     function tokenVariants(token) {
       const out = [token];
       PARTICLES.forEach(p => {
@@ -5458,13 +5574,15 @@
       return out;
     }
 
-    /* 검색어를 공백 단위 토큰으로 쪼갭니다. ("강남 아로마" → ['강남','아로마']) */
+    /* 검색어를 공백 단위 토큰으로 쪼갭니다. ("강남 아로마" → ['강남','아로마'])
+       '주차 되는 곳'처럼 군말이 섞인 말도 '주차'만 조건으로 남겨 비서·칩과 결과가 같아집니다. */
     function tokenize(query) {
       return String(query == null ? '' : query)
         .toLowerCase()
         .split(/[\s,·\/]+/)
         .map(t => t.replace(/^["'“”]+|["'“”?!.]+$/g, '').trim())
-        .filter(Boolean);
+        .filter(Boolean)
+        .filter(t => !SEARCH_STOPWORD_RE.test(t));
     }
 
     /* 토큰 하나가 이 매장 어디에든 걸리면 true — 여러 토큰은 전부(AND) 만족해야 합니다. */
@@ -5489,9 +5607,9 @@
       if (/^(발마사지|족욕|발관리)$/.test(t)) return /발마사지|족욕|발 관리/.test(text);
       if (/^(이발|미용|미용실|헤어|이용원)$/.test(t)) return /이발|미용|이용/.test(text);
       if (/^(네일|뷰티|피부|피부관리)$/.test(t)) return /네일|뷰티|피부/.test(text);
-      if (/^(스파|spa)$/.test(t)) return /스파|spa/.test(text);
+      if (/^(스파|spa)$/.test(t)) return shop.sector === 'spa' || /스파|spa/.test(text);
       if (/^(대리|대리운전|안심대리)$/.test(t)) return text.includes('대리');
-      if (/^(마사지|테라피)$/.test(t)) return /마사지|테라피/.test(text);
+      if (/^(마사지|테라피)$/.test(t)) return shop.sector === 'spa' || /마사지|테라피/.test(text);
       return false;
     }
 
@@ -5566,14 +5684,21 @@
     }
 
     function regionLabelText() {
-      if (state.region === 'near') return `📍 ${hasGeo() && state.userGeo.label ? state.userGeo.label : '내 주변'}`;
+      if (state.region === 'near') {
+        /* 위치를 못 잡았을 때 '내 주변'이라고 숨기지 않고, 전국 기준임을 그대로 밝힙니다. */
+        if (!hasGeo()) return '📍 내 주변(위치 미허용 · 전국 기준)';
+        return `📍 ${state.userGeo.label ? state.userGeo.label : '내 주변'}`;
+      }
       if (state.region === 'all') return '🌐 전국';
       const found = CATALOG.find(c => c.key === state.region);
       return found ? found.chip : '🌐 전국';
     }
 
     function regionShortText() {
-      if (state.region === 'near') return hasGeo() && state.userGeo.label ? state.userGeo.label : '내 주변';
+      if (state.region === 'near') {
+        if (!hasGeo()) return '위치 미허용(전국 기준)';
+        return state.userGeo.label ? state.userGeo.label : '내 주변';
+      }
       if (state.region === 'all') return '전국';
       const found = CATALOG.find(c => c.key === state.region);
       return found ? found.label : '전국';
@@ -5594,17 +5719,104 @@
       </div>`;
     }
 
-    /* 매장 상세 카드 → /claim 으로 상호·주소·번호를 넘겨 1분 신청을 돕습니다. */
+    /* 매장 상세 카드 → /claim 으로 상호·주소·지역·업종만 넘겨 1분 신청을 돕습니다.
+       · 전화번호는 주소창(URL)·공유 링크·서버 로그에 평문으로 남을 수 있으므로 넘기지 않습니다.
+         (/claim 에서 사장님이 직접 휴대폰 번호를 적습니다) */
     function claimHref(shop) {
       const q = new URLSearchParams();
       if (shop && shop.id) q.set('shop', shop.id);
       if (shop && shop.name) q.set('name', shop.name);
       if (shop && shop.addr) q.set('addr', shop.addr);
       if (shop && (shop.regionLabel || shop.area)) q.set('region', shop.regionLabel || shop.area);
-      if (shop && shop.phone) q.set('phone', shop.phone);
       if (shop && shop.sector) q.set('sector', shop.sector);
       const qs = q.toString();
       return qs ? `/claim?${qs}` : '/claim';
+    }
+
+    /* ── 재방문 기능: 즐겨찾기(♥) · 최근 본 매장 — 회원 DB 없이 이 기기에만 저장 ── */
+    const FAV_KEY = 'mysunspa_favs_v1';
+    const RECENT_KEY = 'mysunspa_recent_v1';
+    const FAV_MAX = 40;
+    const RECENT_MAX = 8;
+
+    function readIdList(key, max) {
+      try {
+        const raw = localStorage.getItem(key);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter(x => typeof x === 'string').slice(0, max) : [];
+      } catch (e) { return []; }
+    }
+
+    function writeIdList(key, list, max) {
+      try { localStorage.setItem(key, JSON.stringify(list.slice(0, max))); } catch (e) {}
+    }
+
+    function isFav(id) { return readIdList(FAV_KEY, FAV_MAX).indexOf(id) >= 0; }
+
+    function toggleFav(id) {
+      const list = readIdList(FAV_KEY, FAV_MAX);
+      const at = list.indexOf(id);
+      if (at >= 0) list.splice(at, 1); else list.unshift(id);
+      writeIdList(FAV_KEY, list, FAV_MAX);
+      renderCards();
+      renderRevisit();
+      showToast(at >= 0 ? '♡ 즐겨찾기에서 뺐어요.' : '♥ 즐겨찾기에 담았어요. 다음에 바로 열 수 있어요.');
+    }
+
+    function pushRecent(id) {
+      if (!id) return;
+      const list = readIdList(RECENT_KEY, RECENT_MAX).filter(x => x !== id);
+      list.unshift(id);
+      writeIdList(RECENT_KEY, list, RECENT_MAX);
+    }
+
+    function shopById(id) {
+      const plain = SHOPS.find(s => s.id === id);
+      return plain ? plain : null;
+    }
+
+    /* 상단에 '♥ 즐겨찾기 · 🕘 최근 본' 줄을 그립니다. 둘 다 비었으면 영역을 숨깁니다. */
+    function renderRevisit() {
+      const bar = $('revisitBar');
+      if (!bar) return;
+      const favs = readIdList(FAV_KEY, FAV_MAX).map(shopById).filter(Boolean);
+      const favIds = favs.map(s => s.id);
+      const recents = readIdList(RECENT_KEY, RECENT_MAX).map(shopById).filter(Boolean)
+        .filter(s => favIds.indexOf(s.id) < 0);
+
+      const fillRow = (rowId, chipsId, list) => {
+        const row = $(rowId);
+        const chips = $(chipsId);
+        if (!row || !chips) return;
+        row.hidden = !list.length;
+        chips.innerHTML = '';
+        list.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rv-chip';
+          btn.textContent = s.name;
+          btn.addEventListener('click', () => {
+            const idx = state.visible.findIndex(v => v.id === s.id);
+            openDetail(decorate(s), idx >= 0 ? idx + 1 : null);
+          });
+          chips.appendChild(btn);
+        });
+      };
+
+      fillRow('favRow', 'favChips', favs);
+      fillRow('recentRow', 'recentChips', recents);
+      bar.hidden = !(favs.length || recents.length);
+    }
+
+    /* 시연(데모) 버튼·저장 알림용 토스트 */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
     }
 
     function renderCards() {
@@ -5637,6 +5849,7 @@
             ${s.verified
               ? '<div class="live-badge">☎ 전화 예약</div>'
               : `<div class="live-badge">지금 <span>${freeCount}방</span> 가능</div>`}
+            <button class="fav-toggle ${isFav(s.id) ? 'on' : ''}" type="button" data-fav="${s.id}" aria-pressed="${isFav(s.id)}" aria-label="${s.name} 즐겨찾기">${isFav(s.id) ? '♥' : '♡'}</button>
           </div>
           <div class="shop-body">
             <div class="shop-top">
@@ -5661,8 +5874,22 @@
         card.addEventListener('click', () => openDetail(s, num));
         const claimEl = card.querySelector('.claim-link');
         if (claimEl) claimEl.addEventListener('click', (e) => e.stopPropagation());
+        const favBtn = card.querySelector('.fav-toggle');
+        if (favBtn) favBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFav(s.id); });
         wrap.appendChild(card);
       });
+    }
+
+    /* 목록·지역 칩·업종 칩·조건 칩·'지금 N곳' 카운터가 모두 같은 계산을 쓰도록 한 곳에 모읍니다.
+       → 지금 보고 있는 조건(지역·업종·검색어) 위에서 그 칩을 골랐을 때의 실제 결과 수 */
+    function countWith(overrides) {
+      const o = overrides || {};
+      return baseList({
+        tokens: o.tokens !== undefined ? o.tokens : tokenize(state.query),
+        region: o.region !== undefined ? o.region : state.region,
+        sector: o.sector !== undefined ? o.sector : state.sector,
+        area: o.area !== undefined ? o.area : state.areaFocus
+      }).length;
     }
 
     function updateRegionBar() {
@@ -5670,8 +5897,9 @@
       if (!bar) return;
       const counts = {};
       CATALOG.forEach(c => {
-        if (c.key === 'near') counts.near = hasGeo() ? baseList({ region: 'near' }).length : null;
-        else counts[c.key] = baseList({ region: c.key }).length;
+        /* 내 주변은 위치를 모를 때 숫자를 약속하지 않습니다(전국 수치를 '내 주변'으로 오해하지 않게) */
+        if (c.key === 'near') counts.near = hasGeo() ? countWith({ region: 'near' }) : null;
+        else counts[c.key] = countWith({ region: c.key });
       });
       bar.querySelectorAll('.chip').forEach(btn => {
         const key = btn.dataset.region;
@@ -5689,7 +5917,7 @@
         if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
         let span = btn.querySelector('.chip-count');
         if (!span) { span = document.createElement('span'); span.className = 'chip-count'; btn.appendChild(span); }
-        const n = baseList({ sector: btn.dataset.sec }).length;
+        const n = countWith({ sector: btn.dataset.sec });
         span.textContent = `(${n})`;
         btn.classList.toggle('is-empty', n === 0);
       });
@@ -5699,7 +5927,7 @@
         if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
         let span = btn.querySelector('.chip-count');
         if (!span) { span = document.createElement('span'); span.className = 'chip-count'; btn.appendChild(span); }
-        const n = baseList({ tokens: tokenize(q) }).length;
+        const n = countWith({ tokens: tokenize(q) });
         span.textContent = `(${n})`;
         btn.classList.toggle('is-empty', n === 0);
       });
@@ -5801,11 +6029,14 @@
       state.selectedShopId = shop.id;
       localStorage.setItem('selected_shop_id', shop.id);
       localStorage.setItem('selected_shop_name', shop.name);
+      pushRecent(shop.id);
       renderCards();
+      renderRevisit();
 
+      const head = num ? `${num}번 · ` : '';
       $('detailTitle').textContent = shop.discountPct > 0
-        ? `${num}번 · ${shop.name} (${shop.discountPct}% 할인)`
-        : `${num}번 · ${shop.name}`;
+        ? `${head}${shop.name} (${shop.discountPct}% 할인)`
+        : `${head}${shop.name}`;
       $('detailMeta').textContent = `${shop.addr} · ☎ ${shop.phone || '전화번호 미확인'} · ${shop.course}${shop.price != null ? ` (${shop.price.toLocaleString()}원)` : ' (가격 매장 문의)'}`;
 
       const shopTel = shop.phone ? `tel:${shop.phone.replace(/[^0-9]/g, '')}` : 'tel:07052370744';
@@ -5877,12 +6108,22 @@
       if (input) input.value = '';
     }
 
-    /* 검색어 적용 — 지금 섹터에서 0곳이면 전체 업종으로 한 번 넓혀 봅니다. */
+    /* 검색어 적용 — 지금 섹터에서 0곳이면 전체 업종으로 한 번 넓혀 봅니다.
+       · '주차 되는 곳'처럼 군말이 섞인 말은 tokenize가 걸러 비서·칩과 같은 결과를 냅니다.
+       · '근처·주변'이 들어오면 내 주변(거리순)으로 바꿉니다. 위치를 모르면 전국 기준임을 숨기지 않습니다. */
     function applyQuery(raw) {
       const q = String(raw == null ? '' : raw).trim();
       const prevSector = state.sector;
+      const askedNear = SEARCH_NEAR_RE.test(q.toLowerCase());
       state.query = q;
       $('voiceInput').value = q;
+
+      if (askedNear && state.region !== 'near') {
+        state.areaFocus = null;
+        state.region = 'near';
+        state.regionManual = false;
+        if (!hasGeo()) requestLiveGeoAndSearch({ forNear: true, silentOnFail: true });
+      }
 
       filterShops();
       let switched = false;
@@ -5891,7 +6132,7 @@
         filterShops();
         switched = true;
       }
-      return { q, switched, prevSector, count: state.visible.length };
+      return { q, switched, prevSector, count: state.visible.length, nearAsked: askedNear };
     }
 
     function runVoiceQuery(raw) {
@@ -5914,6 +6155,8 @@
       const scope = regionLabelText();
       if (res.q && res.count === 0) {
         $('replyText').innerHTML = `<strong>${scope}</strong>에서 <strong>"${res.q}"</strong> 매장을 못 찾았어요. 아래 <strong>🌐 전국에서 다시 찾기</strong>를 누르면 한 번에 넓혀 드려요.`;
+      } else if (res.nearAsked && !hasGeo()) {
+        $('replyText').innerHTML = `위치 권한이 꺼져 있어 <strong>'근처'</strong>로 좁히지 못했어요. <strong>전국 기준</strong>으로 <strong>"${res.q}"</strong> ${res.count}곳을 보여드려요. 위치를 허용하면 가까운 순으로 다시 찾아 드릴게요.`;
       } else if (res.q && res.switched) {
         $('replyText').innerHTML = `${regionLabelText()} 전체 업종에서 <strong>'${res.q}'</strong> 매장 ${res.count}곳을 찾았어요!`;
       } else if (res.q) {
@@ -6007,6 +6250,15 @@
     });
 
     $('resetBtn').addEventListener('click', resetAll);
+
+    /* 시연(데모) 전용 버튼: `prompt:` 링크는 그냥 누르면 아무 반응이 없어 고장으로 보입니다.
+       실제 연동이 아직 없다는 것을 그 자리에서 솔직하게 알려 줍니다. */
+    document.querySelectorAll('a[href^="prompt:"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('🧪 시연 버튼입니다 · AI 대리 예약 연동은 준비 중이에요. 지금은 매장 전화로 바로 예약할 수 있어요.');
+      });
+    });
 
     /* 좌표 → 익숙한 동네 이름 (거리 계산·표시용)
        - 서울은 25개 구, 전국은 주요 시·군 중심 좌표로 먼저 붙이고,
@@ -6301,6 +6553,8 @@
       /* GPS 좌표면 실제 시·구·동 이름을 비동기로 보강합니다(실패해도 위 label 그대로). */
       if (geoSource === 'gps') refreshGeoLabel(lat, lng);
       $('geoModal').classList.remove('open');
+      /* GPS로 위치를 잡았으니 다음부터는 안내모달을 다시 띄우지 않아도 됩니다. */
+      if (geoSource === 'gps') setGeoModalDismissed(false);
       if (opts.keepRegion) {
         filterShops();
         updateGeoBtn();
@@ -6318,6 +6572,19 @@
       if (err && err.code === 1) return 'denied';
       if (err && err.code === 3) return 'timeout';
       return 'unavailable';
+    }
+
+    /* 위치 안내 모달은 사용자가 한 번 닫으면 기억합니다(온보딩·목록을 매번 가리지 않게).
+       상단 📍 위치 버튼을 누르면 언제든 다시 요청·안내됩니다. */
+    const GEO_MODAL_DISMISS_KEY = 'mysunspa_geo_modal_dismissed_v1';
+    function geoModalDismissed() {
+      try { return localStorage.getItem(GEO_MODAL_DISMISS_KEY) === '1'; } catch (e) { return false; }
+    }
+    function setGeoModalDismissed(flag) {
+      try {
+        if (flag) localStorage.setItem(GEO_MODAL_DISMISS_KEY, '1');
+        else localStorage.removeItem(GEO_MODAL_DISMISS_KEY);
+      } catch (e) {}
     }
 
     /* 자동 위치 동기화가 실패했을 때만 기존 🌐 전국 전체로 안전하게 폴백합니다. */
@@ -6360,6 +6627,8 @@
     function handleAutoGeoFail(kind) {
       if (state.regionManual) { updateGeoBtn(); return; }
       fallbackNationAfterGeoFail(kind);
+      /* 이미 닫아 둔 안내모달은 다시 띄우지 않습니다. 상단 위치 버튼으로 다시 열 수 있습니다. */
+      if (geoModalDismissed()) return;
       openGeoPermissionModal(kind);
     }
 
@@ -6441,6 +6710,7 @@
        전국 상태에서 누르면 위치 권한을 다시 요청하고, 내 주변/지역 상태에서 누르면 사용자가 고른 전국 보기로 전환합니다. */
     $('geoBtn').addEventListener('click', () => {
       if (state.region === 'all') { enterNearMode(); return; }
+      if (state.region === 'near') { requestLiveGeoAndSearch({ forNear: true }); return; }
       state.areaFocus = null;
       state.regionManual = true;
       state.region = 'all';
@@ -6454,6 +6724,7 @@
       state.regionManual = true;
       state.region = 'all';
       $('geoModal').classList.remove('open');
+      setGeoModalDismissed(true);
       filterShops();
       updateGeoBtn();
       announceRegion();
@@ -6461,9 +6732,11 @@
     $('closeGeoModal').addEventListener('click', () => {
       state.regionManual = true;
       $('geoModal').classList.remove('open');
+      setGeoModalDismissed(true);
     });
     document.querySelectorAll('.geo-pick').forEach(btn => {
       btn.addEventListener('click', () => {
+        setGeoModalDismissed(true);
         applyCustomGeo(Number(btn.dataset.lat), Number(btn.dataset.lng), btn.dataset.label, 'manual');
       });
     });
@@ -6538,12 +6811,12 @@
 
     function syncFaceBar() {
       if (faceState.id) {
-        $('faceBarTitle').textContent = `🖐️ 손금 패스 인증됨 · ${faceState.id}`;
-        $('faceBarSub').textContent = `${faceState.payMethod} · 단골 방문 ${faceState.visits}회`;
+        $('faceBarTitle').textContent = `🖐️ 손금 패스(시연) 인증됨 · ${faceState.id}`;
+        $('faceBarSub').textContent = `${faceState.payMethod} · 단골 방문 ${faceState.visits}회 (이 기기에만 저장)`;
         $('openFaceModal').textContent = '오늘의 손금';
       } else {
-        $('faceBarTitle').textContent = '🖐️ MySun 손금 패스 · 미등록';
-        $('faceBarSub').textContent = '오늘의 손금 보고 단골 ID 발급 → 전 업종 1초 체크인·알림톡 후불';
+        $('faceBarTitle').textContent = '🖐️ MySun 손금 패스 · 미등록 (시연)';
+        $('faceBarSub').textContent = '오늘의 손금 보기 → 단골 ID 발급 (시연 기능)';
         $('openFaceModal').textContent = '손금 패스 등록';
       }
     }
@@ -6553,7 +6826,7 @@
       if (faceState.id) {
         $('scanStatus').innerHTML = `인증 완료<br>${faceState.id}`;
         $('faceResult').classList.add('show');
-        $('faceResult').innerHTML = `<strong>🔮 오늘의 손금</strong><br>${faceState.fortune}<br><br><strong>연동 결제:</strong> ${faceState.payMethod}<br>아래 버튼을 누르면 맞춤 할인 매장으로 바로 이동합니다.`;
+        $('faceResult').innerHTML = `<strong>🔮 오늘의 손금 (시연)</strong><br>${faceState.fortune}<br><br><strong>선택된 결제(시연):</strong> ${faceState.payMethod}<br>실제 인증·결제 연동은 아직 준비 중입니다. 아래 버튼을 누르면 할인 매장 목록으로 이동합니다.`;
         $('faceNextActions').style.display = 'grid';
       }
     });
@@ -6587,7 +6860,7 @@
         localStorage.setItem('mysun_palm_fortune', faceState.fortune);
         $('scanStatus').innerHTML = `발급 완료<br>${faceState.id}`;
         $('faceResult').classList.add('show');
-        $('faceResult').innerHTML = `<strong>✅ 손금 패스 발급 완료 (${faceState.id})</strong><br>🔮 <strong>오늘의 손금:</strong> ${faceState.fortune}<br>연동 수단: ${faceState.payMethod} (원본 사진 미저장)`;
+        $('faceResult').innerHTML = `<strong>✅ 손금 패스 발급 완료 (시연) · ${faceState.id}</strong><br>🔮 <strong>오늘의 손금:</strong> ${faceState.fortune}<br>선택된 결제(시연): ${faceState.payMethod} · 원본 사진 미저장 · 이 기기에만 저장`;
         $('faceNextActions').style.display = 'grid';
         syncFaceBar();
       }, 650);
@@ -6645,7 +6918,7 @@
       faceState.visits += 1;
       localStorage.setItem('mysun_palm_visits', String(faceState.visits));
       syncFaceBar();
-      $('holdNote').innerHTML = `✅ <strong>손금 패스(${faceState.id}) 1초 체크인 완료!</strong> (${faceState.visits}회차)`;
+      $('holdNote').innerHTML = `✅ <strong>손금 패스(${faceState.id}) 1초 체크인 완료(시연)!</strong> (${faceState.visits}회차)`;
       const rec = $('checkoutReceipt');
       rec.classList.add('show');
       rec.innerHTML = `<strong>📩 다음 단계: 이용 완료 → 알림톡 1터치 후불결제</strong><br>· 매장/방: ${roomLabel}<br>· 결제 예정: ${faceState.payMethod} (재방문 수수료 0원)<br>· 🎁 <strong>릴레이 쿠폰(시연):</strong> 옆 동네 제휴 매장 2,000원 할인권이 적립된 것으로 표시됩니다.<br>· 📊 사장님 <strong>마이선 초간편 ERP</strong> 장부에 자동 기장 대기 중`;
@@ -6877,6 +7150,28 @@
         };
       } catch (e) { return null; }
     })();
+
+    /* 온보딩에서 고른 동네를 기본 검색 범위로 유지합니다.
+       (앱을 다시 열 때마다 전국으로 튀어 처음부터 다시 고르게 되는 문제를 없앱니다.
+        사용자가 지역 칩을 직접 누르면 그 선택이 우선합니다.) */
+    function applySavedHoodDefault() {
+      if (!bunnyProfile || !bunnyProfile.hoodKey || bunnyProfile.hoodKey === 'near') return false;
+      if (state.regionManual) return false;
+      const hood = bunnyHoodByKey(bunnyProfile.hoodKey);
+      if (!hood || !hood.region || hood.region === 'near') return false;
+      state.region = hood.region;
+      state.areaFocus = hood.area || null;
+      state.regionManual = true;   // 자동 GPS가 다시 덮어쓰지 않게
+      updateGeoBtn();
+      return true;
+    }
+
+    /* 저장된 동네가 있으면 첫 화면부터 그 동네로 보여 줍니다. */
+    if (applySavedHoodDefault()) {
+      filterShops();
+      announceRegion();
+    }
+
     function bunnyNick() {
       return bunnyProfile && bunnyProfile.nick ? bunnyProfile.nick : '';
     }
@@ -7308,9 +7603,10 @@
     }
 
     /* '근처·주변·가까운' 같은 말은 지역명보다 먼저 — 이름 붙은 동네가 없으면 무조건 현재 GPS 기준 */
-    const BUNNY_NEAR_RE = /(내\s*주변|내주변|주변|근처|가까운|가까이|현재\s*위치|현재위치|내\s*위치|내위치|여기|이\s*근처)/;
-    /* 검색어를 망가뜨리는 일반명사·군말은 검색 토큰에서 뺍니다(예: “근처 모텔 숙박 시설”의 “시설”) */
-    const BUNNY_STOPWORD_RE = /^(시설|업소|업체|매장|가게|곳|군데|데|거|것|것들|좀|있는|있어|있는지|되는|되는데|되|된|가능|가능한|원하는|좋은|괜찮은|해줘|해|주세요|부탁해|추천|추천해|알려줘|알려|보여줘|보여|찾아줘|찾아|검색|검색해|같은|중에|중에서|혹시|그냥|여기|근처|주변|가까운|가까이|현재|위치|내|나|우리|어디|아무|으로|에서|부터|까지|이랑|하고|랑|열어|열|줘|줘요|줄래|볼래|골라|골라줘|말해|말해줘|해봐|보자|이|그|저|만|더|좀더)$/;
+    const BUNNY_NEAR_RE = SEARCH_NEAR_RE;
+    /* 검색어를 망가뜨리는 일반명사·군말은 검색 토큰에서 뺍니다(예: “근처 모텔 숙박 시설”의 “시설”)
+       — 본문 검색창(tokenize)과 같은 목록을 사용해 결과가 어긋나지 않게 합니다. */
+    const BUNNY_STOPWORD_RE = SEARCH_STOPWORD_RE;
     function bunnyDropStopwords(tokens) {
       return (tokens || []).filter(t => {
         const w = String(t == null ? '' : t).trim();
@@ -7351,8 +7647,13 @@
 
       const sec = bunnyDetectSector(norm);
       if (sec) {
-        out.sector = sec.sector;
-        out.sectorLabel = BUNNY_SECTOR_SHORT[sec.sector] || '';
+        /* 구체적인 조건어(모텔·대실·네일·아로마…)가 같이 들어 있으면 그 토큰만으로 충분히 좁혀지므로
+           업종을 강제로 묶지 않습니다 — 본문 검색창·조건 칩과 같은 결과가 나오게.
+           '숙박'·'스파'처럼 토큰이 없는 말일 때만 업종으로 묶습니다. */
+        if (!sec.tokens.length) {
+          out.sector = sec.sector;
+          out.sectorLabel = BUNNY_SECTOR_SHORT[sec.sector] || '';
+        }
         sec.tokens.forEach(t => out.tokens.push(t));
       }
 
@@ -7381,6 +7682,8 @@
 
     function bunnyWhereLabel(p) {
       if (p.near) {
+        /* 위치를 못 잡았으면 '근처'라고 부르지 않고, 전국 기준임을 그대로 밝힙니다. */
+        if (!hasGeo()) return '위치 미허용(전국 기준)';
         const lbl = hasGeo() ? String(state.userGeo.label || '') : '';
         return (lbl && lbl !== '내 현재 위치') ? lbl : '내 주변';
       }
@@ -7394,16 +7697,20 @@
 
     function bunnyApplyParsed(p) {
       clearChipSelection();
-      state.areaFocus = p.area || null;
       if (p.near) {
+        state.areaFocus = null;
         state.region = 'near';
         state.regionManual = false;
+        if (!hasGeo()) requestLiveGeoAndSearch({ forNear: true, silentOnFail: true });
       } else if (p.region) {
+        state.areaFocus = p.area || null;
         state.region = p.region;
         state.regionManual = true;
       } else {
-        state.region = 'all';
-        state.regionManual = true;
+        /* 동네를 말하지 않은 조건은 지금 보고 있는 지역(온보딩에서 고른 동네)을 그대로 둡니다.
+           전국으로 갑자기 넓어지면 방금 고른 동네를 다시 고르게 됩니다. */
+        if (!state.region) state.region = 'all';
+        if (state.region === 'near' && !hasGeo()) requestLiveGeoAndSearch({ forNear: true, silentOnFail: true });
       }
       setSector(p.sector || 'all');
       state.discountOnly = Boolean(p.discountOnly);
@@ -7430,8 +7737,11 @@
       if (!what && p.discountOnly) what = '특가·할인';
       if (!what) what = '매장';
       const count = state.visible.length;
+      const nearUnclear = p.near && !hasGeo();
       let summary;
-      if (p.discountOnly && !shownTokens.length && !p.sector) {
+      if (nearUnclear && count > 0) {
+        summary = `위치 권한이 꺼져 있어 '근처'로 좁히지 못했어요. 전국 기준 ${what} ${count}곳을 보여드려요. 위치를 허용하시면 가까운 순으로 다시 찾아 드릴게요.`;
+      } else if (p.discountOnly && !shownTokens.length && !p.sector) {
         summary = count
           ? `특가·할인 매장이 위로 오게 정렬했어요. 총 ${count}곳이에요!`
           : '지금은 보여드릴 매장이 없어요.';
@@ -7445,6 +7755,9 @@
 
       if (count > 0) {
         $('replyText').innerHTML = `<strong>${bunnyEsc(where)} ${bunnyEsc(what)}</strong> 매장 ${count}곳을 띄웠어요${p.discountOnly ? ' · 할인 센 순 정렬' : ''}.`;
+        if (nearUnclear) {
+          $('replyText').innerHTML = `위치 권한이 꺼져 있어 <strong>'근처'로 좁히지 못했어요.</strong> <strong>전국 기준</strong> ${bunnyEsc(what)} 매장 ${count}곳을 띄웠어요. 위치를 허용하시면 가까운 순으로 다시 찾아 드려요.`;
+        }
       } else {
         $('replyText').innerHTML = `<strong>${bunnyEsc(where)}</strong>에서 <strong>${bunnyEsc(what)}</strong> 매장을 못 찾았어요. 조건을 바꿔 다시 말씀해 주세요.`;
       }
@@ -7656,7 +7969,9 @@
     function bunnySyncSpacer() {
       if (!bunnyBar || !bunnySpacer) return;
       const h = bunnyBar.getBoundingClientRect().height;
-      if (h > 0) bunnySpacer.style.height = Math.ceil(h + 14) + 'px';
+      /* 패널을 펼쳤을 때는 그 높이만큼 본문을 밑으로 밀어 탭·매장 카드를 가리지 않게 합니다. */
+      const panelH = (bunnyPanel && !bunnyPanel.hidden) ? bunnyPanel.getBoundingClientRect().height + 8 : 0;
+      if (h > 0) bunnySpacer.style.height = Math.ceil(h + panelH + 14) + 'px';
     }
     bunnySyncSpacer();
     window.addEventListener('resize', bunnySyncSpacer);
@@ -7704,12 +8019,14 @@
     function bunnyOpenPanel() {
       bunnyPanel.hidden = false;
       bunnySetState(bunnyState);
+      bunnySyncSpacer();
     }
 
     /* 결과 뒤에는 상단 한 줄 바만 남깁니다 — 아래 매장 리스트를 가리지 않게. */
     function bunnyCollapsePanel() {
       bunnyPanel.hidden = true;
       bunnySetState(bunnyState);
+      bunnySyncSpacer();
     }
 
     function bunnyClosePanel() {
