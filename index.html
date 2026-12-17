@@ -7974,7 +7974,7 @@
       if (!bunnyBar || !bunnySpacer) return;
       const h = bunnyBar.getBoundingClientRect().height;
       /* 패널을 펼쳤을 때는 그 높이만큼 본문을 밑으로 밀어 탭·매장 카드를 가리지 않게 합니다. */
-      const panelH = (bunnyPanel && !bunnyPanel.hidden) ? bunnyPanel.getBoundingClientRect().height + 8 : 0;
+      const panelH = (bunnyPanel && !bunnyPanel.hidden) ? bunnyPanel.getBoundingClientRect().height + 16 : 0;
       if (h > 0) bunnySpacer.style.height = Math.ceil(h + panelH + 14) + 'px';
     }
     bunnySyncSpacer();
