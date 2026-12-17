@@ -63,9 +63,10 @@
     .small { font-size: 12.5px; }
     .box { background: var(--sage-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: 13.5px; }
     .box b { color: var(--sage); }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+    table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
     th, td { border: 1px solid var(--border); padding: 8px 9px; text-align: left; vertical-align: top; }
-    th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+    th { background: var(--surface-2); font-weight: 600; width: 30%; }
+td { word-break: keep-all; overflow-wrap: anywhere; }
     .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     a { color: var(--sage); }
     .site-foot { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.8; }
