@@ -4,7 +4,7 @@
  * - 이미지 · 아이콘 · 매니페스트 등 정적 자원: 캐시 우선(cache-first)
  *   → 두 번째 방문부터는 즉시 뜨고, 백그라운드에서 새 파일로 갱신합니다.
  */
-const CACHE = 'mysunspa-v19';
+const CACHE = 'mysunspa-v20';
 const CORE = [
   '/',
   '/index.html',
@@ -15,10 +15,13 @@ const CORE = [
   '/manifest.webmanifest',
   '/banner.webp',
   '/room.webp',
-  '/ph-spa.webp',
-  '/ph-sauna.webp',
-  '/ph-massage.webp',
-  '/ph-nail.webp',
+  /* 자체 무드 이미지: 업종별 대표 1장씩만 미리 받아 두고, 나머지는 화면에 뜰 때 캐시 */
+  '/assets/mood/spa-01.webp',
+  '/assets/mood/spa-02.webp',
+  '/assets/mood/stay-01.webp',
+  '/assets/mood/beauty-01.webp',
+  '/assets/mood/barber-01.webp',
+  '/assets/mood/driver-01.webp',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'
