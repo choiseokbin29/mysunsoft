@@ -7581,6 +7581,8 @@
         if (/네일|패디/.test(norm)) tokens.push('네일');
         else if (/피부/.test(norm)) tokens.push('피부');
         else if (/왁싱/.test(norm)) tokens.push('왁싱');
+        /* '뷰티' 한 마디는 본문 검색과 같은 기준(업종 + 이름·태그)으로 찾습니다. */
+        else if (/뷰티|에스테틱/.test(norm)) tokens.push('뷰티');
         return { sector: 'beauty', tokens };
       }
       if (/(이발|미용실|미용|헤어|바버|이용원)/.test(norm)) return { sector: 'barber', tokens: ['이발'] };
@@ -7591,6 +7593,9 @@
         if (/(타이마사지|타이)/.test(norm) && !/타이어/.test(norm)) tokens.push('타이');
         if (/(스웨디시|스웨디쉬)/.test(norm)) tokens.push('스웨디시');
         if (/(발마사지|족욕|발관리)/.test(norm)) tokens.push('발마사지');
+        /* '스파'·‘마사지’ 같은 업종 총칭어도 본문 검색과 같은 기준으로 찾도록 조건어로 넘깁니다. */
+        if (/(스파|spa)/.test(norm)) tokens.push('스파');
+        if (/마사지/.test(norm)) tokens.push('마사지');
         return { sector: 'spa', tokens };
       }
       return null;
