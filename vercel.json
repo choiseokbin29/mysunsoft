@@ -4,7 +4,10 @@
   "outputDirectory": ".",
   "rewrites": [
     { "source": "/claim", "destination": "/claim/index.html" },
-    { "source": "/claim/", "destination": "/claim/index.html" }
+    { "source": "/claim/", "destination": "/claim/index.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/delete-account", "destination": "/delete-account.html" }
   ],
   "headers": [
     {
