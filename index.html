@@ -722,8 +722,6 @@
       overflow-wrap: anywhere;
       line-height: 1.35;
     }
-    /* 손금 패스 모달 버튼: 좁은 화면에서도 글자가 어색하게 끊기지 않게 */
-    #faceModal .btn { padding: 12px 10px; font-size: 13px; }
     .btn-call { background: var(--sage); color: #fff; }
     .btn-direct { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-proxy { background: var(--gold-soft); color: var(--text); border: 1px solid var(--gold); grid-column: 1 / -1; }
@@ -736,38 +734,6 @@
     .hold-note { margin-top: 10px; font-size: 12px; color: var(--sage); font-weight: 600; }
     .sandbox-note { margin-top: 18px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.5; }
 
-    .face-bar {
-      margin-top: 10px;
-      background: linear-gradient(135deg, #2B2A27 0%, #3E4A3E 100%);
-      color: #F7EFE1;
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: var(--shadow);
-    }
-    .face-bar-info { display: flex; flex-direction: column; gap: 2px; }
-    .face-bar-title { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .face-bar-sub { font-size: 11.5px; color: rgba(247,239,225,0.78); }
-    .face-btn {
-      border: 0;
-      border-radius: 11px;
-      background: var(--gold);
-      color: #1B1A17;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-    .btn-face-pay {
-      background: linear-gradient(135deg, #2B2A27 0%, #4A5A4A 100%);
-      color: #F7EFE1;
-      border: 1.5px solid var(--gold);
-    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -867,58 +833,6 @@
       box-shadow: 0 20px 50px rgba(0,0,0,0.3);
       border: 1px solid var(--border);
     }
-    .scan-box {
-      margin: 12px 0;
-      height: 150px;
-      border-radius: 16px;
-      background: #1B1A17;
-      position: relative;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      color: #F7EFE1;
-    }
-    .scan-box video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.85;
-    }
-    .scan-ring {
-      position: relative;
-      z-index: 2;
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      border: 2.5px dashed var(--gold);
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(27,26,23,0.45);
-      text-align: center;
-      padding: 6px;
-    }
-    .consent-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text);
-      background: var(--bg);
-      padding: 10px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-    }
-    .pay-methods {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
     .pay-opt {
       border: 1.5px solid var(--border);
       background: var(--bg);
@@ -937,18 +851,6 @@
       background: var(--sage-soft);
       color: var(--sage);
     }
-    .face-result {
-      background: var(--sage-soft);
-      border: 1px solid var(--sage);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      margin-top: 10px;
-      display: none;
-    }
-    .face-result.show { display: block; }
-
     /* ── PWA: 홈 화면 앱 설치 ───────────────────────── */
     .install-bar {
       display: flex;
@@ -1822,14 +1724,6 @@
       </div>
     </section>
 
-    <section class="face-bar">
-      <div class="face-bar-info">
-        <div class="face-bar-title" id="faceBarTitle">🖐️ MySun 손금 패스 · 미등록</div>
-        <div class="face-bar-sub" id="faceBarSub">오늘의 손금 보고 단골 ID 발급 → 전 업종 1초 체크인·알림톡 후불</div>
-      </div>
-      <button class="face-btn" id="openFaceModal" type="button">손금 패스 등록</button>
-    </section>
-
     <section class="voice-panel">
       <div class="chips" id="sectorTabs" style="padding-bottom:12px; margin-bottom:6px; border-bottom:1px dashed var(--border);">
         <button class="chip selected" type="button" data-sec="all">🌐 전체 상생</button>
@@ -1931,9 +1825,9 @@
     <p class="data-note">
       상호·주소·전화·좌표는 2026-12-17 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
-      손금 패스·보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
+      보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
       카드의 사진은 <strong>매장 실사가 아닌 자체 제작 대표 이미지</strong>이며, 매장의 실제 시설 사진이 아닙니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v22 · 자체 무드 이미지 50종</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v23 · 자체 무드 이미지 50종</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1944,17 +1838,15 @@
       <div class="shop-meta" id="detailMeta"></div>
       <div class="rooms-grid" id="roomsGrid"></div>
       <div class="actions">
-        <button class="btn btn-face-pay" id="faceCheckinBtn" type="button">🖐️ 손금 1초 체크인 · 알림톡 후불</button>
         <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시연 070-5237-0744)</a>
         <a class="btn btn-direct" id="directBtn" href="tel:07052370744">📞 매장 직접 통화</a>
         <a class="btn btn-proxy" id="aiProxyBtn" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기 (시연)</a>
         <a class="btn btn-claim" id="claimBtn" href="/claim">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
       </div>
       <div class="voice-notice">
-        * 보이스 AI·손금 패스·알림톡 후불은 마이선 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
+        * 보이스 AI 통화는 마이선 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
       </div>
       <div class="hold-note" id="holdNote"></div>
-      <div class="face-result" id="checkoutReceipt" style="margin-top:10px;"></div>
     </section>
 
     <p class="sandbox-note">
@@ -1962,42 +1854,6 @@
     </p>
   </div>
 
-
-  <div class="modal-backdrop" id="faceModal">
-    <div class="modal-sheet">
-      <div class="detail-head">
-        <div class="detail-title">🖐️ MySun 손금 패스 (시연) · 오늘의 손금</div>
-        <button class="close-btn" id="closeFaceModal" type="button">닫기</button>
-      </div>
-      <p class="shop-meta">왼손으로 폰을 잡고 오른손 손바닥을 찍으면 오늘의 손금(재미)과 단골 ID가 함께 발급됩니다. <strong>이 화면은 시연입니다</strong> — 실제 생체인증·결제 연동은 아직 없고, 발급되는 ID는 이 기기(브라우저)에만 저장됩니다.</p>
-
-      <div class="scan-box" id="scanBox">
-        <img id="palmPreview" alt="손바닥 미리보기" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;">
-        <div class="scan-ring" id="scanStatus">손바닥(손금)<br>대기 중</div>
-      </div>
-      <input type="file" id="palmFile" accept="image/*" capture="environment" style="display:none;">
-
-      <label class="consent-row">
-        <input type="checkbox" id="faceConsent" aria-required="true">
-        <span><strong>[필수] 생체인식정보(손바닥 특징값) 별도 동의</strong> · 원본 사진은 저장하지 않으며 암호화된 특징값(Palm ID)만 보관·탈퇴 시 즉시 파기합니다.</span>
-      </label>
-
-      <div class="pay-methods" id="payMethods">
-        <button class="pay-opt active" type="button" data-pay="카카오페이 (알림톡 후불)">💛 카카오페이 후불</button>
-        <button class="pay-opt" type="button" data-pay="토스페이 (원터치)">💙 토스페이</button>
-        <button class="pay-opt" type="button" data-pay="매장 전용 정액권">🎟️ 매장 정액권</button>
-      </div>
-
-      <div class="actions" style="margin-top:0;">
-        <label class="btn btn-call" for="palmFile" style="cursor:pointer;">📸 실제 카메라로 손바닥 찍기</label>
-        <button class="btn btn-soft" id="runFaceEnroll" type="button">⚡ 시연용 바로 발급 (카메라 없이)</button>
-      </div>
-      <div class="face-result" id="faceResult"></div>
-      <div class="actions" id="faceNextActions" style="display:none;margin-top:10px;">
-        <button class="btn btn-face-pay" id="goNextAfterPalm" type="button">👉 맞춤 할인 매장 바로 보기 →</button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -8702,135 +8558,11 @@
       $('detailPanel').classList.remove('open');
     });
 
-    const PALM_FORTUNES = [
-      '재물선·감정선이 또렷한 날! 오늘은 가벼운 아로마 케어 + 릴레이 쿠폰이 행운을 부릅니다.',
-      '활동선이 힘찬 날! 따뜻한 족욕·스웨디시 후 안심대리로 편하게 귀가하시면 딱 좋아요.',
-      '인연선이 밝은 날! 단골 가게에서 기분 전환하고 무료 음원 라운지도 함께 즐겨 보세요.'
-    ];
-
-    const faceState = {
-      id: localStorage.getItem('mysun_palm_id') || '',
-      payMethod: localStorage.getItem('mysun_palm_pay') || '카카오페이 (알림톡 후불)',
-      visits: Number(localStorage.getItem('mysun_palm_visits') || '0'),
-      fortune: localStorage.getItem('mysun_palm_fortune') || PALM_FORTUNES[0]
-    };
-
-    function syncFaceBar() {
-      if (faceState.id) {
-        $('faceBarTitle').textContent = `🖐️ 손금 패스(시연) 인증됨 · ${faceState.id}`;
-        $('faceBarSub').textContent = `${faceState.payMethod} · 단골 방문 ${faceState.visits}회 (이 기기에만 저장)`;
-        $('openFaceModal').textContent = '오늘의 손금';
-      } else {
-        $('faceBarTitle').textContent = '🖐️ MySun 손금 패스 · 미등록 (시연)';
-        $('faceBarSub').textContent = '오늘의 손금 보기 → 단골 ID 발급 (시연 기능)';
-        $('openFaceModal').textContent = '손금 패스 등록';
-      }
-    }
-
-    $('openFaceModal').addEventListener('click', () => {
-      $('faceModal').classList.add('open');
-      if (faceState.id) {
-        $('scanStatus').innerHTML = `인증 완료<br>${faceState.id}`;
-        $('faceResult').classList.add('show');
-        $('faceResult').innerHTML = `<strong>🔮 오늘의 손금 (시연)</strong><br>${faceState.fortune}<br><br><strong>선택된 결제(시연):</strong> ${faceState.payMethod}<br>실제 인증·결제 연동은 아직 준비 중입니다. 아래 버튼을 누르면 할인 매장 목록으로 이동합니다.`;
-        $('faceNextActions').style.display = 'grid';
-      }
+    /* 예전 시연 기능이 기기에 남긴 값 정리 */
+    ['mysun_palm_id', 'mysun_palm_pay', 'mysun_palm_visits', 'mysun_palm_fortune'].forEach((k) => {
+      try { localStorage.removeItem(k); } catch (e) {}
     });
 
-    $('closeFaceModal').addEventListener('click', () => {
-      $('faceModal').classList.remove('open');
-    });
-
-    document.querySelectorAll('.pay-opt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.pay-opt').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        faceState.payMethod = btn.dataset.pay;
-      });
-    });
-
-    function issuePalmPass(customHash) {
-      if (!$('faceConsent').checked) {
-        $('faceResult').classList.add('show');
-        $('faceResult').innerHTML = '<strong>⚠️ 생체인식정보 별도 동의</strong>에 체크하셔야 손금 패스 발급이 진행됩니다.';
-        return;
-      }
-      $('scanStatus').innerHTML = '손바닥 특징값<br>추출 중...';
-      setTimeout(() => {
-        faceState.id = customHash ? ('PALM-' + customHash) : (faceState.id || ('PALM-' + Math.random().toString(16).slice(2, 6).toUpperCase()));
-        faceState.fortune = PALM_FORTUNES[Math.floor(Math.random() * PALM_FORTUNES.length)];
-        faceState.visits = Math.max(1, faceState.visits);
-        localStorage.setItem('mysun_palm_id', faceState.id);
-        localStorage.setItem('mysun_palm_pay', faceState.payMethod);
-        localStorage.setItem('mysun_palm_visits', String(faceState.visits));
-        localStorage.setItem('mysun_palm_fortune', faceState.fortune);
-        $('scanStatus').innerHTML = `발급 완료<br>${faceState.id}`;
-        $('faceResult').classList.add('show');
-        $('faceResult').innerHTML = `<strong>✅ 손금 패스 발급 완료 (시연) · ${faceState.id}</strong><br>🔮 <strong>오늘의 손금:</strong> ${faceState.fortune}<br>선택된 결제(시연): ${faceState.payMethod} · 원본 사진 미저장 · 이 기기에만 저장`;
-        $('faceNextActions').style.display = 'grid';
-        syncFaceBar();
-      }, 650);
-    }
-
-    $('goNextAfterPalm').addEventListener('click', () => {
-      $('faceModal').classList.remove('open');
-      state.discountOnly = true;
-      $('discountCheck').checked = true;
-      filterShops();
-      if (state.visible[0]) {
-        $('replyText').innerHTML = `<strong>🖐️ ${faceState.id}</strong> 인증 완료! 오늘 가장 할인율이 높은 추천 매장 <strong>1번 ${state.visible[0].name}</strong>을 바로 열었어요.`;
-        openDetail(state.visible[0], 1);
-      }
-    });
-
-    $('palmFile').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        $('palmPreview').src = dataUrl;
-        $('palmPreview').style.display = 'block';
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 16;
-          canvas.height = 16;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, 16, 16);
-          const pixels = ctx.getImageData(0, 0, 16, 16).data;
-          let hash = 2166136261;
-          for (let i = 0; i < pixels.length; i += 4) {
-            hash ^= (pixels[i] + pixels[i+1] + pixels[i+2]) & 0xff;
-            hash = Math.imul(hash, 16777619);
-          }
-          const code = ((hash >>> 0).toString(16)).slice(0, 4).toUpperCase().padStart(4, '0');
-          issuePalmPass(code);
-        };
-        img.src = dataUrl;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    $('runFaceEnroll').addEventListener('click', () => issuePalmPass(null));
-
-    $('faceCheckinBtn').addEventListener('click', () => {
-      if (!faceState.id) {
-        $('openFaceModal').click();
-        return;
-      }
-      const shopName = localStorage.getItem('selected_shop_name') || '선택 매장';
-      const roomLabel = localStorage.getItem('selected_room_label') || '바로 가능 좌석/방';
-      faceState.visits += 1;
-      localStorage.setItem('mysun_palm_visits', String(faceState.visits));
-      syncFaceBar();
-      $('holdNote').innerHTML = `✅ <strong>손금 패스(${faceState.id}) 1초 체크인 완료(시연)!</strong> (${faceState.visits}회차)`;
-      const rec = $('checkoutReceipt');
-      rec.classList.add('show');
-      rec.innerHTML = `<strong>📩 다음 단계: 이용 완료 → 알림톡 1터치 후불결제</strong><br>· 매장/방: ${roomLabel}<br>· 결제 예정: ${faceState.payMethod} (재방문 수수료 0원)<br>· 🎁 <strong>릴레이 쿠폰(시연):</strong> 옆 동네 제휴 매장 2,000원 할인권이 적립된 것으로 표시됩니다.<br>· 📊 사장님 <strong>마이선 초간편 ERP</strong> 장부에 자동 기장 대기 중`;
-    });
-
-    syncFaceBar();
     filterShops();
     updateGeoBtn();
     autoLocateOnStartup();
