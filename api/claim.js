@@ -7,6 +7,8 @@
  *   - SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY(또는 SUPABASE_ANON_KEY) 가 있으면 Supabase 테이블에 저장
  *   - RESEND_API_KEY + CLAIM_NOTIFY_EMAIL 이 있으면 담당자에게 메일 발송
  *   - CLAIM_WEBHOOK_URL 이 있으면 그 주소로 JSON 전달(구글 시트·슬랙·노션 등)
+ *     (지금 연결된 Apps Script 웹앱은 한 번 받아 기본 시트 + 백업 시트 + 관리자 메일로 이중 저장합니다)
+ *   - CLAIM_BACKUP_WEBHOOK_URL 이 있으면 예비 웹훅으로도 같은 JSON을 한 번 더 보냅니다(2차 이중화)
  *   - 아무것도 없으면 200 + remoteSaved:false 로 답하고, 접수번호만 발급합니다.
  *     (화면은 이 값을 보고 "이 기기에 보관" 안내를 띄웁니다)
  */
@@ -35,7 +37,8 @@ function config() {
   return {
     supabase: !!(env('SUPABASE_URL') && (env('SUPABASE_SERVICE_ROLE_KEY') || env('SUPABASE_ANON_KEY'))),
     email: !!(env('RESEND_API_KEY') && env('CLAIM_NOTIFY_EMAIL')),
-    webhook: !!env('CLAIM_WEBHOOK_URL')
+    webhook: !!env('CLAIM_WEBHOOK_URL'),
+    backupWebhook: !!env('CLAIM_BACKUP_WEBHOOK_URL')
   };
 }
 
@@ -130,12 +133,12 @@ async function sendEmail(record) {
   return { channel: 'email', ...result };
 }
 
-async function sendWebhook(record) {
-  const result = await postJson(env('CLAIM_WEBHOOK_URL'), {}, {
+async function sendWebhook(record, url, channel) {
+  const result = await postJson(url, {}, {
     type: 'mysunspa.claim',
     record: record
   });
-  return { channel: 'webhook', ...result };
+  return { channel: channel || 'webhook', ...result };
 }
 
 function validate(body) {
@@ -181,8 +184,14 @@ module.exports = async function handler(req, res) {
       ok: true,
       service: 'mysunspa-claim',
       configured: state,
-      remoteReady: state.supabase || state.email || state.webhook,
-      note: state.supabase || state.email || state.webhook
+      remoteReady: state.supabase || state.email || state.webhook || state.backupWebhook,
+      redundancy: {
+        appsScript: state.webhook
+          ? '기본 시트 + 백업 시트 + 관리자 메일(웹훅 1회 호출로 3곳 기록)'
+          : '',
+        backupWebhook: state.backupWebhook ? '예비 웹훅 연결됨' : ''
+      },
+      note: state.supabase || state.email || state.webhook || state.backupWebhook
         ? '원격 접수가 켜져 있습니다.'
         : '원격 저장 경로가 아직 없습니다. SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY/CLAIM_NOTIFY_EMAIL, CLAIM_WEBHOOK_URL 중 하나를 Vercel 환경변수로 넣으면 켜집니다.'
     }));
@@ -223,7 +232,8 @@ module.exports = async function handler(req, res) {
   const attempts = [];
   if (state.supabase) attempts.push(await saveToSupabase(record));
   if (state.email) attempts.push(await sendEmail(record));
-  if (state.webhook) attempts.push(await sendWebhook(record));
+  if (state.webhook) attempts.push(await sendWebhook(record, env('CLAIM_WEBHOOK_URL'), 'webhook'));
+  if (state.backupWebhook) attempts.push(await sendWebhook(record, env('CLAIM_BACKUP_WEBHOOK_URL'), 'backup-webhook'));
 
   const delivered = attempts.filter((a) => a.ok);
   const remoteSaved = delivered.length > 0;

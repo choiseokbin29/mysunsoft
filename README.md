@@ -119,7 +119,8 @@ npx vercel --prod
 | --- | --- |
 | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`(또는 `SUPABASE_ANON_KEY`) | Supabase 테이블에 접수 저장 (기본 `claim_requests`, `SUPABASE_CLAIM_TABLE` 로 변경) |
 | `RESEND_API_KEY` + `CLAIM_NOTIFY_EMAIL` | 접수 내용을 담당자 메일로 발송 (`CLAIM_FROM_EMAIL` 로 발신 주소 지정) |
-| `CLAIM_WEBHOOK_URL` | 구글 시트·슬랙·노션 등으로 JSON 전달 |
+| `CLAIM_WEBHOOK_URL` | 구글 시트·슬랙·노션 등으로 JSON 전달 (현재는 Apps Script 웹앱 — 한 번 받아 **기본 시트 + 백업 시트 + 관리자 메일**로 이중 저장) |
+| `CLAIM_BACKUP_WEBHOOK_URL` | (선택) 예비 웹훅 — 기본 웹훅과 함께 한 번 더 전송해 2차 이중화 |
 
 위 값이 **하나도 없으면** 접수 API는 `remoteSaved:false` 로 답하고, 화면은 `접수번호 발급 · 이 기기(브라우저)에 보관`으로 안내합니다(서버에 저장된 것처럼 표시하지 않음).
 환경변수를 넣고 다시 배포하면 같은 화면이 그대로 원격 접수로 바뀝니다.
