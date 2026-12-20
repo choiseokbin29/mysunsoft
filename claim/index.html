@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>사장님 무료 입점 신청 · 마이선스파 | 입점비 0원</title>
-  <meta name="description" content="매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 놓치는 전화는 사장님 목소리 AI가 24시간 대신 받습니다. 1분이면 끝나는 마이선스파 사장님 무료 입점 신청.">
+  <meta name="description" content="매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 1분이면 끝나는 마이선스파 사장님 무료 입점 신청. 070 AI 전화응대 무료 체험도 신청받습니다(시험 운영).">
   <meta name="theme-color" content="#1a1815">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://mysunspa.vercel.app/claim">
@@ -13,16 +13,29 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="og:url" content="https://mysunspa.vercel.app/claim">
   <meta property="og:title" content="사장님 무료 입점 신청 · 마이선스파 | 입점비 0원">
-  <meta property="og:description" content="매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 놓치는 전화는 사장님 목소리 AI가 24시간 대신 받습니다. 1분이면 끝나는 사장님 무료 입점 신청.">
+  <meta property="og:description" content="매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 1분이면 끝나는 마이선스파 사장님 무료 입점 신청. 070 AI 전화응대 무료 체험도 신청받습니다(시험 운영).">
   <meta property="og:image" content="https://mysunspa.vercel.app/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="마이선스파 — 말로 찾는 동네 스파·마사지·숙박">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="사장님 무료 입점 신청 · 마이선스파">
-  <meta name="twitter:description" content="매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 1분이면 끝나는 사장님 무료 입점 신청.">
+  <meta name="twitter:title" content="사장님 무료 입점 신청 · 마이선스파 | 입점비 0원">
+  <meta name="twitter:description" content="매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 1분이면 끝나는 마이선스파 사장님 무료 입점 신청. 070 AI 전화응대 무료 체험도 신청받습니다.">
   <meta name="twitter:image" content="https://mysunspa.vercel.app/og-image.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://mysunspa.vercel.app/claim#webpage",
+    "name": "사장님 무료 입점 신청 · 마이선스파",
+    "url": "https://mysunspa.vercel.app/claim",
+    "description": "매장 정보 등록·검색 노출·예약 문의 접수까지 0원. 1분이면 끝나는 마이선스파 사장님 무료 입점 신청.",
+    "inLanguage": "ko-KR",
+    "isPartOf": { "@id": "https://mysunspa.vercel.app/#website" },
+    "about": { "@id": "https://mysunspa.vercel.app/#organization" }
+  }
+  </script>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
   <style>
@@ -154,7 +167,7 @@
       padding: 5px 10px;
     }
 
-    /* ── 070 AI 바로 테스트 ── */
+    /* ── 070 AI 전화응대 체험 안내 ── */
     .calltest {
       background: radial-gradient(125% 125% at 10% 0%, #24554A 0%, #17362E 46%, #142C25 100%);
       border: 1px solid rgba(232, 196, 122, 0.45);
@@ -219,6 +232,10 @@
       text-decoration: none;
       text-align: center;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      border: 0;
+      width: 100%;
+      font-family: inherit;
+      cursor: pointer;
     }
     .ct-call:active { transform: translateY(1px); }
     .ct-num {
@@ -383,6 +400,17 @@
     .plan input { margin: 3px 0 0; accent-color: var(--sage); width: 17px; height: 17px; flex: 0 0 auto; }
     .plan-title { display: block; font-size: 13.5px; font-weight: 800; }
     .plan-title b { color: var(--sage); }
+    .plan-title .opt {
+      display: inline-block;
+      vertical-align: middle;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin-left: 4px;
+    }
     .plan-desc { display: block; font-size: 11.5px; line-height: 1.55; color: var(--muted); margin-top: 3px; }
     .plan:has(input:checked) { border-color: var(--sage); background: var(--sage-soft); }
 
@@ -628,24 +656,24 @@
       <div class="mini-chips">
         <span>💸 입점 0원</span>
         <span>💳 카드 등록 없음</span>
-        <span>📞 AI 24시간 응대</span>
+        <span>📞 070 AI 체험 신청</span>
         <span>⏱ 1분</span>
       </div>
     </section>
 
     <section class="calltest" id="aiCall">
-      <span class="ct-tag">📞 지금 바로 통화로 확인</span>
-      <h2>사장님 대신 <b>AI가 24시간</b><br>전화를 받습니다</h2>
-      <p class="ct-lead">아래 번호로 지금 걸어 보시면 실제 응대를 그대로 들어 보실 수 있습니다.</p>
+      <span class="ct-tag">📞 070 AI 전화응대 · 무료 체험 신청</span>
+      <h2>사장님 대신 <b>AI가 전화를 받는</b><br>070 체험을 신청받습니다</h2>
+      <p class="ct-lead">070 AI 전화응대는 지금 <b>시험 운영(체험)</b> 단계입니다. 아래 희망 플랜에서 <b>070 AI 전화응대 무료 체험</b>을 골라 신청하시면, 체험 기간과 사용 방법을 담당자가 적어 주신 번호로 안내드립니다.</p>
       <ul class="ct-list">
-        <li><span class="i">🌙</span><span>사장님·직원분이 <b>24시간 전화 대기</b>하지 않아도, AI가 24시간 전화를 받아 <b>예약 문의를 접수하고 담당자에게 바로 연결</b>해 드립니다.</span></li>
-        <li><span class="i">🎙️</span><span><b>사장님 목소리를 직접 녹음·복제</b>해, 사장님보다 더 부드럽고 감성적인 말투로 24시간 응대합니다.</span></li>
+        <li><span class="i">🌙</span><span>사장님·직원분이 <b>24시간 전화 대기</b>하지 않아도, AI가 전화를 먼저 받아 <b>예약 문의를 접수하고 담당자에게 연결</b>해 드리는 기능입니다.</span></li>
+        <li><span class="i">🎙️</span><span><b>사장님 목소리를 녹음·복제</b>해 부드럽고 감성적인 말투로 응대하는 기능도 시험 중입니다.</span></li>
       </ul>
-      <a class="ct-call" href="tel:070-5237-0744" aria-label="070-5237-0744 지금 바로 AI 응대 테스트하기">
-        <span class="ct-num">📞 070-5237-0744</span>
-        <span class="ct-go">지금 바로 AI 응대 테스트하기 →</span>
-      </a>
-      <p class="ct-note">통화료는 일반 통화와 같습니다 · 체험 기간·조건은 담당자가 안내드려요</p>
+      <button class="ct-call" id="ctPickAi" type="button" aria-label="070 AI 전화응대 무료 체험을 선택하고 신청서로 이동">
+        <span class="ct-num" style="font-size:16.5px;">📝 070 체험 선택하고 신청하기</span>
+        <span class="ct-go">아래 희망 플랜에서 '070 AI 전화응대 무료 체험'이 선택됩니다 →</span>
+      </button>
+      <p class="ct-note">지금 바로 걸어 듣는 시범 통화는 운영하지 않습니다 · 체험 기간·조건은 담당자가 안내드려요</p>
     </section>
 
     <p class="prefill" id="prefillNote" hidden></p>
@@ -695,7 +723,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="planCard">
         <div class="card-head"><span class="step">3</span><h2>희망 플랜</h2></div>
 
         <label class="plan">
@@ -709,8 +737,8 @@
         <label class="plan">
           <input type="radio" name="plan" value="ai">
           <span>
-            <span class="plan-title">070 AI 전화응대 무료 체험 포함</span>
-            <span class="plan-desc">바쁠 때 놓치는 전화를 AI가 24시간 부드럽고 감성적인 말투로 먼저 받아 예약 문의를 접수하고 담당자에게 바로 연결해 드립니다. 체험 기간·조건은 담당자가 안내드려요.</span>
+            <span class="plan-title">070 AI 전화응대 무료 체험 신청 <span class="opt">시험 운영</span></span>
+            <span class="plan-desc">바쁠 때 놓치는 전화를 AI가 먼저 받아 예약 문의를 접수하고 담당자에게 연결하는 기능입니다(현재 시험 운영 단계). 체험 기간·조건은 담당자가 안내드려요.</span>
           </span>
         </label>
       </section>
@@ -733,7 +761,7 @@
 
       <div class="error" id="formError" hidden></div>
       <button class="submit" id="submitBtn" type="submit">무료 입점 신청하기</button>
-      <p class="submit-note">AI 응대가 궁금하면 <a href="#aiCall">070-5237-0744로 먼저 걸어 보기</a> · 문의 <a href="tel:07052370744">070-5237-0744</a></p>
+      <p class="submit-note">070 AI 전화응대 체험이 궁금하면 위 희망 플랜에서 선택해 주세요 · 문의 <a href="tel:+821096501732">010-9650-1732</a></p>
     </form>
 
     <section class="done" id="donePanel" hidden>
@@ -741,11 +769,11 @@
       <h2 id="doneTitle">접수번호가 발급되었습니다</h2>
       <div class="receipt" id="doneReceipt">MS-000000-0000</div>
       <p class="done-sub" id="doneSub"></p>
-      <p class="done-sla" id="doneSla">📞 접수 후 <b>영업일 기준 24시간 이내</b>에 담당자가 <b>적어 주신 번호</b>로 연락드립니다. 주말·공휴일에 접수하시면 다음 영업일에 연락드리고, 급하시면 <a href="tel:07052370744">070-5237-0744</a>로 바로 전화 주세요.</p>
+      <p class="done-sla" id="doneSla">📞 접수 후 <b>영업일 기준 24시간 이내</b>에 담당자가 <b>적어 주신 번호</b>로 연락드립니다. 주말·공휴일에 접수하시면 다음 영업일에 연락드리고, 급하시면 <a href="tel:01096501732">010-9650-1732</a>로 바로 전화 주세요.</p>
       <div class="summary" id="doneSummary"></div>
       <div class="done-actions">
         <button class="btn-ghost" id="copyBtn" type="button">📋 내용 복사</button>
-        <a class="btn-ghost" href="tel:07052370744">📞 070-5237-0744</a>
+        <a class="btn-ghost" href="tel:01096501732">📞 010-9650-1732</a>
       </div>
       <a class="btn-home" href="/">매장 목록으로 돌아가기 →</a>
     </section>
@@ -759,7 +787,7 @@
     <p class="foot">
       <b>마이선소프트 · mysunspa</b><br>
       매장 정보는 등록 후 담당자 확인을 거쳐 검색에 노출됩니다. 가격·빈 방은 매장에서 직접 확인합니다.<br>
-      문의 <a href="tel:07052370744">070-5237-0744</a> · <a href="/">매장 찾기로 돌아가기</a>
+      문의 <a href="tel:01096501732">010-9650-1732</a> · <a href="/">매장 찾기로 돌아가기</a> · <a href="/download">앱 다운로드(APK)</a>
     </p>
 
     <p class="foot" style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px;">
@@ -782,8 +810,20 @@
       beauty: '이발·뷰티',
       etc: '기타'
     };
-    const PLAN_LABEL = { free: '무료 기본 입점 (0원)', ai: '070 AI 전화응대 무료 체험 포함' };
+    const PLAN_LABEL = { free: '무료 기본 입점 (0원)', ai: '070 AI 전화응대 무료 체험 신청 (시험 운영)' };
     const SECTOR_FROM_SHOP = { spa: 'spa', sauna: 'sauna', beauty: 'beauty', barber: 'beauty', stay: 'stay', driver: 'etc' };
+
+    /* 070 AI 체험 안내 버튼: 희망 플랜에서 '070 AI 전화응대 무료 체험'을 선택하고 플랜 카드로 이동 */
+    (function pickAiPlan() {
+      const btn = $('ctPickAi');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const ai = document.querySelector('input[name="plan"][value="ai"]');
+        if (ai) { ai.checked = true; ai.dispatchEvent(new Event('change', { bubbles: true })); }
+        const card = $('planCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    })();
 
     /* ── 매장 상세에서 넘어온 값 자동 채움 ──
        · 전화번호는 URL로 넘기지 않습니다(주소창·공유 링크·로그에 평문으로 남지 않게).
@@ -1168,11 +1208,11 @@
         sub.innerHTML = '신청 내용이 담당자에게 전달되었습니다. 확인 후 <b>' + escapeHtml(entry.phone) +
           '</b>로 연락드립니다.';
         if (sla) sla.innerHTML = '📞 접수 후 <b>영업일 기준 24시간 이내</b>에 담당자가 <b>' + escapeHtml(entry.phone) +
-          '</b>로 연락드립니다. 주말·공휴일에 접수하시면 다음 영업일에 연락드리고, 급하시면 <a href="tel:07052370744">070-5237-0744</a>로 바로 전화 주세요.';
+          '</b>로 연락드립니다. 주말·공휴일에 접수하시면 다음 영업일에 연락드리고, 급하시면 <a href="tel:01096501732">010-9650-1732</a>로 바로 전화 주세요.';
       } else {
         title.textContent = '접수번호가 발급되었습니다';
         sub.innerHTML = '신청 내역을 이 기기(브라우저)에 보관했습니다. 앱 서버 자동 접수는 아직 연결 전이라, ' +
-          '담당자에게 바로 전달하시려면 <b>내용 복사</b>를 눌러 문자·카톡으로 <a href="tel:07052370744">070-5237-0744</a>에 보내 주세요.';
+          '담당자에게 바로 전달하시려면 <b>내용 복사</b>를 눌러 문자·카톡으로 <a href="tel:01096501732">010-9650-1732</a>에 보내 주세요.';
         if (sla) sla.innerHTML = '⚠️ 지금은 자동 접수가 연결되지 않은 상태입니다. <b>내용 복사</b>로 문자·카톡에 보내 주셔야 담당자가 확인합니다. 보내신 뒤에는 <b>영업일 기준 24시간 이내</b>에 적어 주신 번호로 연락드립니다.';
       }
 

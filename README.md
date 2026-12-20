@@ -8,6 +8,7 @@
 | 경로 | 내용 | 성격 |
 | --- | --- | --- |
 | `/` (`index.html`) | **mysunspa · 보이스 예약** — 위치 기반 실제 영업 매장 리스트, 지역 선택·말 한마디 검색, 매장 상세(코스·빈 방), 070 보이스 AI 통화 연결, AI 대리 예약 시연 | 정적 웹앱 (빌드 없음) |
+| `/download` (`download/index.html`) | **마이선스파 앱 다운로드** — 안드로이드 APK 바로 받기(`/download/mysunspa.apk`, v1.0.0), 설치 3단계 안내, 아이폰 홈 화면 추가(PWA) 안내, 사장님 무료 입점(`/claim`) 연결 | 정적 페이지 (빌드 없음) |
 | `/erp/` | **마이선 초간편 ERP** — 사장님 장부. "김선생 아로마 12만원 카카오페이"처럼 말로 입력하면 매출/지출로 자동 분류해 장부에 쌓입니다. | 정적 웹앱 (빌드 없음) |
 | `/voice-agent-gender-router/` | **070 AI 보이스 서버** — 한국AI통신 Voice Agent SDK 자체 호스팅. 손님의 첫 마디로 성별·톤을 판별해 말투·음성을 고르고, 필요하면 담당자에게 warm transfer(브리핑 whisper)로 연결합니다. | Python 3.9+ |
 | `/docs/` | 기획·설계 문서 3편 (아래 참고) | 문서 |
@@ -20,7 +21,9 @@ mysunsoft/
 ├─ icons/                    # icon-192 · icon-512 · apple-touch-icon(180)
 ├─ manifest.webmanifest      # PWA 설치 정보 (standalone · portrait)
 ├─ sw.js                     # 서비스 워커 (network-first 캐시)
-├─ vercel.json               # 정적 배포·헤더 설정
+├─ vercel.json               # 정적 배포·헤더 설정 (/download 리라이트·APK Content-Type 포함)
+├─ download/index.html       # /download : 앱(APK) 다운로드·설치 안내·무료 입점 CTA
+├─ download/mysunspa.apk     # 마이선스파 v1.0.0 안드로이드 APK (7,714,204바이트, debug 서명 시험 빌드)
 ├─ erp/index.html            # /erp/ : 초간편 장부
 ├─ voice-agent-gender-router/ # 070 AI 보이스 서버 (자체 README 참고)
 └─ docs/
@@ -38,6 +41,7 @@ mysunsoft/
   전체 카탈로그는 **326곳**(스파·마사지 185, 숙박·스테이 94, 네일·뷰티 37, 이발·미용 9, 070 안심대리 1)입니다.
   모두 **비제휴 기본 등록**이며, 가격·빈 방·할인은 각 매장 전화로 확인해야 합니다.
 - `070-5237-0744` 는 **공개 시연용 AI 보이스 번호**입니다. 화면의 "보이스 AI 통화" 버튼이 이 번호로 연결합니다.
+  단, 한국AI통신 7일 무료 체험이 2026-12-20 15:51(KST)에 끝나 유료 전환 전까지는 실제 응대가 멈출 수 있어, `/claim` 안내에서는 "지금 바로 걸어 듣는 시범 통화는 운영하지 않습니다"로 표기하고 체험 신청 접수만 받습니다.
 - 릴레이 쿠폰·070 안심대리·AI 대리 예약은 **플랫폼 시연 기능**이며
   실제 결제·정산·예약이 일어나지 않습니다.
 - 실제 키·계정 ID·개인 전화번호는 이 저장소에 포함되어 있지 않습니다. `voice-agent-gender-router/.env.example`
@@ -73,6 +77,17 @@ mysunsoft/
 - 브라우저가 자동재생(TTS)·마이크를 막아도 패널은 닫히거나 에러로 보이지 않고, 🎙 버튼 안내 상태로 남습니다.
 - 위치 허용 안내 모달(`#geoModal`)이 떠 있으면 그 모달이 닫힌 **직후**에 패널이 열립니다.
 - 인식문은 지역·업종·태그·특가로 파싱해 기존 검색 필터를 그대로 조작합니다(API 비용 0원).
+
+## v24 변경 (2026-12-21)
+
+**검색 유입 → 앱(APK) 설치 / 사장님 무료 입점(`/claim`)** 으로 바로 이어지는 실운영 환경을 갖췄습니다(캐시 `mysunspa-v24`, 화면 하단 표기 `v24`).
+
+- **APK 다운로드** — `download/mysunspa.apk`(7,714,204바이트, SHA-256 `bea9fb6b…6d3cfb`)를 저장소에 넣고 `/download` 페이지와 `/download/mysunspa.apk` 다운로드를 열었습니다. `vercel.json`에 `/download` 리라이트, `application/vnd.android.package-archive`·`Content-Disposition: attachment; filename="mysunspa-1.0.0.apk"` 헤더를 넣었습니다.
+- **`/download` 페이지** — 앱 아이콘·`마이선스파 v1.0.0`·파일 크기(7.4MB)·`📲 안드로이드 APK 바로 받기` 버튼, 안드로이드 설치 3단계, 아이폰·크롬 홈 화면 추가(PWA) 안내, `🏪 사장님 무료 입점 신청하기(/claim)` 버튼, "정식 Play 스토어 출시 준비 중 · 직접 설치용 시험 빌드(debug 서명)" 안내를 담았습니다.
+- **홈 실운영 동선** — 히어로 바로 아래에 `🏪 사장님 무료 입점 0원`·`📲 앱(APK) 받기` CTA 두 개를 놓고, 사장님 입점 모집 섹션(입점비 0원 · 전국 326곳 공개 안내 중 · 내 매장 정보 직접 등록·수정 · 무료 입점 신청)을 검색 패널 위로 올렸습니다. 비제휴 매장 326곳의 가격·할인·제휴 표시는 만들지 않았고, 보이스 AI·070·릴레이 쿠폰은 `시연` 표기를 유지했습니다.
+- **`/claim` 정직성 정정** — 070 무료 체험이 끝난 상태라 "지금 바로 통화로 확인 / 070-5237-0744로 걸어 보기 / AI가 24시간 전화를 받습니다" 문구를 내리고, "070 AI 전화응대는 시험 운영(체험) 단계 · 무료 체험 신청 접수"로 바꿨습니다. 문의 번호는 `010-9650-1732`으로 통일했습니다.
+- **SEO** — `/`·`/claim`·`/download`의 title·description·canonical·OG·Twitter 카드를 정비하고, `/`에는 `WebSite`·`Organization`·`MobileApplication`(downloadUrl·softwareVersion·offers) JSON-LD, `/claim`·`/download`에는 각 페이지 JSON-LD를 넣었습니다. `sitemap.xml`에 6개 URL(`lastmod 2026-12-21`), `robots.txt`에 `/download` 허용을 추가했습니다.
+- **서비스 워커** — 캐시 `mysunspa-v24`, CORE에 `/download` 추가, `.apk` 요청은 캐시하지 않고 브라우저가 직접 받도록 했습니다.
 
 ## v23 변경 (2026-12-18)
 

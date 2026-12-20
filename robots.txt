@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Allow: /download
+Allow: /download/mysunspa.apk
 
 Sitemap: https://mysunspa.vercel.app/sitemap.xml

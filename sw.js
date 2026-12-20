@@ -4,11 +4,12 @@
  * - 이미지 · 아이콘 · 매니페스트 등 정적 자원: 캐시 우선(cache-first)
  *   → 두 번째 방문부터는 즉시 뜨고, 백그라운드에서 새 파일로 갱신합니다.
  */
-const CACHE = 'mysunspa-v23';
+const CACHE = 'mysunspa-v24';
 const CORE = [
   '/',
   '/index.html',
   '/claim',
+  '/download',
   '/privacy',
   '/terms',
   '/delete-account',
@@ -105,6 +106,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  /* APK 파일은 서비스 워커 캐시에 넣지 않고 브라우저가 직접 내려받게 둡니다. */
+  if (url.pathname.endsWith('.apk')) return;
 
   event.respondWith(isHTMLRequest(request, url) ? networkFirst(request) : cacheFirst(request));
 });
