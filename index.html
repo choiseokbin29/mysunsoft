@@ -1001,6 +1001,96 @@
       color: var(--text);
       border: 1px solid var(--sage);
     }
+    /* v27: 010 매장 사장님께 원탭 카드 문자(sms:) — 딥그린·골드·라운딩 톤 유지 */
+    .shop-quick {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+    .shop-quick .claim-link { margin-top: 0; }
+    .sms-card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 1px solid var(--sage);
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .sms-card-link:active { transform: scale(0.98); }
+    .btn-sms {
+      grid-column: 1 / -1;
+      background: var(--sage);
+      color: #fff;
+      border: 1px solid var(--sage);
+    }
+    .btn-sms[hidden] { display: none; }
+    .live-badge.tel-link {
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(247, 239, 225, 0.35);
+    }
+    /* 통화 직후 가볍게 뜨는 카드 문자 제안 바 — 닫으면 즉시 사라짐 */
+    .sms-suggest {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(480px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--sage);
+      border-radius: 18px;
+      padding: 12px 13px 11px;
+      box-shadow: 0 14px 36px rgba(43, 40, 35, 0.28);
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sms-suggest[hidden] { display: none; }
+    .sms-suggest-text {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .sms-suggest-actions { display: flex; gap: 7px; align-items: stretch; }
+    .sms-suggest-send {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--sage);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+    }
+    .sms-suggest-send:active { transform: scale(0.98); }
+    .sms-suggest-close {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
     .owner-banner {
       display: flex;
       align-items: center;
@@ -1908,7 +1998,7 @@
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
       카드의 사진은 <strong>매장 실사가 아닌 자체 제작 대표 이미지</strong>이며, 매장의 실제 시설 사진이 아닙니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v26 · 음성검색 안정화 &amp; TWA 검증</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v27 · 사장님 원탭 카드 문자</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -1921,6 +2011,7 @@
       <div class="actions">
         <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시연 070-5237-0744)</a>
         <a class="btn btn-direct" id="directBtn" href="tel:07052370744">📞 매장 직접 통화</a>
+        <a class="btn btn-sms" id="smsCardBtn" href="#" hidden>📩 카드 문자</a>
         <a class="btn btn-proxy" id="aiProxyBtn" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기 (시연)</a>
         <a class="btn btn-claim" id="claimBtn" href="/claim">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
       </div>
@@ -1937,6 +2028,14 @@
 
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="sms-suggest" id="smsSuggest" role="status" aria-live="polite" hidden>
+    <div class="sms-suggest-text" id="smsSuggestText"></div>
+    <div class="sms-suggest-actions">
+      <a class="sms-suggest-send" id="smsSuggestSend" href="#">📩 카드 문자 보내기</a>
+      <button class="sms-suggest-close" id="smsSuggestClose" type="button">닫기</button>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="geoModal">
     <div class="modal-sheet">
@@ -7578,6 +7677,50 @@
       return qs ? `/claim?${qs}` : '/claim';
     }
 
+    /* ── v27: 010 매장 사장님께 원탭 카드 문자(sms:) ──
+       · 자동 발송이 아니라 문자 앱에 문구를 미리 채워 열어 주는 방식입니다(사용자가 직접 전송).
+       · 숫자만 남겼을 때 010으로 시작하는 휴대폰 번호만 대상 — 유선(02·031·050 등)과
+         시연 번호 070-5237-0744는 제외하고 버튼을 숨깁니다. */
+    function isMobile010(phone) {
+      const digits = String(phone || '').replace(/[^0-9]/g, '');
+      if (digits === '07052370744') return false;
+      return /^010\d{7,8}$/.test(digits);
+    }
+
+    function smsCardBody(shop) {
+      const name = (shop && shop.name) ? shop.name : '';
+      return `[마이선스파] ${name} 사장님 안녕하세요! 무료 입점 및 앱 설치 안내드립니다.\n` +
+        `· 앱 설치: https://mysunspa.vercel.app/download\n` +
+        `· 무료 입점(0원): https://mysunspa.vercel.app/claim?shop=${encodeURIComponent(name)}\n` +
+        `· AI 전화 체험: 070-5237-0744\n` +
+        `원치 않으시면 답장·연락 안 하셔도 됩니다.`;
+    }
+
+    function smsCardHref(shop) {
+      const digits = String((shop && shop.phone) || '').replace(/[^0-9]/g, '');
+      return `sms:${digits}?body=${encodeURIComponent(smsCardBody(shop))}`;
+    }
+
+    /* 통화 직후 하단 제안 바: “{매장명} 사장님께 설치·입점 카드도 바로 보내시겠어요?” */
+    let smsSuggestTimer = null;
+    function showSmsSuggest(shop) {
+      const box = $('smsSuggest');
+      if (!box || !shop || !isMobile010(shop.phone)) return;
+      const text = $('smsSuggestText');
+      const send = $('smsSuggestSend');
+      if (text) text.textContent = `“${shop.name} 사장님께 설치·입점 카드도 바로 보내시겠어요?”`;
+      if (send) send.href = smsCardHref(shop);
+      box.hidden = false;
+      clearTimeout(smsSuggestTimer);
+      smsSuggestTimer = setTimeout(hideSmsSuggest, 15000);
+    }
+    function hideSmsSuggest() {
+      const box = $('smsSuggest');
+      if (box) box.hidden = true;
+      clearTimeout(smsSuggestTimer);
+      smsSuggestTimer = null;
+    }
+
     /* ── 재방문 기능: 즐겨찾기(♥) · 최근 본 매장 — 회원 DB 없이 이 기기에만 저장 ── */
     const FAV_KEY = 'mysunspa_favs_v1';
     const RECENT_KEY = 'mysunspa_recent_v1';
@@ -7682,6 +7825,8 @@
         const num = idx + 1;
         const freeCount = s.rooms.filter(r => r.free).length;
         const distText = s.distanceKm != null ? `${s.distanceKm}km` : (s.regionLabel || '');
+        const smsOk = isMobile010(s.phone);
+        const phoneDigits = String(s.phone || '').replace(/[^0-9]/g, '');
 
         const card = document.createElement('article');
         card.className = 'shop-card' + (s.ad ? ' ad-featured' : '') + (state.selectedShopId === s.id ? ' picked' : '');
@@ -7693,7 +7838,9 @@
             <span class="mood-tag">대표 이미지</span>
             ${s.ad ? '<div class="ad-badge">특가 · 추천</div>' : (s.verified ? '<div class="ad-badge verified">비제휴 · 기본등록</div>' : '')}
             ${s.verified
-              ? '<div class="live-badge">☎ 전화 예약</div>'
+              ? (smsOk
+                  ? `<a class="live-badge tel-link" href="tel:${phoneDigits}" data-sms-tel="${s.id}" aria-label="${s.name} 전화 예약">☎ 전화 예약</a>`
+                  : '<div class="live-badge">☎ 전화 예약</div>')
               : `<div class="live-badge">지금 <span>${freeCount}방</span> 가능</div>`}
             <button class="fav-toggle ${isFav(s.id) ? 'on' : ''}" type="button" data-fav="${s.id}" aria-pressed="${isFav(s.id)}" aria-label="${s.name} 즐겨찾기">${isFav(s.id) ? '♥' : '♡'}</button>
           </div>
@@ -7714,7 +7861,10 @@
               </div>`
                 : `<div class="price-box"><span class="price-val">가격 · 매장 문의</span></div>`}
             </div>
-            <a class="claim-link" href="${claimHref(s)}" rel="nofollow">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
+            <div class="shop-quick">
+              ${smsOk ? `<a class="sms-card-link" href="${smsCardHref(s)}" data-sms-shop="${s.id}" rel="nofollow" aria-label="${s.name} 사장님께 카드 문자 보내기">📩 카드 문자</a>` : ''}
+              <a class="claim-link" href="${claimHref(s)}" rel="nofollow">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
+            </div>
           </div>
         `;
         card.addEventListener('click', () => openDetail(s, num));
@@ -7722,6 +7872,16 @@
         if (claimEl) claimEl.addEventListener('click', (e) => e.stopPropagation());
         const favBtn = card.querySelector('.fav-toggle');
         if (favBtn) favBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFav(s.id); });
+        if (smsOk) {
+          const smsLink = card.querySelector('.sms-card-link');
+          if (smsLink) smsLink.addEventListener('click', (e) => e.stopPropagation());
+          const telBadge = card.querySelector('.live-badge.tel-link');
+          if (telBadge) telBadge.addEventListener('click', (e) => {
+            e.stopPropagation();
+            /* 기존 tel: 이동은 그대로 두고, 통화 직후 카드 문자 제안 바만 띄웁니다. */
+            showSmsSuggest(s);
+          });
+        }
         wrap.appendChild(card);
       });
     }
@@ -7876,6 +8036,7 @@
       localStorage.setItem('selected_shop_id', shop.id);
       localStorage.setItem('selected_shop_name', shop.name);
       pushRecent(shop.id);
+      hideSmsSuggest();
       renderCards();
       renderRevisit();
 
@@ -7899,6 +8060,20 @@
       $('directBtn').textContent = shop.phone
         ? `📞 ${shop.phone} 매장 직접 통화`
         : '📞 전화번호 미확인 · 시연 070-5237-0744';
+
+      /* v27: 010 휴대폰 매장만 상세에 카드 문자 버튼을 보입니다. */
+      const smsBtn = $('smsCardBtn');
+      if (smsBtn) {
+        if (isMobile010(shop.phone)) {
+          smsBtn.hidden = false;
+          smsBtn.href = smsCardHref(shop);
+          smsBtn.setAttribute('aria-label', `${shop.name} 사장님께 카드 문자 보내기`);
+        } else {
+          smsBtn.hidden = true;
+          smsBtn.href = '#';
+          smsBtn.removeAttribute('aria-label');
+        }
+      }
 
       const grid = $('roomsGrid');
       grid.innerHTML = '';
@@ -8640,6 +8815,23 @@
 
     $('closeDetail').addEventListener('click', () => {
       $('detailPanel').classList.remove('open');
+    });
+
+    /* v27: 통화 직후 카드 문자 제안 — tel: 동작은 그대로 두고(기본 동작 유지) 배너만 띄웁니다. */
+    $('directBtn').addEventListener('click', () => {
+      const shop = SHOPS.find(s => s.id === state.selectedShopId);
+      if (shop && isMobile010(shop.phone)) showSmsSuggest(shop);
+    });
+    const smsSuggestCloseBtn = $('smsSuggestClose');
+    if (smsSuggestCloseBtn) smsSuggestCloseBtn.addEventListener('click', hideSmsSuggest);
+    const smsSuggestSendLink = $('smsSuggestSend');
+    if (smsSuggestSendLink) smsSuggestSendLink.addEventListener('click', () => {
+      /* 문자 앱으로 넘어가므로 제안 바는 바로 닫아 화면을 가리지 않게 합니다. */
+      hideSmsSuggest();
+    });
+    const smsCardBtnEl = $('smsCardBtn');
+    if (smsCardBtnEl) smsCardBtnEl.addEventListener('click', (e) => {
+      if (smsCardBtnEl.hidden) { e.preventDefault(); return; }
     });
 
     /* 예전 시연 기능이 기기에 남긴 값 정리 */
