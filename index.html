@@ -7701,8 +7701,8 @@
       return `sms:${digits}?body=${encodeURIComponent(smsCardBody(shop))}`;
     }
 
-    /* 통화 직후 하단 제안 바: “{매장명} 사장님께 설치·입점 카드도 바로 보내시겠어요?” */
-    let smsSuggestTimer = null;
+    /* 통화 직후 하단 제안 바: “{매장명} 사장님께 설치·입점 카드도 바로 보내시겠어요?”
+       · 통화(다이얼러)에서 돌아온 뒤에도 보이도록 자동으로 사라지지 않고, 닫기를 누르면 즉시 사라집니다. */
     function showSmsSuggest(shop) {
       const box = $('smsSuggest');
       if (!box || !shop || !isMobile010(shop.phone)) return;
@@ -7711,14 +7711,10 @@
       if (text) text.textContent = `“${shop.name} 사장님께 설치·입점 카드도 바로 보내시겠어요?”`;
       if (send) send.href = smsCardHref(shop);
       box.hidden = false;
-      clearTimeout(smsSuggestTimer);
-      smsSuggestTimer = setTimeout(hideSmsSuggest, 15000);
     }
     function hideSmsSuggest() {
       const box = $('smsSuggest');
       if (box) box.hidden = true;
-      clearTimeout(smsSuggestTimer);
-      smsSuggestTimer = null;
     }
 
     /* ── 재방문 기능: 즐겨찾기(♥) · 최근 본 매장 — 회원 DB 없이 이 기기에만 저장 ── */
