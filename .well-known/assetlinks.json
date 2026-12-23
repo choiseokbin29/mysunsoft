@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mysunsoft.mysunspa",
+      "sha256_cert_fingerprints": [
+        "50:98:93:8A:36:C8:36:82:E6:00:6A:E0:EE:AF:41:8B:92:56:BB:4A:A0:3C:F1:36:D4:7C:D0:EE:96:FD:54:09"
+      ]
+    }
+  }
+]

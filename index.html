@@ -1908,7 +1908,7 @@
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
       카드의 사진은 <strong>매장 실사가 아닌 자체 제작 대표 이미지</strong>이며, 매장의 실제 시설 사진이 아닙니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v25 · 070 AI 전화 체험 복구</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v26 · 음성검색 안정화 &amp; TWA 검증</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -9741,6 +9741,8 @@
         bunnyTalk.hidden = listening;   // 이미 듣는 중이면 버튼은 숨깁니다
         bunnyTalkLabel.textContent = next === 'result' ? BUNNY_CTA_AGAIN : BUNNY_CTA_READY;
       }
+      /* 패널을 접거나 펼치는 모든 경로(결과 표시·접기 버튼·자동 접기)에서 위쪽 여백을 실제 높이에 맞춥니다. */
+      bunnySyncSpacer();
     }
 
     function bunnyOpenPanel() {
@@ -10218,11 +10220,14 @@
       bunnySetBarLine(bunnyBarSummary(summary));
       bunnyPanel.hidden = true;
       bunnySetState('result');
-      /* 연속 대화: 안내가 끝난 뒤 약 1초 후 다시 듣기 */
+      /* 연속 대화: 음성으로 말한 결과일 때만 안내가 끝난 뒤 약 1초 후 다시 듣습니다.
+         텍스트 입력 결과나 마이크 권한이 없는 브라우저에서 자동으로 마이크를 다시 켜면
+         곧바로 권한 오류(not-allowed)가 나 결과 한 줄 바를 오류 안내로 덮어쓰게 됩니다. */
       const session = bunnySession;
+      const canLoop = source === 'voice' && bunnyLoopOn;
       bunnySpeak(summary).then(() => {
         if (session !== bunnySession) return;
-        if (!bunnyLoopOn) {
+        if (!canLoop) {
           bunnySetBarLine(bunnyBarSummary(summary) + ' · 🎙 다시');
           return;
         }
