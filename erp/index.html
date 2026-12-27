@@ -297,7 +297,7 @@
       </select>
     </header>
 
-    <div class="demo-note">🧪 <b>시연 화면입니다.</b> 장부는 이 기기 브라우저(localStorage)에만 저장되고, 070 AI·카카오 결제·홈택스 같은 외부 연동은 아직 실제로 연결되지 않았습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 <b>JSON 백업</b>을 받아 두세요.</div>
+    <div class="demo-note">🧪 <b>사장님 장부 체험판입니다.</b> 장부는 이 기기 브라우저(localStorage)에만 저장되고, 070 AI·카카오 결제·홈택스 같은 외부 연동은 아직 실제로 연결되지 않았습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 <b>JSON 백업</b>을 받아 두세요.</div>
 
     <section class="kpi-grid">
       <div class="kpi">
@@ -390,15 +390,15 @@
       <div class="api-grid">
         <div class="api-card">
           <strong>070 AI 전화·예약 연동</strong>
-          <div class="api-status wait">○ 연동 예정 (시연)</div>
+          <div class="api-status wait">○ 연동 예정</div>
         </div>
         <div class="api-card">
           <strong>카카오·간편 결제 API</strong>
-          <div class="api-status wait">○ 연동 예정 (시연)</div>
+          <div class="api-status wait">○ 연동 예정</div>
         </div>
         <div class="api-card">
           <strong>홈택스·카드매입 (팝빌/코드에프)</strong>
-          <div class="api-status wait">○ 연동 예정 (시연)</div>
+          <div class="api-status wait">○ 연동 예정</div>
         </div>
       </div>
       <div class="export-row">
@@ -406,7 +406,7 @@
         <button id="jsonBackupBtn" class="btn btn-soft" type="button">💾 JSON 백업 저장</button>
         <button id="jsonRestoreBtn" class="btn btn-soft" type="button">📥 JSON 복원</button>
         <input id="jsonFile" type="file" accept="application/json,.json" hidden>
-        <button id="resetDemoBtn" class="btn btn-soft" type="button">↺ 시연 데이터 초기화</button>
+        <button id="resetDemoBtn" class="btn btn-soft" type="button">↺ 예시 장부로 초기화</button>
       </div>
     </section>
   </div>
@@ -609,7 +609,7 @@
 
     $('resetDemoBtn').addEventListener('click', () => {
       localStorage.removeItem('mysun_erp_entries');
-      showFeedback('시연용 기본 장부 데이터로 초기화했어요.');
+      showFeedback('예시 장부 데이터로 초기화했어요.');
       render();
     });
 

@@ -810,7 +810,7 @@
     }
     .rv-chip:active { transform: scale(0.97); }
 
-    /* 시연(데모) 버튼 안내 토스트 */
+    /* 버튼 안내 토스트 */
     .toast {
       position: fixed;
       left: 50%;
@@ -1820,7 +1820,7 @@
               <span id="bunnyLiveText">듣고 있어요... 말씀해 주세요</span>
             </div>
           </div>
-          <!-- 대화형 온보딩: 이름 → 동네 → 관심 업종 (localStorage 저장, 가짜 회원가입 없음) -->
+          <!-- 대화형 온보딩: 이름 → 동네 → 관심 업종 (localStorage 저장, 별도 회원가입 없음) -->
           <div class="bunny-onb" id="bunnyOnb" hidden>
             <div class="bunny-onb-steps" id="bunnyOnbSteps" aria-hidden="true">
               <span data-step="1">1 이름</span>
@@ -1996,9 +1996,9 @@
     <p class="data-note">
       상호·주소·전화·좌표는 2026-12-28 기준 공개 정보(카카오맵·구글 지도)로 확인한 실제 영업 매장입니다.
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
-      보이스 AI·릴레이 쿠폰·070 안심대리는 플랫폼 시연 기능입니다.
+      보이스 AI 전화는 시험 운영 중이고, 070 안심대리·릴레이 쿠폰은 준비 중인 기능입니다. 상담·예약은 각 매장 전화로 확인해 주세요.
       카드의 사진은 <strong>매장 실사가 아닌 자체 제작 대표 이미지</strong>이며, 매장의 실제 시설 사진이 아닙니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v28 · 서울 신규 13곳 추가</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v29 · 운영 문구 정리</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -2009,14 +2009,14 @@
       <div class="shop-meta" id="detailMeta"></div>
       <div class="rooms-grid" id="roomsGrid"></div>
       <div class="actions">
-        <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시연 070-5237-0744)</a>
+        <a class="btn btn-call" id="callBtn" href="tel:07052370744">🎙️ 보이스 AI 통화 (시험 운영 070-5237-0744)</a>
         <a class="btn btn-direct" id="directBtn" href="tel:07052370744">📞 매장 직접 통화</a>
         <a class="btn btn-sms" id="smsCardBtn" href="#" hidden>📩 카드 문자</a>
-        <a class="btn btn-proxy" id="aiProxyBtn" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI에게 대리 예약 맡기기 (시연)</a>
+        <a class="btn btn-proxy" id="aiProxyBtn" href="prompt:mysunspa 미니앱에서 내가 선택한 방으로 대리 예약 진행해 줘">✨ AI 대리 예약 (준비 중)</a>
         <a class="btn btn-claim" id="claimBtn" href="/claim">🏪 이 가게 사장님이신가요? 무료 입점 신청</a>
       </div>
       <div class="voice-notice">
-        * 보이스 AI 통화는 마이선 시연 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결됩니다.
+        * 보이스 AI 통화는 시험 운영 중인 기능입니다. 실제 상담·예약은 아래 매장 전화번호로 연결해 주세요.
       </div>
       <div class="hold-note" id="holdNote"></div>
     </section>
@@ -2357,9 +2357,9 @@
         sector: 'driver',
         area: 'anseong',
         regionLabel: '안성·수도권',
-        transit: '일죽·죽산 시연 배차 구역',
+        transit: '일죽·죽산 배차 예정 구역',
         name: '마이선 070 안심대리',
-        addr: '시연: 제휴 식당·스파 앞 5분 도착',
+        addr: '준비 중 · 제휴 식당·스파 앞 픽업 예정',
         lat: 37.0890, lng: 127.4790,
         ad: true,
         verified: false,
@@ -7974,7 +7974,7 @@
     /* ── v27: 010 매장 사장님께 원탭 카드 문자(sms:) ──
        · 자동 발송이 아니라 문자 앱에 문구를 미리 채워 열어 주는 방식입니다(사용자가 직접 전송).
        · 숫자만 남겼을 때 010으로 시작하는 휴대폰 번호만 대상 — 유선(02·031·050 등)과
-         시연 번호 070-5237-0744는 제외하고 버튼을 숨깁니다. */
+         AI 안내 번호 070-5237-0744는 제외하고 버튼을 숨깁니다. */
     function isMobile010(phone) {
       const digits = String(phone || '').replace(/[^0-9]/g, '');
       if (digits === '07052370744') return false;
@@ -8086,7 +8086,7 @@
       bar.hidden = !(favs.length || recents.length);
     }
 
-    /* 시연(데모) 버튼·저장 알림용 토스트 */
+    /* 버튼·저장 알림용 토스트 */
     let toastTimer = null;
     function showToast(message) {
       const el = $('toast');
@@ -8345,11 +8345,11 @@
           : '🏪 사장님이신가요? 매장 정보 수정 · 입점 신청';
       }
       $('callBtn').href = 'tel:07052370744';
-      $('callBtn').textContent = '🎙️ 보이스 AI 통화 (시연 070-5237-0744)';
+      $('callBtn').textContent = '🎙️ 보이스 AI 통화 (시험 운영 070-5237-0744)';
       $('directBtn').href = shopTel;
       $('directBtn').textContent = shop.phone
         ? `📞 ${shop.phone} 매장 직접 통화`
-        : '📞 전화번호 미확인 · 시연 070-5237-0744';
+        : '📞 전화번호 미확인 · 070-5237-0744';
 
       /* v27: 010 휴대폰 매장만 상세에 카드 문자 버튼을 보입니다. */
       const smsBtn = $('smsCardBtn');
@@ -8562,12 +8562,12 @@
 
     $('resetBtn').addEventListener('click', resetAll);
 
-    /* 시연(데모) 전용 버튼: `prompt:` 링크는 그냥 누르면 아무 반응이 없어 고장으로 보입니다.
+    /* 준비 중 기능 버튼: `prompt:` 링크는 그냥 누르면 아무 반응이 없어 고장으로 보입니다.
        실제 연동이 아직 없다는 것을 그 자리에서 솔직하게 알려 줍니다. */
     document.querySelectorAll('a[href^="prompt:"]').forEach(a => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        showToast('🧪 시연 버튼입니다 · AI 대리 예약 연동은 준비 중이에요. 지금은 매장 전화로 바로 예약할 수 있어요.');
+        showToast('🤖 AI 대리 예약은 준비 중인 기능이에요. 지금은 매장 전화로 바로 예약할 수 있어요.');
       });
     });
 
@@ -9124,7 +9124,7 @@
       if (smsCardBtnEl.hidden) { e.preventDefault(); return; }
     });
 
-    /* 예전 시연 기능이 기기에 남긴 값 정리 */
+    /* 예전에 쓰지 않는 기능이 기기에 남긴 값 정리 */
     ['mysun_palm_id', 'mysun_palm_pay', 'mysun_palm_visits', 'mysun_palm_fortune'].forEach((k) => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
@@ -9310,7 +9310,7 @@
     const BUNNY_SECTOR_SHORT = { spa: '스파', beauty: '네일·뷰티', barber: '이발·미용', stay: '숙박', driver: '안심대리' };
 
     /* ── v15: 대화형 온보딩 프로필 · 연속 대화 · 후속 맥락 ─────────────
-       아직 회원 DB가 없으므로 가짜 회원가입을 만들지 않고, 이름·동네·관심 업종만
+       아직 회원 DB가 없으므로 별도 회원가입 없이, 이름·동네·관심 업종만
        이 기기의 localStorage에 저장해 인사와 첫 화면에만 씁니다. */
     const BUNNY_PROFILE_KEY = 'mysunspa_profile_v15';
     const BUNNY_LOOP_KEY = 'mysunspa_loop_v15';
