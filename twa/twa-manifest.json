@@ -1,6 +1,6 @@
 {
   "packageId": "com.mysunsoft.mysunspa",
-  "host": "mysunsoft-q58z.vercel.app",
+  "host": "mysunspa.vercel.app",
   "name": "마이선스파",
   "launcherName": "마이선스파",
   "display": "standalone",
@@ -13,8 +13,8 @@
   "backgroundColor": "#1A1815",
   "enableNotifications": false,
   "startUrl": "/",
-  "iconUrl": "https://mysunsoft-q58z.vercel.app/icons/icon-512.png",
-  "maskableIconUrl": "https://mysunsoft-q58z.vercel.app/icons/icon-512.png",
+  "iconUrl": "https://mysunspa.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://mysunspa.vercel.app/icons/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -24,7 +24,7 @@
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://mysunsoft-q58z.vercel.app/manifest.webmanifest",
+  "webManifestUrl": "https://mysunspa.vercel.app/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {
     "locationDelegation": {
@@ -40,7 +40,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://mysunsoft-q58z.vercel.app/",
+  "fullScopeUrl": "https://mysunspa.vercel.app/",
   "minSdkVersion": 24,
   "orientation": "portrait",
   "fingerprints": [],

@@ -1998,7 +1998,7 @@
       모두 <strong>비제휴 기본 등록</strong>이며, 가격·빈 방·할인은 각 매장 전화로 확인해 주세요.
       보이스 AI 전화는 시험 운영 중이고, 070 안심대리·릴레이 쿠폰은 준비 중인 기능입니다. 상담·예약은 각 매장 전화로 확인해 주세요.
       카드의 사진은 <strong>매장 실사가 아닌 자체 제작 대표 이미지</strong>이며, 매장의 실제 시설 사진이 아닙니다.
-      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v29 · 운영 문구 정리</span>
+      <span style="display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.7;">v30 · 심사 리스크 정리</span>
     </p>
 
     <section class="detail-panel" id="detailPanel" aria-live="polite">
@@ -2358,22 +2358,20 @@
         area: 'anseong',
         regionLabel: '안성·수도권',
         transit: '일죽·죽산 배차 예정 구역',
-        name: '마이선 070 안심대리',
-        addr: '준비 중 · 제휴 식당·스파 앞 픽업 예정',
+        name: '마이선 070 안심대리 (준비 중)',
+        addr: '준비 중 · 070 시험 운영 · 배차·입점 문의',
         lat: 37.0890, lng: 127.4790,
-        ad: true,
+        ad: false,
         verified: false,
         own: true,
+        comingSoon: true,
         phone: '070-5237-0744',
-        tags: ['수수료5%상생', '단골기사직결', '24시간', '릴레이쿠폰'],
-        course: '기본 구간 안심 대리 (수수료 25%→5% 인하)',
-        origPrice: 20000,
-        discountPct: 25,
+        tags: ['준비 중', '070 시험 운영', '배차·입점 문의'],
+        course: '070 안심대리 준비 중 · 배차·입점 문의',
+        origPrice: null,
+        discountPct: 0,
         img: 'room.webp',
-        rooms: [
-          { id: 'd1', name: '배차 기사 1', time: '5분 내 도착', free: true },
-          { id: 'd2', name: '배차 기사 2', time: '7분 내 도착', free: true }
-        ]
+        rooms: []
       }
       ,
       {
@@ -8127,7 +8125,9 @@
             <div class="num-badge">${num}</div>
             <span class="mood-tag">대표 이미지</span>
             ${s.ad ? '<div class="ad-badge">특가 · 추천</div>' : (s.verified ? '<div class="ad-badge verified">비제휴 · 기본등록</div>' : '')}
-            ${s.verified
+            ${s.comingSoon
+              ? '<div class="live-badge">준비 중 · 070 시험 운영</div>'
+              : s.verified
               ? (smsOk
                   ? `<a class="live-badge tel-link" href="tel:${phoneDigits}" data-sms-tel="${s.id}" aria-label="${s.name} 전화 예약">☎ 전화 예약</a>`
                   : '<div class="live-badge">☎ 전화 예약</div>')
@@ -8143,7 +8143,9 @@
             <div class="tags">${s.tags.map(t => `<span class="tag ${t === '특가AD' || t === '선착순쿠폰' ? 'hot' : ''}">${t}</span>`).join('')}</div>
             <div class="shop-price-row">
               <span class="course-name">${s.course}</span>
-              ${s.price != null
+              ${s.comingSoon
+                ? `<div class="price-box"><span class="price-val">가격 미정 · 준비 중</span></div>`
+                : s.price != null
                 ? `<div class="price-box">
                 <span class="disc-rate">${s.discountPct}%</span>
                 <span class="orig-price">${s.origPrice.toLocaleString()}</span>
@@ -8334,7 +8336,8 @@
       $('detailTitle').textContent = shop.discountPct > 0
         ? `${head}${shop.name} (${shop.discountPct}% 할인)`
         : `${head}${shop.name}`;
-      $('detailMeta').textContent = `${shop.addr} · ☎ ${shop.phone || '전화번호 미확인'} · ${shop.course}${shop.price != null ? ` (${shop.price.toLocaleString()}원)` : ' (가격 매장 문의)'}`;
+      const priceNote = shop.price != null ? ` (${shop.price.toLocaleString()}원)` : (shop.comingSoon ? ' (가격 미정 · 준비 중)' : ' (가격 매장 문의)');
+      $('detailMeta').textContent = `${shop.addr} · ☎ ${shop.phone || '전화번호 미확인'} · ${shop.course}${priceNote}`;
 
       const shopTel = shop.phone ? `tel:${shop.phone.replace(/[^0-9]/g, '')}` : 'tel:07052370744';
       const claimBtn = $('claimBtn');
@@ -8367,6 +8370,7 @@
 
       const grid = $('roomsGrid');
       grid.innerHTML = '';
+      grid.style.display = shop.comingSoon ? 'none' : '';
       shop.rooms.forEach(r => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -8385,11 +8389,13 @@
       });
 
       const savedLabel = localStorage.getItem('selected_room_label');
-      $('holdNote').textContent = savedLabel && savedLabel.startsWith(shop.name)
-        ? `✓ '${savedLabel}' 선택됨`
-        : (shop.verified
-            ? '원하시는 이용 항목을 누른 뒤 매장 전화로 예약하세요. 가격·빈 방은 매장에서 확인됩니다.'
-            : '원하시는 빈 방을 누른 뒤 바로 연결하거나 대리 예약을 맡겨 보세요.');
+      $('holdNote').textContent = shop.comingSoon
+        ? '🚕 070 안심대리는 준비 중인 서비스입니다. 시험 운영 · 배차·입점 문의는 070-5237-0744로 연락 주세요.'
+        : (savedLabel && savedLabel.startsWith(shop.name)
+            ? `✓ '${savedLabel}' 선택됨`
+            : (shop.verified
+                ? '원하시는 이용 항목을 누른 뒤 매장 전화로 예약하세요. 가격·빈 방은 매장에서 확인됩니다.'
+                : '원하시는 빈 방을 누른 뒤 바로 연결하거나 대리 예약을 맡겨 보세요.'));
 
       $('detailPanel').classList.add('open');
       $('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });

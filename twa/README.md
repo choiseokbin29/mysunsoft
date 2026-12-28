@@ -1,6 +1,6 @@
 # 마이선스파 TWA (Trusted Web Activity)
 
-`https://mysunsoft-q58z.vercel.app`를 감싸는 Android 앱입니다.
+`https://mysunspa.vercel.app`를 감싸는 Android 앱입니다.
 
 - 패키지명: `com.mysunsoft.mysunspa`
 - 앱 이름: `마이선스파`
@@ -68,9 +68,9 @@ base64 -w 0 upload-keystore.jks           # Linux(출력 복사)
 
 ## TWA 디지털 자산 링크 (Play Console 등록 후)
 
-앱이 전체화면 TWA로 열리려면 `https://mysunsoft-q58z.vercel.app/.well-known/assetlinks.json`에
+앱이 전체화면 TWA로 열리려면 `https://mysunspa.vercel.app/.well-known/assetlinks.json`에
 Play App Signing 인증서 지문과 업로드 키 지문을 `delegate_permission/common.handle_all_urls` 관계로
-등록해야 합니다. 현재 사이트의 `/.well-known/assetlinks.json`은 404이므로 Play Console 등록 후 배포가 필요합니다.
+등록해야 합니다. 현재 사이트의 `/.well-known/assetlinks.json`에는 debug 서명 지문 1개만 들어 있으므로, Play Console 등록 후 Play App Signing 지문과 업로드 키 지문으로 교체·배포가 필요합니다.
 
 ## 버전 올리기
 

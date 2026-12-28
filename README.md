@@ -79,6 +79,19 @@ mysunsoft/
 - 위치 허용 안내 모달(`#geoModal`)이 떠 있으면 그 모달이 닫힌 **직후**에 패널이 열립니다.
 - 인식문은 지역·업종·태그·특가로 파싱해 기존 검색 필터를 그대로 조작합니다(API 비용 0원).
 
+## v30 변경 (2026-12-28)
+
+**Google Play 심사 리스크 2건 정리**(캐시 `mysunspa-v30`, 화면 하단 표기 `v30 · 심사 리스크 정리`).
+
+- **`마이선 070 안심대리` 카드(`mysun-driver-070`) 정리** — 실제 배차가 없는 준비 중 서비스인데 남아 있던 가격·할인·실시간 배차 표시를 내리고 정직한 준비 중 안내로만 바꿨습니다.
+  - 가격/할인: `origPrice: 20000`, `discountPct: 25`(20,000원 → 25% 할인) → `origPrice: null`, `discountPct: 0`, 코스 문구 `기본 구간 안심 대리 (수수료 25%→5% 인하)` → `070 안심대리 준비 중 · 배차·입점 문의`.
+  - 배차 방: `배차 기사 1 · 5분 내 도착` / `배차 기사 2 · 7분 내 도착` 2건 → `rooms: []`(빈 방 표시 제거).
+  - 카드 표기: `name` → `마이선 070 안심대리 (준비 중)`, `addr` → `준비 중 · 070 시험 운영 · 배차·입점 문의`, `tags` → `['준비 중', '070 시험 운영', '배차·입점 문의']`, `ad: true` → `false`(특가·추천 배지·할인 정렬에서 제외), `comingSoon: true` 추가.
+  - 렌더링: `comingSoon` 카드는 상태 배지 `준비 중 · 070 시험 운영`, 가격 `가격 미정 · 준비 중`, 상세 안내 `070 안심대리는 준비 중인 서비스입니다. 시험 운영 · 배차·입점 문의는 070-5237-0744로 연락 주세요.` 로 표시(다른 338곳 렌더링 경로는 그대로).
+- **TWA 대표 도메인 통일** — `mysunsoft-q58z.vercel.app` → `mysunspa.vercel.app`: `twa/app/build.gradle`의 `hostName`·`webManifestUrl`·`fullScopeUrl`, `twa/twa-manifest.json`(host·iconUrl·maskableIconUrl·webManifestUrl·fullScopeUrl, `twa/manifest-checksum.txt` 갱신), `twa/app/src/main/res/values/strings.xml`의 `assetStatements` site, `twa/README.md`, `delete-account.html` 안내 문구.
+- `twa/app/build.gradle`의 `versionCode 1` / `versionName 1.0.0` 유지(첫 업로드용). 매장 데이터 339곳 중 `mysun-driver-070` 1곳 외 변경 없음.
+- **서비스 워커** — 캐시 `mysunspa-v30`.
+
 ## v29 변경 (2026-12-28)
 
 **Google Play 심사 대비 운영 문구 정리**(캐시 `mysunspa-v29`, 화면 하단 표기 `v29 · 운영 문구 정리`).

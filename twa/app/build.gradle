@@ -22,7 +22,7 @@ plugins {
 
 def twaManifest = [
     applicationId: 'com.mysunsoft.mysunspa',
-    hostName: 'mysunsoft-q58z.vercel.app', // The domain being opened in the TWA.
+    hostName: 'mysunspa.vercel.app', // The domain being opened in the TWA.
     launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
     name: '마이선스파', // The application name.
     launcherName: '마이선스파', // The name shown on the Android Launcher.
@@ -85,12 +85,12 @@ android {
             // The URL the Web Manifest for the Progressive Web App that the TWA points to. This
             // is used by Chrome OS and Meta Quest to open the Web version of the PWA instead of
             // the TWA, as it will probably give a better user experience for non-mobile devices.
-            resValue "string", "webManifestUrl", 'https://mysunsoft-q58z.vercel.app/manifest.webmanifest'
+            resValue "string", "webManifestUrl", 'https://mysunspa.vercel.app/manifest.webmanifest'
         
 
         
             // This is used by Meta Quest.
-            resValue "string", "fullScopeUrl", 'https://mysunsoft-q58z.vercel.app/'
+            resValue "string", "fullScopeUrl", 'https://mysunspa.vercel.app/'
         
 
         
