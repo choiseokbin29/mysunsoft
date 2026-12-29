@@ -263,3 +263,11 @@ python -m unittest discover -s tests -t .   # 62개 단위 테스트 (키 없이
 | `마이썬소프트_상생결제_손금패스_API_기획설계서_v2.md` | 상생 결제 · 손금 패스 · AI 전화응대 통합 플랫폼 API 기획·설계서 v2.0 (수익 구조, 규제 검토, 아키텍처·스키마·API, 미확인 항목) |
 | `로컬_O2O_후발개발_설계_및_스킬.md` | 로컬 O2O 후발 개발 설계 — 일반 기술(기성 스택)과 핵심 기술의 분리, 로드맵, MVP, 개발 스킬 |
 | `사장님_전화응대_전과정_업무플로우.md` | 사장님 전화응대 → 예약 확정 → 방문 체크인 → 시술·결제 → 자동 정산 → 단골 CRM 까지의 전 과정 플로우와 적용 기술 |
+
+## 통합 방문자 기록판 (`/visits`, `/api/visit`, `/api/visits`)
+
+- `visit-tracker.js` — 두 사이트 모든 HTML 하단에 넣는 경량 익명 기록 스크립트(약 2.5KB). 쿠키·IP 주소 원문 없이 사이트 구분·페이지 경로·유입 경로(참조 도메인/UTM)·기기·언어만 `POST /api/visit`으로 보냅니다. 같은 탭에서 같은 경로를 30분 안에 다시 열면 1회로 셉니다(sessionStorage, 이 탭에만). 봇 UA는 보내지 않으며 실패해도 조용히 무시합니다.
+- `api/visit.js` — 기록 접수(Vercel Serverless). Google Apps Script 웹앱으로 전달해 구글시트 `fifty·mysunspa 방문자 기록`에 영구 저장합니다. IP 주소·쿠키는 저장하지 않습니다.
+- `api/visits.js` — 기록판 집계 API(읽기 전용): 오늘·어제·최근 7일·누적 / 사이트별 / 인기 페이지 TOP 10 / 유입 경로 / 기기·언어 / 최근 14일 추이 / 최근 방문 30건.
+- `visits/index.html` — 통합 방문자 기록판 화면: `https://mysunspa.vercel.app/visits/` (검색 색인 제외, 읽기 전용, 60초 자동 갱신).
+- Apps Script: 기존 `mysunspa 입점신청 접수 웹앱` 프로젝트에 `VisitTracker.gs`를 추가하고 **방문 기록 전용 배포(visit-tracker)** 를 따로 만들었습니다. 기존 입점신청 배포와 `CLAIM_WEBHOOK_URL` 동작은 그대로입니다.

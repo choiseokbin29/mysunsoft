@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /visits
 Allow: /download
 Allow: /download/mysunspa.apk
 

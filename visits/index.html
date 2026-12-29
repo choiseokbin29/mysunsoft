@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e6e64">
+<title>통합 방문자 기록판 · 피프티 · 마이선스파</title>
+<style>
+  :root{
+    --bg:#f4f2ec;--card:#ffffff;--ink:#16232a;--muted:#5b6d73;--line:#e2e0d8;
+    --accent:#0e6e64;--gold:#b4842a;--fifty:#2c6d68;--mysun:#b4842a;--soft:#f0eee6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 60px}
+  header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+  header.top h1{font-size:26px;line-height:1.3;margin:0;letter-spacing:-.01em}
+  header.top .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .controls button{border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;min-height:44px}
+  .controls button:active{opacity:.8}
+  .controls label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .controls input{width:18px;height:18px;accent-color:var(--accent)}
+  .banner{border-radius:12px;padding:12px 15px;margin-bottom:16px;font-size:14px;display:none}
+  .banner.err{display:block;background:#fbe9e7;color:#8a2318;border:1px solid #f0c1ba}
+  .banner.warn{display:block;background:#fff5db;color:#7a5a10;border:1px solid #ecd69a}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;min-width:0}
+  .card.sum .label{font-size:13px;color:var(--muted);font-weight:600}
+  .card.sum .num{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums}
+  .card.sum .hint{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .card.sum.today{border-color:#9cc8bf;background:linear-gradient(160deg,#e9f5f2,#ffffff 70%)}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+  .card h2{font-size:16.5px;margin:0 0 12px;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card h2 small{font-weight:500;color:var(--muted);font-size:12.5px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .siteTag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff;white-space:nowrap;vertical-align:1px}
+  .siteTag.fifty{background:var(--fifty)}
+  .siteTag.mysunspa{background:var(--mysun)}
+  .barRow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .barRow:last-child{border-bottom:0}
+  .barRow .rank{font-size:12px;color:var(--muted);font-weight:700;text-align:right}
+  .barRow .name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barRow .name .sub{display:block;font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barTrack{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:5px}
+  .barFill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#57a79b)}
+  .barFill.gold{background:linear-gradient(90deg,var(--gold),#d8b064)}
+  .barVal{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+  .barVal small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+  .twoCol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .miniStat{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .miniStat:last-child{border-bottom:0}
+  .miniStat b{font-variant-numeric:tabular-nums}
+  .chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:6px}
+  .chart .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+  .chart .stack{width:100%;max-width:34px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden;background:var(--soft)}
+  .chart .stack i{display:block;width:100%}
+  .chart .stack i.f{background:var(--fifty)}
+  .chart .stack i.m{background:var(--mysun)}
+  .chart .cnt{font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700;height:15px}
+  .chart .day{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .legend i.f{background:var(--fifty)}
+  .legend i.m{background:var(--mysun)}
+  .logWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .logWrap table{min-width:640px}
+  .logWrap td{font-size:13px}
+  .pathCell{max-width:280px;overflow-wrap:anywhere}
+  .empty{color:var(--muted);font-size:14px;padding:14px 2px}
+  .foot{color:var(--muted);font-size:12.5px;line-height:1.8;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .updated{font-variant-numeric:tabular-nums}
+  @media(max-width:860px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid2{grid-template-columns:minmax(0,1fr)}
+    .twoCol{grid-template-columns:minmax(0,1fr)}
+    header.top h1{font-size:22px}
+    .card.sum .num{font-size:29px}
+  }
+  @media(max-width:420px){
+    .wrap{padding:16px 12px 50px}
+    .card{padding:14px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>통합 방문자 기록판</h1>
+      <div class="sub">피프티 웹북 · 마이선스파 &nbsp;|&nbsp; 익명 집계 — 쿠키·IP 주소 원문 저장 없음</div>
+    </div>
+    <div class="controls">
+      <span class="updated" id="updated">불러오는 중…</span>
+      <label><input type="checkbox" id="auto" checked> 60초 자동 갱신</label>
+      <button type="button" id="refresh">새로고침</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" role="status"></div>
+
+  <section class="cards" aria-label="요약">
+    <div class="card sum today"><div class="label">오늘 방문</div><div class="num" id="s-today">–</div><div class="hint" id="s-today-date">&nbsp;</div></div>
+    <div class="card sum"><div class="label">어제 방문</div><div class="num" id="s-yesterday">–</div><div class="hint">KST 하루 기준</div></div>
+    <div class="card sum"><div class="label">최근 7일</div><div class="num" id="s-d7">–</div><div class="hint">오늘 포함 7일</div></div>
+    <div class="card sum"><div class="label">누적 방문</div><div class="num" id="s-total">–</div><div class="hint">기록 시작부터</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>사이트별 방문</h2>
+      <table>
+        <thead><tr><th>사이트</th><th class="num">오늘</th><th class="num">어제</th><th class="num">7일</th><th class="num">누적</th></tr></thead>
+        <tbody id="site-body"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>기기 · 언어 <small>최근 7일</small></h2>
+      <div class="twoCol">
+        <div id="device-box"></div>
+        <div id="lang-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px">
+    <h2>인기 페이지 TOP 10 <small>최근 7일 기준 · 괄호는 전체 누적</small></h2>
+    <div id="pages-box"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>유입 경로 <small>최근 7일</small></h2>
+      <div id="refs-box"></div>
+    </div>
+    <div class="card">
+      <h2>최근 14일 추이 <small>일별 방문 수 (KST)</small></h2>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><span><i class="f"></i>피프티 웹북</span><span><i class="m"></i>마이선스파</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h2>최근 방문 로그 30건 <small>최신순</small></h2>
+    <div class="logWrap">
+      <table>
+        <thead><tr><th>시각 (KST)</th><th>사이트</th><th>경로</th><th>유입</th><th>기기</th><th>언어</th><th>UTM</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">
+    기록 항목: 사이트 구분 · 페이지 경로 · 유입 경로(참조 도메인/UTM) · 기기 종류 · 언어 · 시각(KST). IP 주소 원문과 쿠키는 저장하지 않습니다.<br>
+    같은 탭에서 같은 페이지를 30분 안에 다시 열면 1회로 셉니다. 검색·봇 접속은 제외합니다. 과거 방문은 소급 기록되지 않으며 설치 시점부터 쌓입니다.
+  </p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var API='/api/visits';
+  var REF_NAMES={youtube:'유튜브',tiktok:'틱톡',instagram:'인스타그램',threads:'스레드',x:'X (트위터)',facebook:'페이스북',naver:'네이버',google:'구글',daum:'다음',kakao:'카카오',band:'밴드',linkedin:'링크드인',pinterest:'핀터레스트',reddit:'레드닷',telegram:'텔레그램',direct:'직접 방문',internal:'사이트 내 이동',verify_test:'검증 테스트 (verify_test)'};
+  var SITE_NAMES={fifty:'피프티 웹북',mysunspa:'마이선스파'};
+  var $=function(id){return document.getElementById(id);};
+  function fmt(n){return Number(n||0).toLocaleString('ko-KR');}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function refName(r){var k=String(r||'direct').toLowerCase();return REF_NAMES[k]||k;}
+  function siteTag(s){return '<span class="siteTag '+esc(s)+'">'+(SITE_NAMES[s]||esc(s))+'</span>';}
+  function siteName(s){return SITE_NAMES[s]||('기타 ('+s+')');}
+
+  function render(d){
+    var sum=d.summary||{};
+    $('s-today').textContent=fmt(sum.today);
+    $('s-today-date').textContent=(d.today_kst||'')+' (KST)';
+    $('s-yesterday').textContent=fmt(sum.yesterday);
+    $('s-d7').textContent=fmt(sum.d7);
+    $('s-total').textContent=fmt(sum.total);
+
+    var bs=d.by_site||{};
+    var siteRows=['fifty','mysunspa'].map(function(s){
+      var v=bs[s]||{};
+      return '<tr><td>'+siteTag(s)+'</td><td class="num"><b>'+fmt(v.today)+'</b></td><td class="num">'+fmt(v.yesterday)+'</td><td class="num">'+fmt(v.d7)+'</td><td class="num">'+fmt(v.total)+'</td></tr>';
+    }).join('');
+    $('site-body').innerHTML=siteRows;
+
+    var dv=d.devices||{};
+    var dTotal=(dv.mobile||0)+(dv.desktop||0)+(dv.other||0);
+    function pct(n,t){return t?Math.round(n/t*1000)/10:0;}
+    $('device-box').innerHTML='<div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px">기기</div>'+
+      '<div class="miniStat"><span>모바일</span><b>'+fmt(dv.mobile)+' · '+pct(dv.mobile,dTotal)+'%</b></div>'+
+      '<div class="miniStat"><span>PC</span><b>'+fmt(dv.desktop)+' · '+pct(dv.desktop,dTotal)+'%</b></div>'+
+      (dv.other?'<div class="miniStat"><span>기타</span><b>'+fmt(dv.other)+'</b></div>':'');
+    var langs=d.languages||[];
+    $('lang-box').innerHTML='<div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px">언어</div>'+
+      (langs.length?langs.map(function(x){return '<div class="miniStat"><span>'+esc(x.lang)+'</span><b>'+fmt(x.count)+'</b></div>';}).join(''):'<div class="empty">기록 없음</div>');
+
+    var pages=d.top_pages||[];
+    if(!pages.length){$('pages-box').innerHTML='<div class="empty">아직 기록된 방문이 없습니다.</div>';}
+    else{
+      var maxP=Math.max.apply(null,pages.map(function(x){return x.d7||0;}).concat([1]));
+      $('pages-box').innerHTML=pages.map(function(x,i){
+        var w=Math.round((x.d7||0)/maxP*100);
+        return '<div class="barRow"><div class="rank">'+(i+1)+'</div><div><div class="name">'+esc(x.path)+' '+siteTag(x.site)+'</div><div class="barTrack"><div class="barFill" style="width:'+Math.max(w,2)+'%"></div></div></div><div class="barVal">'+fmt(x.d7)+'<small>전체 '+fmt(x.total)+'</small></div></div>';
+      }).join('');
+    }
+
+    var refs=d.referrers||[];
+    if(!refs.length){$('refs-box').innerHTML='<div class="empty">최근 7일 기록이 없습니다.</div>';}
+    else{
+      var maxR=Math.max.apply(null,refs.map(function(x){return x.count||0;}).concat([1]));
+      $('refs-box').innerHTML=refs.map(function(x){
+        var w=Math.round((x.count||0)/maxR*100);
+        return '<div class="barRow"><div class="rank"></div><div><div class="name">'+esc(refName(x.ref))+'<span class="sub">'+esc(x.ref)+'</span></div><div class="barTrack"><div class="barFill gold" style="width:'+Math.max(w,2)+'%"></div></div></div><div class="barVal">'+fmt(x.count)+'<small>'+x.pct+'%</small></div></div>';
+      }).join('');
+    }
+
+    var daily=d.daily||[];
+    var maxD=Math.max.apply(null,daily.map(function(x){return x.count||0;}).concat([1]));
+    $('chart').innerHTML=daily.map(function(x){
+      var hf=Math.round((x.fifty||0)/maxD*100), hm=Math.round((x.mysunspa||0)/maxD*100);
+      var total=hf+hm; if(x.count>0&&total<2)total=2;
+      return '<div class="col" title="'+esc(x.date)+' · 전체 '+fmt(x.count)+' (피프티 '+fmt(x.fifty)+', 마이선스파 '+fmt(x.mysunspa)+')">'+
+        '<div class="cnt">'+(x.count?fmt(x.count):'')+'</div>'+
+        '<div class="stack" style="height:'+(x.count?Math.max(Math.round(x.count/maxD*110),4):2)+'px">'+
+        (x.fifty?'<i class="f" style="flex:'+x.fifty+'"></i>':'')+(x.mysunspa?'<i class="m" style="flex:'+x.mysunspa+'"></i>':'')+
+        '</div><div class="day">'+esc((x.date||'').slice(5))+'</div></div>';
+    }).join('');
+
+    var recent=d.recent||[];
+    if(!recent.length){$('log-body').innerHTML='<tr><td colspan="7" class="empty">아직 기록된 방문이 없습니다.</td></tr>';}
+    else{
+      $('log-body').innerHTML=recent.map(function(r){
+        return '<tr><td style="white-space:nowrap">'+esc(r.ts)+'</td><td>'+siteTag(r.site)+'</td><td class="pathCell">'+esc(r.path)+'</td><td>'+esc(refName(r.ref))+'</td><td>'+(r.device==='mobile'?'모바일':(r.device==='desktop'?'PC':esc(r.device)))+'</td><td>'+esc(r.lang)+'</td><td>'+esc(r.utm)+'</td></tr>';
+      }).join('');
+    }
+
+    var w=d.window||{};
+    var note='';
+    if(w.total_recorded>w.rows) note='기록이 '+(w.total_recorded)+'건을 넘어 최신 '+w.rows+'건 기준으로 계산했습니다.';
+    showBanner(note?'warn':'',note);
+    $('updated').textContent='마지막 갱신 '+d.generated_at_kst+' KST';
+  }
+
+  function showBanner(type,msg){
+    var b=$('banner');b.className='banner'+(type?' '+type:'');b.textContent=msg||'';
+  }
+
+  var loading=false;
+  function load(){
+    if(loading)return; loading=true;
+    $('refresh').disabled=true;
+    fetch(API,{cache:'no-store'}).then(function(r){return r.json().then(function(j){return {status:r.status,body:j};});}).then(function(res){
+      if(!res.body||!res.body.ok)throw new Error((res.body&&res.body.error)||('HTTP '+res.status));
+      render(res.body);
+    }).catch(function(e){
+      showBanner('err','기록을 불러오지 못했습니다: '+(e.message||e)+' — 잠시 후 새로고침해 주세요.');
+    }).then(function(){loading=false;$('refresh').disabled=false;});
+  }
+
+  $('refresh').addEventListener('click',load);
+  setInterval(function(){
+    if($('auto').checked&&!document.hidden)load();
+  },60000);
+  load();
+})();
+</script>
+</body>
+</html>
